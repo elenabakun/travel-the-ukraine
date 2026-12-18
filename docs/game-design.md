@@ -83,6 +83,13 @@
 - **Consequence for art (§2):** the dashboard needs painted gauges (speedometer, a condition gauge, a progress gauge, a clock/timer). They must stay **readable on a phone**, which is a risk to check early on a real device.
 - **Arch:** "best result" must survive between visits. The architecture map said "no datastore", so this adds **browser `localStorage`** holding the best time per route id. `core` stays storage-free; the shell reads and writes it.
 
+**Proposal — screens and sketches** (first draft, 2026-12-18, not yet reviewed by the owner): https://claude.ai/artifact/ER3v7GLL9q8iAxLUxYULeo (private to the owner)
+- **Race** (phone, landscape 844×390): scene in the top ~two thirds; painted dashboard at the bottom with speedometer, condition gauge with time/best, and the steering wheel. Route progress strip A→B at the top; car radio slot top right (§6). Touch: left-thumb steer zones bottom-left, right-thumb gas (tall) and brake bottom-right.
+- **Start menu**: title, Start (route A → B), best time, Sound (§5), How to drive.
+- **Result — finish**: time, new-best marker, car condition left, Drive again / Menu.
+- **Result — wrecked**: distance reached, worst hit (e.g. "big hump at 96 km/h"), Try again / Menu.
+- **Open:** in-game UI language (Ukrainian, English, or both?); pause screen; whether the progress strip should also live on the dashboard (strict "everything on the dashboard"), not as a top strip.
+
 ## 5. Sound design
 
 _Not discussed yet. Currently out of scope in `docs/roadmap.md`. The owner put it on the agenda on 2026-12-18._
