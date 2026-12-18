@@ -67,6 +67,7 @@ _Target conventions. File anchors are created by `scaffold` (see `docs/features/
 - **Game loop:** the race scene calls the pure `core` `update(state, controls, dt)` at a fixed step, then renders from the state. The renderer never mutates game state.
 - **Input:** keyboard and touch are mapped by one adapter in `src/game/input/` to a single `Controls` value. `core` never sees devices.
 - **Error handling:** route files are validated by `core` on load. An invalid route throws an error naming the file and the field, and the boot/menu scene shows it. There are no silent defaults for bad data.
+- **Text / i18n:** two UI languages, Ukrainian and English (`docs/game-design.md` §4). Player-facing strings come from per-language tables in `src/content/i18n/`, never literals in scenes. Route data carries names in both languages.
 - **IDs:** a route id is its kebab-case file name. A sprite key is its name in the sprite manifest.
 - **Persistence / DB access:** only browser `localStorage` for best results, read and written by the shell, never by `core`.
 - **Migrations:** none (no datastore).
