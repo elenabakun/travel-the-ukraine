@@ -21,9 +21,9 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 |---|---|---|:---:|---|
 | 1 | **Project skeleton**: the scaffolded project builds, tests and lints, and an empty game deploys to the public Pages link | `docs/architecture-map.md` §Stack; `docs/features/_scaffold/tasks.json` | XS | idea |
 | 2 | **Drive the road**: the pseudo-3D road is built from one route data file (curves, hills) and the player can drive the whole route with basic keyboard steering | `docs/idea-brief.md` §7. Recommendation | S | idea |
-| 3 | **Potholes and the outcome**: potholes placed by the route file, a hit costs a life, zero lives is game over, reaching the finish wins, with a bare result screen | `docs/idea-brief.md` §2. Problem | S | idea |
+| 3 | **Potholes and the outcome**: potholes placed by the route file, a hit reduces car condition (%), 0% is game over, reaching the finish wins, with a bare result screen | `docs/idea-brief.md` §2. Problem | S | idea |
 | 4 | **Roadside scenery in naive art**: the owner's downscaled paintings appear as roadside objects and background, placed by the route file | `docs/idea-brief.md` §1. Raw idea | S | idea |
-| 5 | **Other vehicles on the road** → see [Not yet specified](#not-yet-specified) | `docs/idea-brief.md` §1. Raw idea | fog | idea |
+| 5 | **Two-way traffic**: vehicles in both directions swerve around potholes, sometimes stop at the roadside or suddenly before a big hump, and collisions damage the car | `docs/game-design.md` §1. Objects | S | idea |
 | 6 | **Controls, screen design and indicators** → see [Not yet specified](#not-yet-specified) | `docs/idea-brief.md` §7. Recommendation | fog | idea |
 | 7 | **Playable on a phone at the link**: the full route played on a real phone from the public link, with touch controls and performance tuned | `docs/idea-brief.md` §7. Recommendation | S | idea |
 
@@ -31,8 +31,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 
 | Area | What we'd have to learn | Blocks | How it gets sharpened |
 |---|---|:---:|---|
-| Other vehicles: their behaviour | How traffic behaves and what it means for the player: moving or parked, same or oncoming lanes, whether contact costs a life, slows the car or is only an obstacle, and how dense it is. The owner flagged that vehicles "will have different behavior" from scenery. Art exists: 9 vehicles incl. police, bus, truck (brief §6 ledger). | 5 | A conversation with the owner, then a quick prototype on the road from step 2 |
-| Controls, screen design and indicators | How the player steers and accelerates on phone and desktop (screen halves, drag, tilt, on-screen buttons, auto-throttle?), what the screens look like (menu, HUD, result) in the naive style, and which indicators the player needs (lives, distance to finish, speed?) and how they're drawn | 6, 7 | A conversation with the owner plus paper or quick in-game sketches. Touch schemes need trying on a real phone |
+| Controls, screen design and indicators | How the player steers and accelerates on phone and desktop (screen halves, drag, tilt, on-screen buttons, auto-throttle?), what the screens look like (menu, HUD, result) in the naive style, and which indicators the player needs (car condition, distance to finish, speed?) and how they're drawn | 6, 7 | A conversation with the owner plus paper or quick in-game sketches. Touch schemes need trying on a real phone |
 
 ## Out of scope
 
@@ -47,19 +46,19 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
 | D1 | Which real road is route 1: names of A and B, and its scenery character? | grilling | human | 2 |
-| D2 | How a pothole hit is penalised: lives or health, how many, does the car also slow down? | grilling | human | 3 |
 | D3 | Is the frame rate acceptable on a low-end phone with the downscaled art? | prototype | human | 7 |
 | D4 | Keep the default branch `master` or rename it to `main` (the CI deploy branch)? | task | human | 1 |
 
 ## Decisions so far
 
 - Goal is a playable web game in one weekend, with stores postponed → [`docs/idea-brief.md`](idea-brief.md) §5, §7
-- One A→B route, potholes cost lives, routes are data → [`docs/idea-brief.md`](idea-brief.md) §5
+- One A→B route, routes are data (the damage model later replaced lives with car condition, see below) → [`docs/idea-brief.md`](idea-brief.md) §5
 - Phaser 4 as the game framework → [`docs/adr/0001-use-phaser-4-as-game-framework.md`](adr/0001-use-phaser-4-as-game-framework.md)
 - TypeScript 6.0 + Vite + Vitest, Node ≥ 22.12 → [`docs/adr/0002-use-typescript-vite-vitest.md`](adr/0002-use-typescript-vite-vitest.md)
 - Framework-free `core`, Phaser shell, routes as data → [`docs/adr/0003-separate-framework-free-core-from-phaser-shell.md`](adr/0003-separate-framework-free-core-from-phaser-shell.md)
 - Public repo, GitHub Actions, GitHub Pages; art originals kept out of the repo → [`docs/architecture-map.md`](architecture-map.md) §Stack, §Conventions
-- Other vehicles are a separate step from scenery, because they behave differently → this roadmap, step 5 (owner, roadmap review)
+- Other vehicles are a separate step from scenery: realistic two-way traffic, and collisions damage by combined speed and depth → [`docs/game-design.md`](game-design.md) §1
+- Hits cost car condition in %, depending on hazard type, size and speed (small potholes can be flown over at very high speed, humps hurt more the faster you go) → [`docs/game-design.md`](game-design.md) §1
 - Steps are walked strictly one after another → this roadmap, §Execution path (owner, roadmap review)
 
 ## Dependency graph
@@ -69,8 +68,8 @@ flowchart LR
   s1["1 · Skeleton"] -->|project must build and deploy| s2["2 · Drive the road"]
   s2 -->|potholes sit on road segments| s3["3 · Potholes and outcome"]
   s2 -->|sprites are placed along the road| s4["4 · Scenery"]
-  s2 -->|vehicles move along the road| s5["5 · Other vehicles (fog)"]
-  s3 -->|indicators show lives and outcome| s6["6 · Controls, design, indicators (fog)"]
+  s2 -->|vehicles move along the road| s5["5 · Two-way traffic"]
+  s3 -->|indicators show condition and outcome| s6["6 · Controls, design, indicators (fog)"]
   s6 -->|phone play needs touch controls| s7["7 · Playable on a phone"]
   s3 -->|full game loop to playtest| s7
   s4 -->|performance must include the art| s7
@@ -84,8 +83,9 @@ flowchart LR
 | 2 | 2 | `src/core/` (new), `src/content/routes/` (new), `src/game/` (new) | 3, 4, 5 |
 | 3 | 3 | `src/core/` (new), `src/game/scenes/` (new) | 6, 7 |
 | 4 | 4 | `src/content/` (new), `public/assets/` (new), `src/game/` (new) — on its own after 3 by owner choice (strictly sequential), though the graph would allow it in parallel with 3 | 7 |
+| 5 | 5 | `src/core/` (new) traffic simulation, `src/game/` (new) vehicle sprites — sequential by owner choice | — |
 
-Steps 5 and 6 are fog and enter no wave until reconnoitred. Step 7 waits for step 6's recon.
+Step 6 is fog and enters no wave until reconnoitred. Step 7 waits for step 6's recon.
 
 ## Shipped
 
