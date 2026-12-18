@@ -24,7 +24,7 @@ frontend: "phaser 4"
 - Lint: **ESLint 10 + typescript-eslint 8**. `npm run lint` = `tsc --noEmit && eslint .`
 - Art pipeline: **sharp** (0.35) in `npm run art`, which downscales originals kept outside the repo into `public/assets/`.
 - CI / hosting: **GitHub Actions** (lint + test + build on every push; deploy from the default branch) → **GitHub Pages** from a **public** repo (Pages on GitHub Free requires a public repo: https://docs.github.com/en/get-started/learning-about-github/githubs-plans).
-- Runtime for tooling: **Node ≥ 22.12** (the local machine has 20.20.2, so an upgrade is needed before scaffold).
+- Runtime for tooling: **Node ≥ 22.12** (local machine: Node 26.15.1 since 2026-12-18).
 - Commands: `npm run dev` (Vite dev server), `npm run build` (`vite build` → `dist/`), `npm test` (`vitest run`), `npm run lint`, `npm run art`.
 
 ## C4 — target baseline
@@ -101,7 +101,7 @@ None. A static browser game with no server or database. Content is bundled data;
 - **One-weekend budget** (`docs/idea-brief.md` §5). Prefer framework-provided subsystems to hand-built ones.
 - **Phone-ready from day one**: touch input and screen fitting (brief §7).
 - **Routes are data**: adding a route must not require code changes (brief §5, §7).
-- **Node upgrade required**: Vitest 5 needs Node ≥ 22.12, and the machine has 20.20.2.
+- **Node ≥ 22.12 required** (Vitest 5). Satisfied: the machine was upgraded to Node 26.15.1 (LTS, NodeSource) on 2026-12-18.
 - **TypeScript pinned to 6.0.x** until `typescript-eslint` supports 7.x ([ADR-0002](adr/0002-use-typescript-vite-vitest.md)).
 - **No telemetry from the template**: Phaser template `log.js` (pings `gryzor.co`) is removed ([ADR-0002](adr/0002-use-typescript-vite-vitest.md)).
 - **Public repo**: the code is public, and only downscaled art is published.
