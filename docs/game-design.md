@@ -32,11 +32,29 @@
 
 **Off-road and roadside objects**
 - **Decided** (owner, 2026-12-18): leaving the road (shoulder, grass, field) **slows the car sharply**. Roadside objects (trees, houses, the church…) are **hard obstacles**, and hitting one **damages the car** like a collision. Going onto the shoulder is a risky but legal way around a destroyed stretch.
-- **Arch (fits ADR-0003):** roadside objects carry a collision footprint in route/sprite data. Purely decorative ones (grass, stubble, sunflower fields?) can be marked non-solid. **Open:** which art pieces are solid.
+- **Decided — what each kind of object does on contact** (owner, 2026-12-18):
+
+  | Class | Objects | On contact |
+  |---|---|---|
+  | passable | grass, stubble, cereal | nothing, drive through (off-road slowdown still applies) |
+  | sticky | sunflowers | no damage, but the car **gets stuck** |
+  | soft | bushes | **a little damage** |
+  | breakable | road signs | the **sign is knocked down/damaged**, the car takes **a little damage and stops** |
+  | hard | trees, houses, the church | **a lot of damage, depending on speed and collision area**, the same rule as vehicle collisions |
+
+- **Arch (fits ADR-0003):** the sprite manifest gives each object a **collision class** (above) and a footprint. `core` keeps per-object state for breakable ones (a knocked-down sign stays down). Hard-object and vehicle collisions share one damage function: speed × overlap.
 
 ## 2. Background and object art still missing
 
-_Not discussed yet._
+**Existing art** (old repo, now `travel-the-ukraine-legacy`, `assets/images/`): sky, hills; 6 potholes and 4 humps; 9 vehicles **all seen from behind** (6 cars, bus, police, truck); roadside: 4 trees, 2 bushes, 3 houses, church, sunflowers, 2 grass, stubble, cereal.
+
+**Decided — to-paint list** (owner, 2026-12-18; the owner paints, naive style):
+1. **Fronts of vehicles**, for oncoming traffic: at least some of the 9 vehicles need a front view.
+2. **Player car interior**: dashboard, steering wheel, bonnet edge for the driver's view, with room for the car radio (§6) and for damage effects (§7).
+3. **Backgrounds and road**: more horizon layers (forest, steppe, village, town) and a painted road texture (asphalt, patches, cracks, markings).
+4. **Signs and roadside life**: village/town name signs, kilometre posts, bus stop, fences, poles. Exact list open. Signs are breakable (§1).
+
+**Open:** which vehicles get front views first; exact sign and roadside list; whether the road texture is painted or procedurally drawn in a naive palette (a technical question for the art step).
 
 ## 3. User controls
 
