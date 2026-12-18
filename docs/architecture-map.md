@@ -2,7 +2,7 @@
 status: current
 mode: greenfield-bootstrap
 updated_at: "2026-12-18"
-reflects_commit: "4fd66ba"
+reflects_commit: "d2333c7"
 language: "typescript 6.0 (node >=22.12)"
 build_cmd: "npm run build"
 test_cmd: "npm test"
@@ -29,19 +29,24 @@ frontend: "phaser 4"
 
 ## C4 — target baseline
 
+> Mermaid's C4 renderer is experimental and doesn't lay labels out automatically (https://mermaid.js.org/syntax/c4.html). Shape order and the `UpdateRelStyle` offsets below were tuned against an `mmdc` render (mermaid-cli, 2026-12-18).
+
 ```mermaid
 C4Container
     title Target containers — Travel the Ukraine (static browser game)
     Person(player, "Player", "Plays in a desktop or phone browser")
     Container(game, "game (Phaser shell)", "TypeScript, Phaser 4", "Scenes, rendering, keyboard/touch input adapter, audio")
+    Container(assets, "static assets", "Downscaled PNG / audio", "Hand-painted art served with the build")
     Container(core, "core (rules)", "TypeScript, no framework", "Road model and projection, route loading, update(state, controls, dt)")
     Container(content, "content", "Route data files + sprite manifest", "Routes, potholes, roadside objects, art references")
-    Container(assets, "static assets", "Downscaled PNG / audio", "Hand-painted art served with the build")
     Rel(player, game, "Plays via browser")
+    Rel(game, assets, "Loads images and sounds")
     Rel(game, core, "Calls update, reads state")
     Rel(game, content, "Loads route and sprite manifest")
     Rel(core, content, "Validates route data")
-    Rel(game, assets, "Loads images and sounds")
+    UpdateRelStyle(game, content, $offsetX="-235", $offsetY="120")
+    UpdateRelStyle(player, game, $offsetY="15")
+    UpdateRelStyle(game, assets, $offsetX="-80")
 ```
 
 ## Module inventory
