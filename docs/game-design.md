@@ -73,7 +73,15 @@
 
 ## 4. Control design and screen sketches
 
-_Not discussed yet._
+**Decided — indicators while driving** (owner, 2026-12-18):
+- **Speed** (it decides damage, §1)
+- **Car condition %**
+- **Route progress** (how far to the finish)
+- **Time and best result** for the route
+
+**Decided — indicator style: on the dashboard, in the game world.** A painted speedometer and gauges on the player car's dashboard. Damage is shown on the car itself (details in §7). No generic overlay.
+- **Consequence for art (§2):** the dashboard needs painted gauges (speedometer, a condition gauge, a progress gauge, a clock/timer). They must stay **readable on a phone**, which is a risk to check early on a real device.
+- **Arch:** "best result" must survive between visits. The architecture map said "no datastore", so this adds **browser `localStorage`** holding the best time per route id. `core` stays storage-free; the shell reads and writes it.
 
 ## 5. Sound design
 

@@ -68,7 +68,7 @@ _Target conventions. File anchors are created by `scaffold` (see `docs/features/
 - **Input:** keyboard and touch are mapped by one adapter in `src/game/input/` to a single `Controls` value. `core` never sees devices.
 - **Error handling:** route files are validated by `core` on load. An invalid route throws an error naming the file and the field, and the boot/menu scene shows it. There are no silent defaults for bad data.
 - **IDs:** a route id is its kebab-case file name. A sprite key is its name in the sprite manifest.
-- **Persistence / DB access:** none.
+- **Persistence / DB access:** only browser `localStorage` for best results, read and written by the shell, never by `core`.
 - **Migrations:** none (no datastore).
 - **Tests:** Vitest unit tests as `*.test.ts` next to the code in `src/core/`. No Phaser in unit tests. Game feel and touch controls are checked manually on a real phone.
 - **Inter-module communication:** direct function calls, following the dependency rule in §Module inventory.
@@ -78,7 +78,11 @@ _Target conventions. File anchors are created by `scaffold` (see `docs/features/
 
 ## Datastores
 
-None. A static browser game with no server or database. Content is bundled data; art is static assets.
+No server or database. Content is bundled data; art is static assets.
+
+| Store | Engine | Accessed via | Notes |
+|---|---|---|---|
+| best results | browser `localStorage` | `src/game/` (shell only; `core` stays storage-free) | best time per route id; added 2026-12-18 (`docs/game-design.md` §4) |
 
 ## Frontend / UI foundation
 
