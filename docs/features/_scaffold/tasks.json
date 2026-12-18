@@ -1,0 +1,50 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the project from phaserjs/template-vite-ts and reshape it into src/core, src/content, src/game with src/main.ts as entry",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "Precondition: Node >= 22.12 active (machine has 20.20.2; upgrade or use a version manager). Template files copied (not its git history). log.js deleted and dev/build scripts use plain vite (no gryzor.co ping). phaser bumped to latest 4.x, typescript pinned 6.0.x. Folders src/core (no phaser import), src/content/routes, src/game/{scenes,input,ui} exist. One placeholder scene renders. `npm run build` succeeds. Vite base set to the GitHub Pages repo path.",
+      "files_hint": ["package.json", "index.html", "vite.config.ts", "tsconfig.json", "src/main.ts", "src/core/", "src/content/routes/", "src/game/scenes/", "src/game/input/", "src/game/ui/"]
+    },
+    {
+      "id": "S2",
+      "title": "Wire Vitest + ESLint and add the skeleton smoke tests",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`npm test` (vitest run) is green with one core smoke test (e.g. a trivial pure function in src/core). The test also asserts that no src/core file imports phaser. `npm run lint` (tsc --noEmit && eslint .) is green. `npm run build` followed by `vite preview` serves the game and the placeholder scene boots without console errors.",
+      "files_hint": ["vitest.config.ts", "eslint.config.js", "src/core/smoke.test.ts", "package.json"]
+    },
+    {
+      "id": "S3",
+      "title": "Add the art pipeline (replaces the migration task: no datastore)",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`npm run art` reads originals from a configurable path outside the repo (env var or local untracked config), downscales PNGs with sharp to web sizes in public/assets/, and is idempotent. Originals and the local config are gitignored. Running it on the old repo's assets produces output a fraction of the original 47 MB. Migration tooling is explicitly dropped: the map declares no datastore.",
+      "files_hint": ["scripts/art.mjs", "public/assets/", ".gitignore", "package.json"]
+    },
+    {
+      "id": "S4",
+      "title": "Add the GitHub Actions workflow: lint + test + build on push, deploy to GitHub Pages from the default branch",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "Workflow YAML is valid and uses Node >= 22.12 with the same npm scripts as the map (lint, test, build). The Pages deploy job uploads dist/ on the default branch only. Note for the owner: creating the public GitHub repo and enabling Pages are manual steps the scaffold does not perform.",
+      "files_hint": [".github/workflows/ci.yml"]
+    },
+    {
+      "id": "S5",
+      "title": "Write CLAUDE.md from the foundation conventions and THIRD_PARTY_NOTICES.md",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "CLAUDE.md states the dependency rule (game -> core/content, core never imports phaser), fixed-step update/render split, routes-as-data, test placement, the commands, and the art-originals rule, matching docs/architecture-map.md. THIRD_PARTY_NOTICES.md carries the MIT notice of jakesgordon/javascript-racer and of phaserjs/template-vite-ts.",
+      "files_hint": ["CLAUDE.md", "THIRD_PARTY_NOTICES.md"]
+    }
+  ]
+}
