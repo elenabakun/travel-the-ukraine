@@ -58,7 +58,18 @@
 
 ## 3. User controls
 
-_Not discussed yet._
+**Decided** (owner, 2026-12-18, after research):
+- **Desktop:** WASD **and** arrow keys. W/↑ = gas, S/↓ = brake, A/← and D/→ = steer.
+- **Phone:** **landscape**. The **left thumb steers** with left/right touch zones. The **right thumb** has a **big gas pedal** and a **smaller brake**.
+- **Painted steering wheel** in the car interior **turns with the steering input**. It's visual feedback, not a control.
+- Speed is under **full manual control** (gas and brake, no auto-accelerate), because the damage model makes speed the main decision (§1).
+- **Later option, not in the first version:** tilt steering. On iOS Safari ≥ 14.5 it needs `DeviceOrientationEvent.requestPermission()` called inside a user gesture (https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static, https://caniuse.com/mdn-api_deviceorientationevent_requestpermission_static), so it would come with a fallback.
+- **Arch (fits ADR-0003):** every input device maps to the same `Controls` value (steer −1…1, gas 0…1, brake 0…1) in `src/game/input/`. Adding tilt later is one more adapter.
+
+**Evidence** (inspected 2026-12-18):
+- Traffic Racer (closest genre) offers tilt or touch steering plus on-screen gas/brake: https://apps.apple.com/app/id547101139
+- Real Racing 3 offers seven schemes incl. tilt, virtual wheel and buttons, with assists: https://wikipedia.com/wiki/Real_Racing_3
+- A small study: tilt gave fewer collisions and faster laps, but 55% preferred touch for perceived precision (small sample, treat as weak): https://www.researchgate.net/publication/328127724_Tilt_or_Touch_An_Evaluation_of_Steering_Control_of_Racing_Game_on_Tablet_or_Smartphone
 
 ## 4. Control design and screen sketches
 

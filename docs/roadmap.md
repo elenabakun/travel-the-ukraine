@@ -24,14 +24,14 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 | 3 | **Potholes and the outcome**: potholes placed by the route file, a hit reduces car condition (%), 0% is game over, reaching the finish wins, with a bare result screen | `docs/idea-brief.md` §2. Problem | S | idea |
 | 4 | **Roadside scenery in naive art**: the owner's downscaled paintings appear as roadside objects and background, placed by the route file | `docs/idea-brief.md` §1. Raw idea | S | idea |
 | 5 | **Two-way traffic**: vehicles in both directions swerve around potholes, sometimes stop at the roadside or suddenly before a big hump, and collisions damage the car | `docs/game-design.md` §1. Objects | S | idea |
-| 6 | **Controls, screen design and indicators** → see [Not yet specified](#not-yet-specified) | `docs/idea-brief.md` §7. Recommendation | fog | idea |
+| 6 | **Screen design and indicators** (touch/keyboard controls decided, see `docs/game-design.md` §3) → see [Not yet specified](#not-yet-specified) | `docs/idea-brief.md` §7. Recommendation | fog | idea |
 | 7 | **Playable on a phone at the link**: the full route played on a real phone from the public link, with touch controls and performance tuned | `docs/idea-brief.md` §7. Recommendation | S | idea |
 
 ## Not yet specified
 
 | Area | What we'd have to learn | Blocks | How it gets sharpened |
 |---|---|:---:|---|
-| Controls, screen design and indicators | How the player steers and accelerates on phone and desktop (screen halves, drag, tilt, on-screen buttons, auto-throttle?), what the screens look like (menu, HUD, result) in the naive style, and which indicators the player needs (car condition, distance to finish, speed?) and how they're drawn | 6, 7 | A conversation with the owner plus paper or quick in-game sketches. Touch schemes need trying on a real phone |
+| Screen design and indicators | What the screens look like (menu, HUD, result) in the naive style, and which indicators the player needs (car condition, distance to finish, speed?) and how they're drawn | 6, 7 | A conversation with the owner plus paper or quick in-game sketches. Touch schemes need trying on a real phone |
 
 ## Out of scope
 
@@ -59,6 +59,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 - Public repo, GitHub Actions, GitHub Pages; art originals kept out of the repo → [`docs/architecture-map.md`](architecture-map.md) §Stack, §Conventions
 - Other vehicles are a separate step from scenery: realistic two-way traffic, and collisions damage by combined speed and depth → [`docs/game-design.md`](game-design.md) §1
 - Hits cost car condition in %, depending on hazard type, size and speed (small potholes can be flown over at very high speed, humps hurt more the faster you go) → [`docs/game-design.md`](game-design.md) §1
+- Controls: WASD/arrows; phone landscape with left-thumb steer zones and right-thumb gas/brake; tilt later → [`docs/game-design.md`](game-design.md) §3
 - Steps are walked strictly one after another → this roadmap, §Execution path (owner, roadmap review)
 
 ## Dependency graph
@@ -69,7 +70,7 @@ flowchart LR
   s2 -->|potholes sit on road segments| s3["3 · Potholes and outcome"]
   s2 -->|sprites are placed along the road| s4["4 · Scenery"]
   s2 -->|vehicles move along the road| s5["5 · Two-way traffic"]
-  s3 -->|indicators show condition and outcome| s6["6 · Controls, design, indicators (fog)"]
+  s3 -->|indicators show condition and outcome| s6["6 · Screen design, indicators (fog)"]
   s6 -->|phone play needs touch controls| s7["7 · Playable on a phone"]
   s3 -->|full game loop to playtest| s7
   s4 -->|performance must include the art| s7
