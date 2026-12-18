@@ -89,7 +89,7 @@
 - **Result — finish**: time, new-best marker, car condition left, Drive again / Menu.
 - **Result — wrecked**: distance reached, worst hit (e.g. "big hump at 96 km/h"), Try again / Menu.
 - **Decided — two UI languages: Ukrainian and English** (owner, 2026-12-18). **Arch (fits ADR-0003):** all player-facing text lives in per-language string tables in `src/content/` (e.g. `i18n/uk.json`, `i18n/en.json`), never hard-coded in scenes. Route and place names need both spellings in route data. **Open:** default language (browser language?), and a switch in the menu.
-- **Owner feedback on the first sketches:** the elements are right, but they "look really bad" and need much more work. The sketches are not a visual direction.
+- **Owner feedback on the first sketches:** the elements are right, but they "look really bad" and need much more work. The sketches are not a visual direction. Everything is wrong: scene/perspective, the UI isn't naive, the dashboard doesn't read as a car, and the layout/composition (owner, 2026-12-18). **Visual design is paused**, to be resumed later in free dialogue rather than a structured interview.
 - **Open:** pause screen; whether the progress strip should also live on the dashboard (strict "everything on the dashboard"), not as a top strip.
 
 ## 5. Sound design
