@@ -28,6 +28,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 | 9 | **Sound**: the engine by speed, gas and damage stage, start, holes and humps, flying over, collisions, gravel, braking, traffic and horn, the village dog, menu sounds; engine and effects buses with a limiter | `docs/sound-design.md` §1. General | S | idea |
 | 8 | **On-board computer: start, pause, settings, navigator and result**: the centre screen expands into a window for the start screen, pause and settings (volumes, steering sensitivity, reduce motion, language, saved), the large navigator and the result; the compact navigator gains road quality, the broken-road warning and the best-run ring; room reserved for music | `docs/onboard-computer.md` §1. Requirements | M | idea |
 | 7 | **Playable on a phone at the link**: the full route played on a real phone from the public link, with touch controls and performance tuned | `docs/idea-brief.md` §7. Recommendation | S | idea |
+| 10 | **Welcome screen**: the start screen of the on-board computer, open at game load: title, greeting, route card, goal, controls, the large start button, language switch, sound button and settings button; the start button collapses the window and begins the run. A slice of step 8, specified on its own | `docs/onboard-computer.md` §5. Start screen; spec: [`docs/features/welcome-screen/`](features/welcome-screen/spec.md) | S | spec'd |
 
 ## Not yet specified
 
