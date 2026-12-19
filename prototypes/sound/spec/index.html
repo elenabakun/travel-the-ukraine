@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Звуки гри — чернетка специфікації</title>
+<meta name="claude:search" content="Interactive draft sound-design spec for a naive-art driving game on damaged Ukrainian roads: rules for engine damage layers, holes, crashes, braking, dog barks, each with playable sounds and an engine simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe8b6,#2b2a28);--card:light-dark(#fff7dc,#3a3936);--ink:light-dark(#2b2a28,#fbe8b6);--mute:light-dark(#6e6f65,#c9c2a8);--acc:#ffd82b;--ok:#45af56;--red:#ed0008;--line:light-dark(#2b2a28,#fbe8b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:#04a5cc;color:#fff;padding:28px 16px 22px}
+header div,main{max-width:1100px;margin:0 auto}
+h1{font:400 clamp(32px,6vw,52px)/1.05 Neucha,cursive;margin:0 0 8px}
+header p{margin:0;max-width:70ch}
+main{padding:16px}
+section{margin:22px 0;padding:16px;border:2.5px solid var(--line);border-radius:18px 14px 20px 12px;background:var(--card)}
+h2{font:400 28px/1.1 Neucha,cursive;margin:0}
+.desc{margin:4px 0 12px;color:var(--mute)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1.5px dashed color-mix(in srgb,var(--line) 30%,transparent)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.play{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);background:var(--acc);font-size:18px;color:#2b2a28}
+.play.on{background:var(--red);color:#fff}
+.play:focus-visible,.pick:focus-within,button:focus-visible{outline:3px solid #04a5cc;outline-offset:2px}
+canvas{width:100%;height:38px;display:block}
+.name{font-weight:700}.small{font-size:13px;color:var(--mute)}.small a{color:inherit}
+.pick{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid transparent}
+.pick input{width:22px;height:22px;accent-color:var(--ok)}
+.pick:has(input:checked){border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.speed{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.speed input{flex:1 1 200px;height:44px;accent-color:#ed0008}
+.none{margin-top:6px}
+.out{position:sticky;bottom:0;background:var(--bg);border-top:2.5px solid var(--line);padding:12px 16px}
+.out div{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.copy{min-height:44px;padding:0 18px;border-radius:12px;border:2.5px solid var(--line);background:var(--ok);color:#fff;font-weight:700}
+#count{flex:1}
+textarea{width:100%;font:15px/1.4 Nunito,sans-serif;min-height:44px;margin-top:8px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:600px){.row{grid-template-columns:52px minmax(0,1fr)}.pick{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.chip{display:inline-block;font:700 13px/1 Nunito,sans-serif;padding:5px 9px;border-radius:999px;vertical-align:middle;border:2px solid var(--line)}
+.chip.ok{background:var(--ok);color:#fff}.chip.cand{background:var(--acc);color:#2b2a28}.chip.prop{background:#04a5cc;color:#fff}.chip.open{background:var(--red);color:#fff}
+header .chip{border-color:#fff}
+.rules{margin:8px 0 12px;padding-left:22px}.rules li{margin:6px 0}
+.note{color:var(--mute);font-style:italic}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--acc) 45%,transparent)}
+h3{font:400 22px/1.1 Neucha,cursive;margin:16px 0 4px}
+.sim{margin:10px 0 14px;padding:12px;border-radius:14px;border:2.5px dashed var(--line);background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.simt{display:block;margin-bottom:8px}
+.simrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.big{min-height:44px;padding:0 14px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);font-weight:700;touch-action:none;user-select:none}
+.big.on,.gas[aria-pressed=true]{background:var(--red);color:#fff}
+table{border-collapse:collapse;margin:8px 0;font-size:15px;display:block;overflow-x:auto}
+td,th{border:1.5px solid color-mix(in srgb,var(--line) 40%,transparent);padding:4px 8px;text-align:left;white-space:nowrap}
+.q{margin:10px 0;padding:10px 12px;border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 6%,transparent);border-radius:6px}
+.q p{margin:4px 0}
+.chip.open{text-decoration:none}
+.evlog{margin:8px 0 0;padding-left:22px;font-size:14px;min-height:1em}
+</style></head>
+<body>
+<header><div><h1>Звукова система гри — специфікація</h1>
+<p><b>Чернетка.</b> Гра «Travel the Ukraine»: машину видно з місця водія, вона їде пошкодженою дорогою з ямами й горбами, а від ударів стан машини падає зі 100% до 0%. Документ описує, які звуки грають під час їзди, коли вони вмикаються і як змішуються. Біля кожного звуку є ▶, щоб його послухати.</p>
+<p>Позначки: <span class="chip prop">за замовчуванням</span> — число, з яким гра стартує; його можна змінити після тестів. <span class="chip open">О-N</span> — відкрите питання з переліку внизу. Назва звуку (наприклад, <b>engine-oga-loop0</b>) — це ім'я файлу без розширення.</p></div></header>
+<main id="spec"></main>
+<div class="out"><div><span id="count"></span><button class="copy" id="copy">Скопіювати відповіді</button></div></div>
+<script src="sounds.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = '<span class="chip prop">за замовчуванням</span>';
+const Q = (n) => `<a class="chip open" href="#q-O${n}">О-${n}</a>`;
+const b = (id) => `<b>${id}</b>`;
+const OPEN = {
+ O1: {sec: 'engine', q: 'Які звуки входять до набору NOISE (шуми з першого ушкодження)? Можна вибрати кілька.', cand: ['noise-hiss', 'noise-tick', 'noise-whine'],
+      note: 'noise-hiss — свист пробитого вихлопу; noise-tick — глухе цокання клапанів; noise-whine — виття ременя.'},
+ O2: {sec: 'engine', q: 'Які звуки входять до набору CLATTER (гучне торохкотіння при критичному стані)? Можна вибрати кілька.', cand: ['clatter-knock', 'clatter-bang'],
+      note: 'clatter-knock — важкий стукіт усередині двигуна; clatter-bang — гупання відірваних деталей.'},
+ O3: {sec: 'start', q: 'Які звуки входять до набору START_HEALTHY (запуск справної машини)? Можна вибрати кілька.', cand: ['start-healthy-1', 'start-healthy-2'],
+      note: 'В обох коротка робота стартера переходить одразу в основний звук двигуна.'},
+ O4: {sec: 'holes', q: 'Які звуки входять до набору HEAVY (важкі глухі удари для великих ям і горбів)? Можна вибрати кілька.', cand: ['thump-deep', 'thump-body', 'thump-clunk', 'thump-hit-boost', 'thump-wood-boost']},
+ O5: {sec: 'flyover', q: 'Які звуки додати до набору FLY разом із hole-fly? Можна вибрати кілька.', cand: ['fly-double', 'fly-whoosh', 'fly-soft'],
+      note: 'fly-double — передні, потім задні колеса; fly-whoosh — свист повітря й легке приземлення; fly-soft — тихе подвійне «тук».'},
+};
+const SPEC = [
+ {id: 'general', n: '0', title: 'Загальні вимоги', req: [
+  `Ліцензія кожного звуку — CC0 або власний згенерований звук. Для кожного записаного звуку у файлі подяк вказано автора, посилання на джерело й ліцензію.`,
+  'Фонових звуків оточення (птахи, вітер, цвіркуни тощо) у грі немає. Єдиний звук оточення — гавкіт собаки (розділ 11).',
+  `Якщо для події визначено набір звуків, щоразу грає випадковий звук із набору, але не той самий, що минулого разу. ${D}`,
+  `Кожен одноразовий звук грає з випадковою зміною висоти ±5% і гучності ±10%. ${D}`,
+  'Усі файли вирівняні до однакового піку (0,9). Відносна гучність задана в розділах; якщо її не вказано, вона дорівнює 1,0.',
+  'Тріщина на лобовому склі власного звуку не має.',
+  `Удари, зіткнення й гальмування чітко чути поверх двигуна: на час такого звуку двигун тихшає до 60% і за 0,3 с повертається до своєї гучності. Ці звуки грають на 1,4 від гучності двигуна, а загальний обмежувач не дає суміші перевантажитись. ${D}`]},
+ {id: 'engine', n: '1', title: 'Двигун', sim: true, req: [
+  'Поки двигун працює, його звук грає безперервно. Він складається з кількох петель, що грають одночасно: <b>основа</b>, <b>шар ушкодження</b>, <b>шум</b>, <b>брязкіт</b> і <b>торохкотіння</b>. Які з них звучать, залежить від стану машини (таблиця нижче).',
+  `Основа — ${b('engine-oga-loop0')}, звук справного двигуна, гучність 1,0.`,
+  `Висота основи, шару ушкодження, шуму й торохкотіння залежить від швидкості: множник швидкості відтворення = 0,75 + 1,25 × швидкість / 160 км/год (на місці ×0,75, на 160 км/год ×2,0). Брязкіт грає без зміни висоти. ${D}`,
+  `Газ робить двигун помітно гучнішим: загальна гучність двигуна 100%, коли газ натиснуто, і 45%, коли відпущено; перехід триває 0,15 с. ${D}`,
+  `<b>Стан машини і шари:</b><table><tr><th>Стан</th><th>Назва</th><th>Шар ушкодження</th><th>Частка шару</th><th>Шум</th><th>Брязкіт</th><th>Торохкотіння</th></tr>
+   <tr><td>100–96%</td><td>справна</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+   <tr><td>95–61%</td><td>слабке</td><td>LIGHT</td><td>0,25–0,45</td><td>так</td><td>—</td><td>—</td></tr>
+   <tr><td>60–36%</td><td>середнє</td><td>MEDIUM</td><td>0,35–0,60</td><td>так</td><td>—</td><td>—</td></tr>
+   <tr><td>35–21%</td><td>сильне</td><td>STRONG</td><td>0,50–0,80</td><td>так</td><td>так</td><td>—</td></tr>
+   <tr><td>20–0%</td><td>критичне</td><td>STRONG</td><td>0,60–0,85</td><td>так</td><td>так</td><td>так</td></tr></table>
+   Межа 95% фіксована. Брязкіт вмикається в діапазоні 30–40%, за замовчуванням на 35%; торохкотіння — у діапазоні 10–20%, за замовчуванням на 20%. Межа 60% і частки шарів ${D}`,
+  'Шар ушкодження: одночасно звучить не більше одного. Після кожного удару, що зменшив стан, шар замінюється випадковим звуком із набору поточного стану, а його частку вибирають випадково в межах таблиці. Шари ніколи не грають усі разом.',
+  `Шум: один звук із набору NOISE (${Q(1)}). З'являється, коли стан уперше стає 95% або менше. Шум ледь чутний і звучить уривками: 2–5 с звучить (гучність 0,05–0,12, плавна поява за 0,4 с), потім 5–12 с пауза, і наступного разу вже інший випадковий шум. ${D}`,
+  `Брязкіт: один випадковий звук із набору RATTLE. Його вибирають один раз, коли стан уперше доходить до межі брязкоту, і він грає до кінця заїзду. Гучність 0,45. ${D}`,
+  `Торохкотіння: один випадковий звук із набору CLATTER (${Q(2)}). Вмикається на межі торохкотіння і грає до кінця заїзду. Гучність 0,75. ${D}`],
+  sets: [['LIGHT', [['engine-oga-loop3']]], ['MEDIUM', [['engine-ziph-10'], ['engine-ziph-13'], ['engine-old'], ['engine-small'], ['engine-cartoon']]],
+   ['STRONG', [['engine-oga-motor'], ['engine-ziph-04']]], ['RATTLE', [['rattle-light'], ['rattle-heavy']]]],
+  pre: [['Основа', [['engine-oga-loop0']]]], open: ['O1', 'O2']},
+ {id: 'start', n: '2', title: 'Запуск двигуна', req: [
+  'Звук запуску грає на старті заїзду і під час кожного повторного запуску заглухлого двигуна.',
+  `Звук залежить від стану машини: 100–96% — набір START_HEALTHY (${Q(3)}); 95–36% — ${b('start-01')}; 35–0% — ${b('start-02')}. Межа 35% збігається з межею брязкоту. ${D}`,
+  'Справна машина заводиться швидко й чисто: основний звук двигуна з\'являється не пізніше ніж через 1 с від початку запуску.',
+  'Пошкоджена машина заводиться довше, з перебоями (так звучать start-01 і start-02). Основа вмикається, коли закінчується звук запуску.'],
+  sets: [['Пошкоджена машина', [['start-01', '95–36%'], ['start-02', '35–0%']]]], open: ['O3']},
+ {id: 'holes', n: '3', title: 'Ями й горби', req: [
+  `Наїзд на малу яму — звук із набору HOLE_SMALL.`,
+  `Наїзд на велику яму — звук із наборів HOLE_BIG і HEAVY разом (${Q(4)}).`,
+  `Наїзд на горб — звук із наборів HUMP і HEAVY разом.`,
+  `Гучність удару росте зі швидкістю: 0,6 на 20 км/год і менше, 1,0 на 100 км/год і більше, лінійно між ними. ${D}`],
+  sets: [['HOLE_SMALL', [['hole-s-soft'], ['hole-s-punch'], ['hole-s-generic']]], ['HOLE_BIG', [['hole-b-soft'], ['hole-b-punch'], ['hole-b-plate']]], ['HUMP', [['hump-scrape'], ['hump-metal'], ['hump-plate']]]], open: ['O4']},
+ {id: 'flyover', n: '4', title: 'Проліт над ямою', req: [
+  'Коли машина на великій швидкості пролітає малу яму без удару, грає звук із набору FLY. Умову прольоту визначає модель ушкоджень гри.'],
+  sets: [['FLY', [['hole-fly']]]], open: ['O5']},
+ {id: 'crash', n: '5', title: 'Зіткнення', req: [
+  'Звичайне зіткнення з машиною, будинком, деревом чи іншим твердим об\'єктом — звук із набору CRASH.',
+  `Сильне зіткнення — звук із набору CRASH_BIG. У кожному такому звуці чути глухий удар, м'ятий метал і скло, що розбивається.`,
+  `Зіткнення вважається сильним, якщо воно зменшує стан на 30% або більше, або знищує машину. ${D}`],
+  sets: [['CRASH', [['crash-qubodup'], ['crash-metal']]], ['CRASH_BIG', [['crash-big-1'], ['crash-big-2'], ['crash-big-3']]]]},
+ {id: 'sign', n: '6', title: 'Дорожні знаки', req: ['Удар об дорожній знак — звук із набору SIGN.'], sets: [['SIGN', [['sign-metal-l'], ['sign-tin']]]]},
+ {id: 'bush', n: '7', title: 'Кущі, трава, посіви', req: [
+  `Наїзд на кущ, траву чи посіви (соняхи, пшеницю, стерню) — довгий шурхотливий звук тривалістю від 1,5 с, із набору RUSTLE.`,
+  `Поки машина їде крізь рослини, разом із шурхотом грає петля узбіччя (розділ 9). ${D}`], sets: [['RUSTLE', [['rustle-bush'], ['rustle-crop'], ['rustle-crop-long'], ['rustle-leaves-rec']]]]},
+ {id: 'rattle', n: '8', title: 'Брязкіт', req: ['Набір RATTLE і момент, коли вмикається брязкіт, описані в розділі 1.']},
+ {id: 'gravel', n: '9', title: 'Узбіччя', req: [`Поки хоча б одне колесо поза асфальтом, грає петля ${b('gravel')}. Вона вмикається й вимикається плавно, за 0,2 с. ${D}`], sets: [['', [['gravel']]]]},
+ {id: 'traffic', n: '10', title: 'Інші машини', req: [
+  `Коли інша машина проїжджає повз гравця (гравець її обганяє або вона обганяє гравця), грає ${b('passby')}.`,
+  `Інша машина сигналить ${b('horn')}, коли вона швидша і не може обігнати гравця довше 1,5 с, або коли гравець проїхав ближче ніж 0,5 м від неї. ${D}`, `Сигнал тихіший за двигун і удари: гучність 0,5. ${D}`],
+  sets: [['', [['passby'], ['horn', 'гучність 0,5', {gain: 0.5}]]]]},
+ {id: 'dog', n: '11', title: 'Собака', dog: true, req: [
+  `Гавкіт можливий лише після зіткнення з будинком або з іншим об'єктом, коли будинок стоїть у межах 30 м від місця зіткнення (межа ${D}). Такі зіткнення далі називаються «зіткнення в селі».`,
+  'На кожні 5 зіткнень у селі підряд собака гавкає рівно 1 або 2 рази. Перед кожною п\'ятіркою гра випадково вибирає, скільки разів гавкати (1 чи 2) і після яких саме зіткнень.',
+  `Гавкіт починається через 0,3–0,8 с після удару. ${D}`,
+  'Звук — випадковий із набору DOG. Кожен файл гавкоту триває не довше 1,5 с: запис dog-pauliuw (35 с) перед використанням треба нарізати на 2–3 окремі гавкоти.'],
+  sets: [['DOG', [['dog-mono'], ['dog-pauliuw', 'потрібно нарізати']]]]},
+ {id: 'brake', n: '12', title: 'Гальмування', req: [
+  'Звук гальмування залежить від того, наскільки різко машина гальмує:',
+  `<table><tr><th>Гальмування</th><th>Умова</th><th>Звук</th></tr>
+   <tr><td>легке пригальмовування</td><td>гальмо натиснуто коротше 0,5 с, або швидкість менша за 30 км/год</td><td>немає</td></tr>
+   <tr><td>звичайне</td><td>гальмо натиснуто 0,5 с і довше на швидкості від 30 км/год</td><td>${b('brake-scrub')}, гучність 0,7</td></tr>
+   <tr><td>екстремальне</td><td>гальмо натиснуто 0,5 с і довше на швидкості понад 100 км/год</td><td>${b('brake-skid-loop')}, гучність 0,35</td></tr></table>
+   Межі 0,5 с, 30 км/год і 100 км/год ${D}`,
+  'Вереск шин (brake-skid-loop) звучить лише при екстремальному гальмуванні, тихо й обережно: з\'являється за 0,2 с, грає петлею, поки гальмо натиснуто, і зникає за 0,2 с, коли гальмо відпущено або швидкість упала нижче 40 км/год.',
+  'brake-scrub грає один раз на кожне звичайне гальмування.'],
+  sets: [['', [['brake-scrub', 'звичайне'], ['brake-skid-loop', 'екстремальне, гучність 0,35', {gain: 0.35}]]]]},
+ {id: 'ui', n: '13', title: 'Меню', req: [`Кнопки меню озвучують звуки з набору UI: ${b('ui-click')} — натискання кнопки; ${b('ui-select')} — перемикання пункту; ${b('ui-confirm')} — старт заїзду; ${b('ui-error')} — недоступна дія. ${D}`], sets: [['UI', [['ui-click'], ['ui-select'], ['ui-confirm'], ['ui-error']]]]},
+];
+const SIM = `<div class="sim" id="sim"><b class="simt">Симулятор: двигун за правилами цього розділу</b>
+ <div class="simrow"><button class="big" id="sOn">▶ Завести</button><button class="big gas" id="sGas" aria-pressed="false">Газ (тримай або пробіл)</button><button class="big" id="sHit">Удар у велику яму</button></div>
+ <label class="speed">Швидкість <input type="range" id="sSpd" min="0" max="160" value="50" aria-label="Швидкість"><b id="sSpdV">50 км/год</b></label>
+ <label class="speed">Стан машини <input type="range" id="sCond" min="0" max="100" value="100" aria-label="Стан машини"><b id="sCondV">100%</b></label>
+ <div class="small" id="sLog" aria-live="polite">Двигун заглушений.</div>
+ <b class="simt" style="margin-top:12px">Випадкова поїздка: усі звуки за правилами специфікації</b>
+ <div class="simrow"><button class="big scn" data-scn="broken">Розбита дорога</button><button class="big scn" data-scn="village">Село</button><button class="big scn" data-scn="field">Поле й кущі</button><button class="big scn" data-scn="mixed">Усе підряд</button><button class="big" id="scnStop" hidden>■ Зупинити</button></div>
+ <div class="small">Кожна поїздка триває до 60 с, і щоразу події інші. Стан машини стартує зі 100%.</div>
+ <ol class="evlog" id="evlog" aria-live="polite"></ol></div>`;
+const DOG = `<div class="sim"><div class="simrow"><button class="big" id="dogRun">▶ 5 зіткнень у селі</button></div><div class="small" id="dogLog" aria-live="polite"></div></div>`;
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('sound-spec-2') || '{}'); } catch (e) {}
+const name = (id) => id;
+const src = (id) => { const m = SOUNDS[id]; return m.source === 'synth' ? (m.author.startsWith('Claude') ? 'згенеровано' : esc(m.author)) : `<a href="${esc(m.source)}">${esc(m.author)}</a> · ${esc(m.licence)}`; };
+const row = (ids, lbl, opt = {}, cand) => { ids = [].concat(ids); const key = ids.join('+'); const m = SOUNDS[ids[0]];
+  return `<div class="row"><button class="play" data-ids="${key}" data-gain="${opt.gain || 1}" aria-label="Грати ${esc(ids.join(' і '))}">▶</button>
+  <div><div class="name">${esc(ids.join(' + '))} ${lbl ? `<span class="tag">${esc(lbl)}</span>` : ''} <span class="small">${ids.length > 1 ? 'разом' : m.dur + ' с' + (m.loop ? ' · петля' : '')}</span></div>
+  ${ids.length === 1 ? `<canvas data-w="${ids[0]}"></canvas>` : ''}<div class="small">${ids.map(src).join(' · ')}</div></div>
+  ${cand ? `<label class="pick"><input type="checkbox" name="${cand}" value="${ids[0]}"> беру</label>` : ''}</div>`; };
+const setBlock = ([title, rows]) => `${title ? `<h3>${title}</h3>` : ''}${rows.map(([ids, lbl, o]) => row(ids, lbl, o)).join('')}`;
+const openBlock = (k) => { const o = OPEN[k], n = k.slice(1);
+  return `<div class="q" id="q-${k}"><p><span class="chip open">О-${n}</span> ${esc(o.q)}</p>${o.note ? `<p class="desc">${esc(o.note)}</p>` : ''}
+  ${(o.cand || []).map((id) => row(id, '', {}, k)).join('')}${(o.combos || []).map(([ids, lbl]) => row(ids, lbl)).join('')}
+  ${o.cand ? `<label class="pick none"><input type="checkbox" name="${k}" value="none"> жоден не підходить</label>` : ''}
+  <textarea id="n-${k}" placeholder="Відповідь або коментар до О-${n}"></textarea></div>`; };
+$('#spec').innerHTML = SPEC.map((s) => `<section id="${s.id}"><h2>${s.n}. ${esc(s.title)}</h2>
+  <ul class="rules">${s.req.map((r) => `<li>${r}</li>`).join('')}</ul>
+  ${(s.pre || []).map(setBlock).join('')}${s.sim ? SIM : ''}${s.dog ? DOG : ''}${(s.sets || []).map(setBlock).join('')}
+  ${(s.open || []).length ? `<h3>Відкриті питання розділу</h3>${s.open.map(openBlock).join('')}` : ''}</section>`).join('');
+// ---------- audio graph: engine bus (ducked on hits) and effects bus, through a limiter ----------
+let ac, out, engBus, fxBus; const bufs = {};
+const ctx = async () => { if (!ac) { ac = new AudioContext(); out = ac.createDynamicsCompressor(); out.threshold.value = -6; out.ratio.value = 12; out.connect(ac.destination);
+  engBus = ac.createGain(); engBus.connect(out); fxBus = ac.createGain(); fxBus.gain.value = 1.4; fxBus.connect(out); } await ac.resume(); return ac; };
+const buf = (id) => bufs[id] ??= fetch(`a/${id}.wav`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b));
+const one = async (id, {gain = 1, rate = 1, loop = false, when = 0, dest, dur} = {}) => { await ctx(); const n = ac.createBufferSource(); n.buffer = await buf(id); n.loop = loop; n.playbackRate.value = rate;
+  const g = ac.createGain(); g.gain.value = gain; n.connect(g).connect(dest || out); n.start(ac.currentTime + when); if (dur) n.stop(ac.currentTime + when + dur); return {n, g}; };
+const duck = () => { const t = ac.currentTime; engBus.gain.cancelScheduledValues(t); engBus.gain.setTargetAtTime(0.6, t, 0.02); engBus.gain.setTargetAtTime(1, t + 0.3, 0.12); };
+const fx = (id, gain = 1, extra = {}) => { duck(); return one(id, {gain: gain * rnd(0.9, 1.1), rate: rnd(0.95, 1.05), dest: fxBus, ...extra}); };
+let cur = null;
+const stopCur = () => { if (!cur) return; cur.nodes.forEach((x) => { try { x.n.stop(); } catch (e) {} }); cur.btn.classList.remove('on'); cur.btn.textContent = '▶'; cur = null; };
+document.addEventListener('click', async (e) => { const bt = e.target.closest('.play'); if (!bt) return;
+  if (cur && cur.btn === bt) { stopCur(); return; } stopCur();
+  try { await ctx(); } catch (err) { bt.textContent = '✕'; return; }
+  const ids = bt.dataset.ids.split('+'), combo = ids.length > 1, gain = +bt.dataset.gain;
+  const nodes = await Promise.all(ids.map((id) => one(id, {gain, loop: SOUNDS[id].loop})));
+  bt.classList.add('on'); bt.textContent = '■'; const me = cur = {btn: bt, nodes};
+  const longest = Math.max(...ids.map((id) => SOUNDS[id].loop ? (combo ? 1.8 : 1e9) : SOUNDS[id].dur));
+  if (longest < 1e9) setTimeout(() => { if (cur === me) stopCur(); }, longest * 1000 + 100); });
+const last = {};
+const pickR = (a, key) => { const c = a.length > 1 ? a.filter((x) => x !== last[key]) : a; const v = c[Math.floor(Math.random() * c.length)]; if (key) last[key] = v; return v; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const chosen = (k, all) => { const v = [...document.querySelectorAll(`input[name="${k}"]:checked`)].map((e) => e.value).filter((x) => all.includes(x)); return v.length ? v : all; };
+// sets used by the simulator; candidate sets follow the boxes ticked in their open question (all, while none is ticked)
+const SET = {HOLE_SMALL: ['hole-s-soft', 'hole-s-punch', 'hole-s-generic'], HOLE_BIG: ['hole-b-soft', 'hole-b-punch', 'hole-b-plate'], HUMP: ['hump-scrape', 'hump-metal', 'hump-plate'],
+  CRASH: ['crash-qubodup', 'crash-metal'], CRASH_BIG: ['crash-big-1', 'crash-big-2', 'crash-big-3'], RUSTLE: ['rustle-bush', 'rustle-crop', 'rustle-crop-long', 'rustle-leaves-rec'], SIGN: ['sign-metal-l', 'sign-tin'], DOG: ['dog-mono', 'dog-pauliuw'], RATTLE: ['rattle-light', 'rattle-heavy'],
+  LIGHT: ['engine-oga-loop3'], MEDIUM: ['engine-ziph-10', 'engine-ziph-13', 'engine-old', 'engine-small', 'engine-cartoon'], STRONG: ['engine-oga-motor', 'engine-ziph-04']};
+const S = (k) => ({NOISE: chosen('O1', OPEN.O1.cand), CLATTER: chosen('O2', OPEN.O2.cand), START_HEALTHY: chosen('O3', OPEN.O3.cand), HEAVY: chosen('O4', OPEN.O4.cand),
+  FLY: ['hole-fly', ...chosen('O5', OPEN.O5.cand)]}[k] || SET[k]);
+// ---------- engine ----------
+const TIER = [[96, null, null], [61, 'light', 'LIGHT', [0.25, 0.45]], [36, 'medium', 'MEDIUM', [0.35, 0.6]], [21, 'strong', 'STRONG', [0.5, 0.8]], [0, 'critical', 'STRONG', [0.6, 0.85]]];
+const TNAME = {null: 'справна', light: 'слабке', medium: 'середнє', strong: 'сильне', critical: 'критичне'};
+const tierOf = (c) => TIER.find(([t]) => c >= t);
+const E = {on: false, gas: false, spd: 50, cond: 100, master: null, base: null, layer: null, layerId: '', layerMix: 0, noise: null, noiseId: '', rattle: null, rattleId: '', clatter: null, clatterId: '', auto: false};
+const rateOf = () => 0.75 + E.spd / 160 * 1.25;
+const log = () => { $('#sLog').textContent = !E.on ? 'Двигун заглушений.' : `Стан ${Math.round(E.cond)}% (${TNAME[tierOf(E.cond)[1]]}). Шар: ${E.layerId ? E.layerId + ' ×' + E.layerMix.toFixed(2) : '—'}. Шум: ${E.noiseId || '—'}. Брязкіт: ${E.rattleId || '—'}. Торохкотіння: ${E.clatterId || '—'}.${E.gas ? ' Газ.' : ''}`; };
+const setRate = () => { if (!E.on) return; [E.base, E.layer, E.noise, E.clatter].forEach((x) => x && x.n.playbackRate.setTargetAtTime(rateOf(), ac.currentTime, 0.1)); };
+const setGas = (v) => { E.gas = v; $('#sGas').setAttribute('aria-pressed', v); if (E.master) E.master.gain.setTargetAtTime(v ? 1 : 0.45, ac.currentTime, 0.15); if (v && !E.on) $('#sLog').textContent = 'Спочатку заведи двигун.'; else log(); };
+const kill = (k) => { if (E[k]) { const x = E[k]; try { x.g.gain.setTargetAtTime(0, ac.currentTime, 0.1); x.n.stop(ac.currentTime + 0.5); } catch (e) {} E[k] = null; E[k + 'Id'] = ''; } };
+// noise: very low and only now and then: on 2–5 s, off 5–12 s
+let noiseTimer = 0;
+const noiseCycle = async () => { clearTimeout(noiseTimer); if (!E.on || E.cond > 95) { kill('noise'); return; }
+  if (E.noise) { kill('noise'); noiseTimer = setTimeout(noiseCycle, rnd(5000, 12000)); return; }
+  E.noiseId = pickR(S('NOISE'), 'noise'); E.noise = await one(E.noiseId, {gain: 0, rate: rateOf(), loop: true, dest: E.master}); E.noise.g.gain.setTargetAtTime(rnd(0.05, 0.12), ac.currentTime, 0.4); log();
+  noiseTimer = setTimeout(noiseCycle, rnd(2000, 5000)); };
+const reroll = async () => { if (!E.on) return; const [, t, set, mix] = tierOf(E.cond);
+  kill('layer'); if (t) { E.layerId = pickR(S(set), 'layer'); E.layerMix = rnd(...mix); E.layer = await one(E.layerId, {gain: E.layerMix, rate: rateOf(), loop: true, dest: E.master}); }
+  if (E.cond <= 95 && !E.noise && !noiseTimer) noiseCycle();
+  if (E.cond <= 35 && !E.rattle) { E.rattleId = pickR(S('RATTLE')); E.rattle = await one(E.rattleId, {gain: 0.45, loop: true, dest: E.master}); } if (E.cond > 35) kill('rattle');
+  if (E.cond <= 20 && !E.clatter) { E.clatterId = pickR(S('CLATTER')); E.clatter = await one(E.clatterId, {gain: 0.75, rate: rateOf(), loop: true, dest: E.master}); } if (E.cond > 20) kill('clatter');
+  log(); };
+const engineOn = async () => { await ctx(); stopCur(); E.master = ac.createGain(); E.master.gain.value = E.gas ? 1 : 0.45; E.master.connect(engBus);
+  const t = tierOf(E.cond)[1]; const st = t === null ? pickR(S('START_HEALTHY'), 'start') : E.cond <= 35 ? 'start-02' : 'start-01';
+  await one(st, {gain: 0.9, dest: fxBus}); E.on = true; $('#sOn').textContent = '■ Заглушити'; $('#sLog').textContent = `Заводиться: ${st}…`;
+  const delay = Math.max(0.2, SOUNDS[st].dur - (t === null ? 1.0 : 0.25));
+  E.base = await one('engine-oga-loop0', {rate: rateOf(), loop: true, when: delay, dest: E.master}); noiseTimer = 0; setTimeout(reroll, delay * 1000); return delay; };
+const engineOff = () => { clearTimeout(noiseTimer); noiseTimer = 0; ['base', 'layer', 'noise', 'rattle', 'clatter'].forEach(kill); E.on = false; $('#sOn').textContent = '▶ Завести'; log(); };
+$('#sOn').addEventListener('click', () => { stopScn(); E.on ? engineOff() : engineOn(); });
+const gasBtn = $('#sGas');
+gasBtn.addEventListener('pointerdown', () => setGas(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => gasBtn.addEventListener(ev, () => E.gas && !E.auto && setGas(false)));
+gasBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setGas(!E.gas); } });
+const typing = (e) => /TEXTAREA/.test(e.target.tagName) || (e.target.tagName === 'INPUT' && e.target.type !== 'range');
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !typing(e)) { e.preventDefault(); if (!e.repeat) setGas(true); } });
+document.addEventListener('keyup', (e) => { if (e.code === 'Space' && !typing(e)) { e.preventDefault(); if (E.gas) setGas(false); } });
+const showSpd = () => { $('#sSpd').value = Math.round(E.spd); $('#sSpdV').textContent = Math.round(E.spd) + ' км/год'; setRate(); };
+$('#sSpd').addEventListener('input', (e) => { E.spd = +e.target.value; showSpd(); });
+let lastT = 0; const drive = (t) => { const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
+  if (E.on) { const v = Math.max(0, Math.min(E.auto ? E.cap : 160, E.spd + (E.gas ? 30 : -10) * dt)); const ch = Math.round(v) !== Math.round(E.spd); E.spd = v; if (ch) showSpd(); }
+  requestAnimationFrame(drive); }; requestAnimationFrame(drive);
+const setCond = (v) => { E.cond = Math.max(0, Math.min(100, v)); $('#sCond').value = Math.round(E.cond); $('#sCondV').textContent = Math.round(E.cond) + '%'; };
+$('#sCond').addEventListener('change', (e) => { setCond(+e.target.value); reroll(); });
+$('#sCond').addEventListener('input', (e) => setCond(+e.target.value));
+const vol = () => 0.6 + 0.4 * Math.min(1, Math.max(0, (E.spd - 20) / 80));
+const damage = (d) => { setCond(E.cond - d); reroll(); };
+$('#sHit').addEventListener('click', async () => { await ctx(); fx(pickR([...S('HOLE_BIG'), ...S('HEAVY')], 'big'), vol()); if (E.on) damage(E.cond > 90 ? 3 : 8); else setCond(E.cond - 3); });
+// ---------- random drives ----------
+const say = (t) => { const li = document.createElement('li'); li.textContent = `${Math.round(E.spd)} км/год, ${Math.round(E.cond)}% — ${t}`; const ol = $('#evlog'); ol.prepend(li); while (ol.children.length > 10) ol.lastChild.remove(); };
+let dogBag = [];
+const dogNext = () => { if (!dogBag.length) { const k = Math.random() < 0.5 ? 1 : 2; dogBag = [0, 1, 2, 3, 4].map((i) => i < k).sort(() => Math.random() - 0.5); } return dogBag.shift(); };
+let gravelOn = null; const gravel = (sec) => { if (gravelOn) return; one('gravel', {gain: 0, loop: true, dest: fxBus}).then((x) => { gravelOn = x; x.g.gain.setTargetAtTime(0.7, ac.currentTime, 0.07); x.g.gain.setTargetAtTime(0, ac.currentTime + sec, 0.07); x.n.stop(ac.currentTime + sec + 0.5); setTimeout(() => gravelOn = null, sec * 1000 + 500); }); };
+const crash = (village) => { const d = rnd(6, 14) * (0.5 + E.spd / 100); const big = d >= 30;
+  fx(pickR(S(big ? 'CRASH_BIG' : 'CRASH'), 'crash'), 1); E.spd *= 0.3; showSpd(); damage(d);
+  let t = big ? 'сильне зіткнення' : 'зіткнення'; if (village) { t += ' в селі'; if (dogNext()) { one(pickR(S('DOG'), 'dog'), {when: rnd(0.3, 0.8), dur: 1.4, gain: 0.8, dest: fxBus}); t += ', гавкає собака'; } } say(t); };
+const EV = {
+  holeS: () => { fx(pickR(S('HOLE_SMALL'), 'hs'), vol() * 0.8); damage(1); say('мала яма'); },
+  holeB: () => { fx(pickR([...S('HOLE_BIG'), ...S('HEAVY')], 'big'), vol()); damage(rnd(2, 5) * (0.5 + E.spd / 80)); E.spd *= 0.8; say('велика яма'); },
+  hump: () => { fx(pickR([...S('HUMP'), ...S('HEAVY')], 'hump'), vol()); damage(rnd(3, 7) * (0.5 + E.spd / 80)); E.spd *= 0.75; say('горб'); },
+  fly: () => { if (E.spd < 70) return EV.holeS(); fx(pickR(S('FLY'), 'fly'), 0.8); say('проліт над ямою'); },
+  crash: () => crash(false), village: () => crash(true),
+  sign: () => { fx(pickR(S('SIGN'), 'sign'), 1); E.spd = 0; showSpd(); damage(3); say('удар об знак, машина стала'); },
+  bush: () => { fx(pickR(S('RUSTLE'), 'rustle'), 0.9); gravel(rnd(1.5, 3)); E.spd *= 0.6; damage(1); say('кущі / посіви'); },
+  shoulder: () => { gravel(rnd(1.5, 3.5)); say('узбіччя'); },
+  passby: () => { fx('passby', 0.8); say('машина проїжджає повз'); },
+  horn: () => { one('horn', {gain: 0.5, dest: fxBus}); say('сигнал'); },
+  brake: () => { setGas(false); const v = E.spd, hold = rnd(0.2, 1.6);
+    if (hold < 0.5 || v < 30) { E.spd *= 0.85; say('легке пригальмовування (без звуку)'); }
+    else if (v > 100) { one('brake-skid-loop', {gain: 0, loop: true, dest: fxBus}).then((x) => { duck(); x.g.gain.setTargetAtTime(0.35, ac.currentTime, 0.07); x.g.gain.setTargetAtTime(0, ac.currentTime + hold, 0.07); x.n.stop(ac.currentTime + hold + 0.5); }); E.spd *= 0.4; say('екстремальне гальмування'); }
+    else { fx('brake-scrub', 0.7); E.spd *= 0.55; say('гальмування'); }
+    showSpd(); },
+};
+const SCN = {broken: {holeS: 5, holeB: 4, hump: 3, fly: 2, shoulder: 2, brake: 3, passby: 1, crash: 0.5},
+  village: {village: 3, holeS: 2, holeB: 1, passby: 2, horn: 1, brake: 1, sign: 0.5, shoulder: 1},
+  field: {bush: 4, shoulder: 3, holeS: 2, sign: 1, passby: 1, hump: 1, brake: 1},
+  mixed: {holeS: 3, holeB: 2, hump: 2, fly: 1, crash: 1, village: 1, sign: 0.5, bush: 2, shoulder: 1, passby: 1, horn: 0.5, brake: 1}};
+let scn = null;
+const stopScn = () => { if (!scn) return; scn.timers.forEach(clearTimeout); scn = null; E.auto = false; setGas(false); $('#scnStop').hidden = true; };
+const tick = (w) => { if (!scn) return; if (!E.on || Date.now() > scn.end) { say('кінець поїздки'); stopScn(); engineOff(); return; }
+  if (E.spd < 5 && !E.gas) setGas(true);
+  if (Math.random() < 0.35) setGas(!E.gas);
+  if (E.spd > 15) { const tot = Object.values(w).reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (const [k, v] of Object.entries(w)) { if ((r -= v) < 0) { EV[k](); break; } } }
+  scn.timers.push(setTimeout(() => tick(w), rnd(900, 2600))); };
+document.querySelectorAll('.scn').forEach((bt) => bt.addEventListener('click', async () => { stopScn(); stopCur(); if (E.on) engineOff(); $('#evlog').innerHTML = '';
+  setCond(100); E.spd = 0; showSpd(); E.auto = true; E.cap = bt.dataset.scn === 'village' ? 70 : 120; scn = {timers: [], end: Date.now() + 60000}; $('#scnStop').hidden = false;
+  say(`старт: «${bt.textContent}»`); const d = await engineOn(); scn.timers.push(setTimeout(() => { setGas(true); tick(SCN[bt.dataset.scn]); }, d * 1000 + 600)); }));
+$('#scnStop').addEventListener('click', () => { stopScn(); engineOff(); say('зупинено'); });
+// ---------- dog demo ----------
+$('#dogRun').addEventListener('click', async () => { await ctx(); const k = Math.random() < 0.5 ? 1 : 2; const bag = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, k);
+  for (let i = 0; i < 5; i++) { one(pickR(S('CRASH'), 'crash'), {when: i * 1.6, gain: 0.9, dest: fxBus}); if (bag.includes(i)) one(pickR(S('DOG'), 'dog'), {when: i * 1.6 + rnd(0.3, 0.8), dur: 1.4, gain: 0.8, dest: fxBus}); }
+  $('#dogLog').textContent = `Цього разу собака гавкає після зіткнень № ${bag.map((i) => i + 1).sort().join(' і ')} (${k} з 5).`; });
+// ---------- answers ----------
+for (const [k, v] of Object.entries(saved)) { if (k.startsWith('n-')) { const t = document.getElementById(k); if (t) t.value = v; continue; }
+  for (const id of [].concat(v)) { const el = document.querySelector(`input[name="${k}"][value="${id}"]`); if (el) el.checked = true; } }
+const state = () => { const r = {}; for (const k of [...Object.keys(OPEN), 'other']) { const v = [...document.querySelectorAll(`input[name="${k}"]:checked`)].map((e) => e.value); if (v.length) r[k] = v;
+  const n = document.getElementById('n-' + k)?.value.trim(); if (n) r['n-' + k] = n; } return r; };
+const upd = () => { const r = state(); try { localStorage.setItem('sound-spec-2', JSON.stringify(r)); } catch (e) {} $('#count').textContent = `Відповіді: ${Object.keys(OPEN).filter((k) => r[k] || r['n-' + k]).length} з ${Object.keys(OPEN).length} відкритих питань`; };
+document.addEventListener('change', upd); document.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') upd(); }); upd();
+$('#copy').addEventListener('click', async () => { const r = state();
+  const t = Object.keys(OPEN).filter((k) => r[k] || r['n-' + k]).map((k) => `О-${k.slice(1)}: ${r[k] ? r[k].join(', ') : ''}${r['n-' + k] ? (r[k] ? ' — ' : '') + r['n-' + k] : ''}`).concat(r['n-other'] ? ['Інше: ' + r['n-other']] : []).join('\n') || 'Без відповідей';
+  try { await navigator.clipboard.writeText(t); $('#copy').textContent = 'Скопійовано'; } catch (e) { $('#copy').textContent = 'Не вдалося — виділи текст вручну'; }
+  setTimeout(() => $('#copy').textContent = 'Скопіювати відповіді', 2000); });
+// ---------- waveforms ----------
+const off = new OfflineAudioContext(1, 1, 22050);
+const draw = async (cv) => { const bb = await off.decodeAudioData(await (await fetch(`a/${cv.dataset.w}.wav`)).arrayBuffer());
+  const d = bb.getChannelData(0), w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = 38 * devicePixelRatio, g = cv.getContext('2d');
+  g.fillStyle = getComputedStyle(document.body).color; const step = d.length / w;
+  for (let x = 0; x < w; x++) { let mx = 0; for (let i = Math.floor(x * step); i < (x + 1) * step; i++) mx = Math.max(mx, Math.abs(d[i] || 0)); const y = mx * h / 2; g.fillRect(x, h / 2 - y, 1, Math.max(1, y * 2)); } };
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target).catch(() => {}); } }));
+document.querySelectorAll('canvas[data-w]').forEach((c) => io.observe(c));
+}
+</script>
+</body></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Звуки гри — прослуховування</title>
+<meta name="claude:search" content="A listening page for choosing sound effects for a naive-art driving game about bad Ukrainian roads. Each kind of sound (engine, potholes, humps, crash, rattle, ambience, menu clicks) has several candidates with play buttons, waveforms, source and licence; the engine has a speed slider. The listener picks one per kind and copies the list of choices.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe8b6,#2b2a28);--card:light-dark(#fff7dc,#3a3936);--ink:light-dark(#2b2a28,#fbe8b6);--mute:light-dark(#6e6f65,#c9c2a8);--acc:#ffd82b;--ok:#45af56;--red:#ed0008;--line:light-dark(#2b2a28,#fbe8b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:#04a5cc;color:#fff;padding:28px 16px 22px}
+header div,main{max-width:1100px;margin:0 auto}
+h1{font:400 clamp(32px,6vw,52px)/1.05 Neucha,cursive;margin:0 0 8px}
+header p{margin:0;max-width:70ch}
+main{padding:16px}
+section{margin:22px 0;padding:16px;border:2.5px solid var(--line);border-radius:18px 14px 20px 12px;background:var(--card)}
+h2{font:400 28px/1.1 Neucha,cursive;margin:0}
+.desc{margin:4px 0 12px;color:var(--mute)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1.5px dashed color-mix(in srgb,var(--line) 30%,transparent)}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.play{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);background:var(--acc);font-size:18px;color:#2b2a28}
+.play.on{background:var(--red);color:#fff}
+.play:focus-visible,.pick:focus-within,button:focus-visible{outline:3px solid #04a5cc;outline-offset:2px}
+canvas{width:100%;height:38px;display:block}
+.name{font-weight:700}.small{font-size:13px;color:var(--mute)}.small a{color:inherit}
+.pick{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid transparent}
+.pick input{width:22px;height:22px;accent-color:var(--ok)}
+.pick:has(input:checked){border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.speed{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.speed input{flex:1 1 200px;height:44px;accent-color:#ed0008}
+.none{margin-top:6px}
+.out{position:sticky;bottom:0;background:var(--bg);border-top:2.5px solid var(--line);padding:12px 16px}
+.out div{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.copy{min-height:44px;padding:0 18px;border-radius:12px;border:2.5px solid var(--line);background:var(--ok);color:#fff;font-weight:700}
+#count{flex:1}
+textarea{width:100%;font:15px/1.4 Nunito,sans-serif;min-height:44px;margin-top:8px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:600px){.row{grid-template-columns:52px minmax(0,1fr)}.pick{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><div><h1>Звуки гри: послухай і вибери</h1>
+<p>Для кожного звуку є 2–4 кандидати. Натисни ▶, щоб послухати, і познач той, що пасує. Гучність у всіх вирівняна. Унизу кнопка «Скопіювати вибір»: встав результат у чат. Усі звуки під CC0 або згенеровані, тож ліцензія не обмежує.</p></div></header>
+<main id="list"></main>
+<div class="out"><div><span id="count"></span><button class="copy" id="copy">Скопіювати вибір</button></div></div>
+<script src="data.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ac, cur = null, rate = 1, saved = {};
+try { saved = JSON.parse(localStorage.getItem('sound-picks') || '{}'); } catch (e) {}
+const buffers = {};
+const label = (m) => m.id.replace(/-/g, ' ');
+const src = (m) => m.source === 'synth' ? 'згенеровано (Claude)' : `<a href="${esc(m.source)}">${esc(m.author)}</a> · ${esc(m.licence)}`;
+$('#list').innerHTML = GROUPS.map(([g, title, desc, loopy]) => {
+  const items = META.filter((m) => m.group === g), multi = g === 'ambience';
+  return `<section id="${g}"><h2>${esc(title)}</h2><p class="desc">${esc(desc)}</p>` +
+    (g === 'engine' ? `<label class="speed">Швидкість: <input type="range" id="rate" min="0.5" max="2.2" step="0.01" value="1" aria-label="Швидкість двигуна"><b id="rv">×1.00</b></label>` : '') +
+    items.map((m) => `<div class="row"><button class="play" data-id="${m.id}" aria-label="Грати ${esc(label(m))}">▶</button>
+      <div><div class="name">${esc(label(m))} <span class="small">${m.dur} с${m.loop ? ' · петля' : ''}</span></div><canvas data-w="${m.id}"></canvas><div class="small">${src(m)}</div></div>
+      <label class="pick"><input type="${multi ? 'checkbox' : 'radio'}" name="${g}" value="${m.id}" id="p-${m.id}"> беру</label></div>`).join('') +
+    `<label class="pick none"><input type="${multi ? 'checkbox' : 'radio'}" name="${g}" value="none" id="p-${g}-none"> жоден не підходить</label>` +
+    `<textarea id="n-${g}" placeholder="Коментар (необов'язково): що не так, чого бракує"></textarea></section>`;
+}).join('');
+// restore picks
+for (const [g, v] of Object.entries(saved)) { if (g.startsWith('n-')) { const t = document.getElementById(g); if (t) t.value = v; continue; }
+  for (const id of [].concat(v)) { const el = document.querySelector(`input[name="${g}"][value="${id}"]`); if (el) el.checked = true; } }
+const state = () => { const s = {}; for (const [g] of GROUPS) { const v = [...document.querySelectorAll(`input[name="${g}"]:checked`)].map((e) => e.value); if (v.length) s[g] = g === 'ambience' ? v : v[0]; const n = document.getElementById('n-' + g).value.trim(); if (n) s['n-' + g] = n; } return s; };
+const update = () => { const s = state(); try { localStorage.setItem('sound-picks', JSON.stringify(s)); } catch (e) {}
+  const done = GROUPS.filter(([g]) => s[g]).length; $('#count').textContent = `Вибрано: ${done} з ${GROUPS.length}`; };
+document.addEventListener('change', update); document.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') update(); }); update();
+// audio
+const load = async (id) => buffers[id] ??= ac.decodeAudioData(await (await fetch(`a/${id}.wav`)).arrayBuffer());
+const stop = () => { if (cur) { try { cur.node.stop(); } catch (e) {} cur.btn.classList.remove('on'); cur.btn.textContent = '▶'; cur = null; } };
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.play'); if (!b) return;
+  const id = b.dataset.id, m = META.find((x) => x.id === id);
+  if (cur && cur.id === id) { stop(); return; } stop();
+  try { ac ??= new AudioContext(); await ac.resume(); } catch (err) { b.textContent = '✕'; return; }
+  const node = ac.createBufferSource(); node.buffer = await load(id); node.loop = m.loop;
+  if (m.group === 'engine') node.playbackRate.value = rate;
+  node.connect(ac.destination); node.start(); b.classList.add('on'); b.textContent = '■';
+  cur = {id, node, btn: b, engine: m.group === 'engine'}; node.onended = () => { if (cur && cur.node === node) stop(); };
+});
+$('#rate').addEventListener('input', (e) => { rate = +e.target.value; $('#rv').textContent = '×' + rate.toFixed(2); if (cur && cur.engine) cur.node.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.05); });
+// waveforms, decoded with a separate offline context so no sound is needed to draw them
+const off = new OfflineAudioContext(1, 1, 22050);
+const draw = async (cv) => { const id = cv.dataset.w; const buf = await off.decodeAudioData(await (await fetch(`a/${id}.wav`)).arrayBuffer());
+  const d = buf.getChannelData(0), w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = 38 * devicePixelRatio, g = cv.getContext('2d');
+  g.fillStyle = getComputedStyle(document.body).color; const step = d.length / w;
+  for (let x = 0; x < w; x++) { let mx = 0; for (let i = Math.floor(x * step); i < (x + 1) * step; i++) mx = Math.max(mx, Math.abs(d[i] || 0)); const y = mx * h / 2; g.fillRect(x, h / 2 - y, 1, Math.max(1, y * 2)); } };
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target).catch(() => {}); } }));
+document.querySelectorAll('canvas[data-w]').forEach((c) => io.observe(c));
+// copy the choices as text for the chat
+$('#copy').addEventListener('click', async () => { const s = state();
+  const t = GROUPS.map(([g, title]) => `${title}: ${s[g] ? [].concat(s[g]).join(', ') : '—'}${s['n-' + g] ? ' (' + s['n-' + g] + ')' : ''}`).join('\n');
+  try { await navigator.clipboard.writeText(t); $('#copy').textContent = 'Скопійовано'; } catch (e) { $('#copy').textContent = 'Не вдалося — виділи текст вручну'; }
+  setTimeout(() => $('#copy').textContent = 'Скопіювати вибір', 2000); });
+}
+</script>
+</body></html>

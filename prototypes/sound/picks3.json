@@ -1,0 +1,47 @@
+[
+[
+"noise",
+"noise-hiss",
+"synth3/noise-hiss.wav",
+"synth",
+"Claude (procedural)",
+"none needed",
+1
+],
+[
+"noise",
+"noise-tick",
+"synth3/noise-tick.wav",
+"synth",
+"Claude (procedural)",
+"none needed",
+1
+],
+[
+"noise",
+"noise-whine",
+"synth3/noise-whine.wav",
+"synth",
+"Claude (procedural)",
+"none needed",
+1
+],
+[
+"clatter",
+"clatter-knock",
+"synth3/clatter-knock.wav",
+"synth",
+"Claude (procedural)",
+"none needed",
+1
+],
+[
+"clatter",
+"clatter-bang",
+"synth3/clatter-bang.wav",
+"synth",
+"Claude (procedural)",
+"none needed",
+1
+]
+]

@@ -1,0 +1,47 @@
+{
+ "about": "Official game palette, extracted 2026-12-18 from the approved sketches, the edited sprites and the textures in travel-art-prepared/. Rules: docs/palette/README.md.",
+ "groups": {
+  "sky and distance": {
+   "sky": "#04a5cc", "sky-light": "#16b7dc", "sky-deep": "#0093bd",
+   "haze": "#cde6ea", "hills": "#5ac27b", "hills-light": "#6dca8b"
+  },
+  "road": {
+   "asphalt": "#858584", "asphalt-dark": "#787877", "asphalt-light": "#8c8c8c",
+   "patch": "#727272", "patch-dark": "#656564",
+   "patch-tar": "#2b2a28", "patch-grey": "#3a3936", "patch-brown": "#6a5a48", "patch-pale": "#a6a39b", "patch-faded": "#b0aca2",
+   "marking": "#e3dfcf", "edge-lip": "#1e1a14",
+   "sand": "#b29c7b", "sand-light": "#b9a380", "stone": "#81786d"
+  },
+  "hazards": {
+   "hole": "#605040", "hole-light": "#776753", "hole-deep": "#483a2c", "hole-rim": "#807c66",
+   "hump": "#7a6955", "hump-shadow": "#443326"
+  },
+  "ground": {
+   "soil": "#6b4b40", "soil-light": "#755447",
+   "straw-soil": "#856255", "stalk": "#d0b35b",
+   "grass": "#2a7b42", "grass-mid": "#30924a", "grass-light": "#34a750",
+   "forest-floor": "#1d562e", "forest-floor-light": "#20763a"
+  },
+  "plants": {
+   "foliage-bright": "#45cd5b", "foliage": "#63b567", "foliage-shade": "#253c25",
+   "trunk": "#aa5443", "trunk-red": "#b94a2c",
+   "bush-pale": "#93cb95", "bush": "#60a653", "bush-shade": "#494e2d", "bush-stem": "#ec8d7d",
+   "tuft": "#55d43c", "tuft-deep": "#3a7533",
+   "sunflower-leaf": "#31bf5c", "sunflower-petal": "#ffdd27", "sunflower-centre": "#b45b4b",
+   "wheat": "#ffd82b", "wheat-ochre": "#d5bc3e", "wheat-shade": "#a29230", "straw-pale": "#fbe8b6"
+  },
+  "buildings": {
+   "wall-white": "#d2d0cf", "thatch": "#595c5a", "brick": "#c8771a", "window": "#b7b92f",
+   "roof-red": "#bf0000", "roof-shade": "#a60007", "door": "#712823",
+   "church-white": "#d6d2ca", "dome-gold": "#e3a206", "dome-shade": "#ca8d01", "church-door": "#672417"
+  },
+  "vehicles": {
+   "red": "#ed0008", "blue": "#008dd5", "glass": "#139dc2", "white": "#f6f7f5", "silver": "#aeb0b0",
+   "grey": "#8f9591", "dark-grey": "#6e6f65", "yellow": "#fbe608", "green": "#44c41c", "tyre": "#792820"
+  },
+  "ui (proposal)": {
+   "ink": "#2b2a28", "paper": "#fbe8b6", "accent": "#ffd82b", "danger": "#ed0008",
+   "ok": "#45af56", "info": "#04a5cc", "neutral": "#858584"
+  }
+ }
+}

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1600" height="900"></canvas>
+<script>
+// Driver's-eye scene renderer. World units are centimetres.
+const W = 1600, H = 900, ctx = document.getElementById('c').getContext('2d');
+const SEG = 200;            // segment length, 2 m
+const ROAD = 350;           // half road width: two 3.5 m lanes
+const SHOULDER = 130;      // sand and stones beside the asphalt        // dirt shoulder
+const DRAW = 1600;          // segments drawn, 3.2 km
+const HAZE = 1100 * 100;    // haze distance scale
+
+// world width of each painting, cm (height follows the painting's proportions)
+const SIZE = {car1:180, car2:180, car3:170, car4:190, car5:190, car6:175, police:185, bus:230, track:250,
+  bump1:170, bump2:90, bump3:120, bump4:150, bump5:160, bump6:140, hump1:330, hump2:330, hump3:220, hump4:280,
+  bush:260, bush2:480, cerial:230, church:750, grass:150, grass2:220, house1:850, house2:950, house3:950,
+  stubble:300, sunflowers:230, tree1:230, tree2:520, tree3:460, tree4:560};
+const FLAT = {bump1:1, bump2:1, bump3:1, bump4:1, bump5:1, bump6:1};
+
+const GROUND = {sunflowers:'#4e7a2b', stubble:'#c3a85e', cerial:'#cfb04a', forest:'#3b6629', village:'#618d37', meadow:'#6e9b3c', valley:'#5f8f36'};
+const S = {};
+let rnd;
+const seeded = (seed) => { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+async function load() {
+  for (const t of ['background', 'bumps', 'cars', 'offroad']) {
+    const j = await (await fetch(`dist/sprites/${t}.json`)).json();
+    const img = new Image(); img.src = `dist/assets/images/${t}.png`; await img.decode();
+    for (const [k, v] of Object.entries(j.frames)) {
+      const fr = v.frame, name = k.replace('.png', ''), k2 = Math.min(1, 640 / Math.max(fr.w, fr.h));
+      if (t === 'background') { S[name] = {img, ...fr}; continue; }
+      // small copies, pre-tinted for 5 haze levels
+      const levels = [0, 0.2, 0.4, 0.6, 0.8].map((f) => {
+        const c = document.createElement('canvas'); c.width = Math.ceil(fr.w * k2); c.height = Math.ceil(fr.h * k2);
+        const cx = c.getContext('2d');
+        // palette: holes and humps lie in the asphalt, so they take its greys and browns instead of pink
+        cx.filter = ((f ? `saturate(${1 - f * 0.6}) brightness(${1 + f * 0.35}) contrast(${1 - f * 0.55})` : '')) || 'none';
+        cx.drawImage(img, fr.x, fr.y, fr.w, fr.h, 0, 0, c.width, c.height);
+        return c;
+      });
+      const raw = document.createElement('canvas'); raw.width = levels[0].width; raw.height = levels[0].height;
+      raw.getContext('2d').drawImage(img, fr.x, fr.y, fr.w, fr.h, 0, 0, raw.width, raw.height);   // untinted, for sampling the palette
+      // a high-resolution copy (up to 2048 px) for objects drawn large, close to the car
+      const kb = Math.min(1, 2048 / Math.max(fr.w, fr.h)), big = k2 < 1 && kb > k2 ? document.createElement('canvas') : null;
+      if (big) { big.width = Math.ceil(fr.w * kb); big.height = Math.ceil(fr.h * kb); const bg = big.getContext('2d'); bg.imageSmoothingQuality = 'high'; bg.drawImage(img, fr.x, fr.y, fr.w, fr.h, 0, 0, big.width, big.height); }
+      S[name] = {levels, raw, big, w: fr.w, h: fr.h, src: {img, fr}};
+    }
+  }
+}
+
+// ---------- road ----------
+let segs;
+function build(sections) {
+  segs = []; let y = 0, curve = 0;
+  for (const s of sections) {
+    const from = segs.length ? curve : s.curve, ramp = Math.min(30, s.n);
+    for (let i = 0; i < s.n; i++) {
+      const c = i < ramp ? from + (s.curve - from) * (i / ramp) : s.curve;
+      const y2 = y + (s.dy || 0) * (-Math.cos(Math.PI * (i + 1) / s.n) / 2 + 0.5);
+      const y1 = segs.length ? segs[segs.length - 1].y2 : 0;
+      segs.push({i: segs.length, curve: c, y1, y2, sprites: [], marks: [], dmg: 1, left: s.left, right: s.right, patches: [], line: s.line !== false, edge: s.edge});
+    }
+    y += s.dy || 0; curve = s.curve;
+  }
+}
+const segAt = (m) => segs[Math.floor(m * 100 / SEG)];
+function put(m, name, offset, extra) { const s = segAt(m); if (s) s.sprites.push({name, offset, frac: (m * 100 % SEG) / SEG, ...extra}); }
+
+// ---------- landscape ----------
+function field(side, from, to, crop, depth, dense) {
+  const base = dense ? ({stubble: 0.15, cerial: 0.6}[crop] || 1.1) : 2.6, across = dense ? ({stubble: 0.08, cerial: 0.3}[crop] || 0.45) : 0.85;
+  // near rows as dense as asked; far away the rows merge anyway, so fewer are drawn
+  for (let m = from, along = base; m < to; m += along, along = m < 400 ? base : Math.max(base, 0.8)) for (let off = 520; off < depth; off += SIZE[crop] * across)
+    put(m + rnd() * along * 0.5, crop, side * (off + rnd() * 60));
+}
+function trees(side, from, to, step, offFrom, offTo, kinds) {
+  for (let m = from; m < to; m += step * (0.6 + rnd() * 0.8)) put(m, pick(kinds), side * (offFrom + rnd() * (offTo - offFrom)));
+}
+function windbreak(side, from, to, off) { trees(side, from, to, 5, off, off + 600, ['tree1', 'tree3', 'tree2', 'tree1']); }
+function village(side, from, to, church) {
+  for (let m = from; m < to; m += 22 + rnd() * 14) {
+    put(m, pick(['house1', 'house2', 'house3']), side * (1100 + rnd() * 400));
+    put(m + 6, pick(['tree2', 'tree3', 'tree4']), side * (2000 + rnd() * 800));
+    put(m + 3, pick(['grass', 'grass2', 'bush']), side * (520 + rnd() * 250));
+  }
+  if (church) put(church, 'church', side * 1500);
+}
+function tufts(side, from, to) { for (let m = from; m < to; m += 3 + rnd() * 5) put(m, pick(['grass', 'grass2']), side * (470 + rnd() * 120)); }
+function patches(from, to, every) {
+  for (let m = from; m < to; m += every * (0.4 + rnd() * 1.2)) {
+    const s = segAt(m); if (!s) continue;
+    const a = -1 + rnd() * 1.7, b = Math.min(1, a + 0.08 + rnd() * 0.25), len = 1 + Math.floor(rnd() * 2), col = pick(['#636260', '#6e6d69', '#605f5c']);
+    for (let k = 0; k < len && segs[s.i + k]; k++) segs[s.i + k].patches.push({a, b, col});
+  }
+}
+// vehicles: lane +1 = ours (right), -1 = oncoming; shift moves within the lane, cm
+function car(m, name, lane, shift) { put(m, name, lane * 175 + (shift || 0), {car: true, oncoming: lane < 0}); }
+
+// ---------- projection ----------
+let FOV = 70, EYE = 125, SEAT = 135, HZ = H * 0.5, DEPTH, proj;
+function mix(c1, c2, f) {
+  const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+  const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - f) + ((b >> sh) & 255) * f);
+  return hex(ch(16), ch(8), ch(0));
+}
+// ---------- ground textures ----------
+// Small tiling textures (256x256 px), made once at start, painted with brush dabs in colours taken
+// from the owner's own paintings, so textures and objects share one palette.
+// Placeholders until painted tiles replace them: a painted tile of the same size drops in instead of make().
+let TEX_PX = 256, TEX_FAR = 260 * 100; // beyond 260 m the plain colour is used (texture would only flicker)
+const TEX = {};
+const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+// the most common colours of some paintings, after a filter: their palette
+function paletteOf(names, keep, n) {
+  const count = {};
+  for (const name of names) {
+    const c = S[name].raw, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    for (let i = 0; i < d.length; i += 16) {
+      if (d[i + 3] < 220) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (!keep(r, g, b)) continue;
+      const k = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
+      count[k] = (count[k] || 0) + 1;
+    }
+  }
+  return Object.entries(count).sort((x, y) => y[1] - x[1]).slice(0, n)
+    .map(([k]) => hex(((k >> 8) & 15) * 16 + 8, ((k >> 4) & 15) * 16 + 8, (k & 15) * 16 + 8));
+}
+const shade = (c, k) => hex(parseInt(c.slice(1, 3), 16) * k, parseInt(c.slice(3, 5), 16) * k, parseInt(c.slice(5, 7), 16) * k);
+const sat = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b);
+let PAL;
+function makePalette() {
+  PAL = {
+    green: paletteOf(['grass', 'grass2', 'sunflowers'], (r, g, b) => g > r + 15 && g > b + 15, 8),
+    straw: paletteOf(['stubble', 'cerial'], (r, g, b) => r > 150 && g > 120 && b < 120, 6),
+    soil: paletteOf(['bump1', 'bump2', 'bump3', 'bump5'], (r, g, b) => r > g, 8).map((c) => shade(c, 0.62)),
+    trunk: paletteOf(['tree2', 'tree3'], (r, g, b) => r > g + 30 && r > b + 30 && r < 210, 5),
+    grey: paletteOf(['track', 'car4', 'car2', 'police'], (r, g, b) => sat(r, g, b) < 22 && r > 60 && r < 200, 8),
+  };
+}
+function makeTexture(name, recipe) {
+  const c = document.createElement('canvas'); c.width = c.height = TEX_PX;
+  const t = c.getContext('2d'), r = seeded(name.length * 131 + name.charCodeAt(0));
+  // draw a mark 9 times shifted by the tile size so the texture tiles without seams
+  const wrap = (fn) => { for (const ox of [-TEX_PX, 0, TEX_PX]) for (const oy of [-TEX_PX, 0, TEX_PX]) { t.save(); t.translate(ox, oy); fn(t); t.restore(); } };
+  recipe(t, r, wrap);
+  const one = document.createElement('canvas'); one.width = one.height = 1; const o = one.getContext('2d');
+  o.drawImage(c, 0, 0, 1, 1); const [R, G, B] = o.getImageData(0, 0, 1, 1).data;
+  TEX[name] = {canvas: c, base: hex(R, G, B), pattern: ctx.createPattern(c, 'repeat')};
+}
+const ground = (col) => (t) => { t.fillStyle = col; t.fillRect(0, 0, TEX_PX, TEX_PX); };
+// brush dabs: short strokes of paint, like the owner's gouache
+const dabs = (n, cols, len, width, angle, spread, alpha) => (t, r, wrap) => {
+  for (let i = 0; i < n; i++) {
+    const x = r() * TEX_PX, y = r() * TEX_PX, l = len * (0.5 + r()), wd = width * (0.6 + r() * 0.8);
+    const col = cols[Math.floor(r() * cols.length)], a = angle + (r() - 0.5) * spread, al = alpha * (0.6 + r() * 0.6);
+    wrap((g) => { g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = wd; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l / 2 + (r() - 0.5) * 3, y + Math.sin(a) * l / 2, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); g.globalAlpha = 1; });
+  }
+};
+const stones = (n, cols, rmin, rmax) => (t, r, wrap) => {
+  for (let i = 0; i < n; i++) {
+    const x = r() * TEX_PX, y = r() * TEX_PX, rad = rmin + r() * (rmax - rmin), col = cols[Math.floor(r() * cols.length)];
+    wrap((g) => { g.fillStyle = 'rgba(40,32,24,0.35)'; g.beginPath(); g.ellipse(x + 1, y + 1.2, rad, rad * 0.7, 0, 0, 7); g.fill();
+      g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rad, rad * 0.7, 0, 0, 7); g.fill(); });
+  }
+};
+const both = (...fs) => (t, r, wrap) => fs.forEach((f) => f(t, r, wrap));
+function makeTextures() {
+  makePalette();
+  const greys = PAL.grey.length ? PAL.grey : ['#6a6966'];
+  const asphalt = greys.map((c) => shade(c, 0.84)), dark = greys.map((c) => shade(c, 0.64)), light = greys.map((c) => shade(c, 1.08));
+  // asphalt: fine grey brush dabs in all directions, low contrast, a few pale chips
+  makeTexture('asphalt', both(ground(shade(greys[0], 0.8)), dabs(1400, asphalt, 9, 4, 0, 6, 0.28), dabs(900, dark, 5, 2.5, 0, 6, 0.3),
+    dabs(300, light, 2, 1.6, 0, 6, 0.45)));
+  // repaired patch: smoother and darker; each patch gets its own tint when drawn
+  makeTexture('patch', both(ground(shade(greys[0], 0.68)), dabs(700, dark.map((c) => shade(c, 0.9)), 12, 5, 0, 6, 0.22)));
+  // roadside: beige sand (soil lightened, warmed a little with straw) and grey stones
+  const sandBase = mix(shade(PAL.soil[4] || PAL.soil[0], 1.15), PAL.straw[5] || PAL.straw[0], 0.22);
+  const sand = [sandBase, shade(sandBase, 0.85), shade(sandBase, 1.1), mix(sandBase, PAL.soil[0], 0.5)];
+  makeTexture('sand', both(ground(sandBase), dabs(1100, sand, 8, 4, 0, 6, 0.5), stones(140, greys.concat(greys.map((c) => shade(c, 0.8))), 1.5, 5)));
+  // bare ground: brown soil, warmed with the owner's trunk colours
+  const soil = PAL.soil.map((c) => mix(c, PAL.trunk[0], 0.18)).map((c) => shade(c, 0.85));
+  makeTexture('soil', both(ground(shade(soil[0], 0.9)), dabs(1300, soil.concat(soil.map((c) => shade(c, 0.75))), 10, 5, 0, 0.8, 0.4)));
+  // soil under straw: soil with pale stalk ends
+  makeTexture('strawSoil', both(ground(shade(soil[1] || soil[0], 1.0)), dabs(800, soil, 10, 5, 0, 0.8, 0.4),
+    dabs(1000, PAL.straw.map((c) => mix(c, '#fff3c0', 0.3)), 5, 1.6, -Math.PI / 2, 0.7, 0.75)));
+  // grass: the greens of the owner's grass paintings, with darker and yellower blades for depth
+  const greens = PAL.green, deep = greens.map((c) => shade(c, 0.62)), warm = greens.map((c) => mix(c, '#b8c838', 0.35));
+  makeTexture('grass', both(ground(shade(greens[0], 0.7)), dabs(700, deep, 14, 6, 0, 6, 0.4),
+    dabs(1600, greens, 8, 1.8, -Math.PI / 2, 0.9, 0.7), dabs(500, warm, 7, 1.6, -Math.PI / 2, 0.9, 0.6), dabs(500, deep, 7, 1.6, -Math.PI / 2, 0.9, 0.7)));
+  makeTexture('forestGrass', both(ground(shade(greens[0], 0.45)), dabs(700, deep.map((c) => shade(c, 0.8)), 14, 6, 0, 6, 0.45),
+    dabs(2000, greens.map((c) => shade(c, 0.72)), 8, 1.8, -Math.PI / 2, 1.0, 0.7), dabs(600, deep, 7, 1.6, -Math.PI / 2, 1.0, 0.7)));
+}
+// which texture lies under each kind of land
+const GROUND_TEX = {sunflowers: 'grass', stubble: 'strawSoil', cerial: 'soil', forest: 'forestGrass', village: 'grass', meadow: 'grass', valley: 'grass'};
+const TEX_CM = 1.6; // one texture pixel covers 1.6 cm, so a tile is about 4 m
+
+// fill a band polygon with a texture, mapped onto the road plane of this segment
+function texFill(pts, tex, seg, f, haze) {
+  if (seg.z > TEX_FAR) { poly(pts, mix(TEX[tex].base, haze, tex === 'asphalt' || tex === 'sand' ? f : f * 0.55)); return; }
+  const {p1, p2, z} = seg, sc = (p1.sc + p2.sc) / 2;
+  const L = seg.L || SEG, a = sc * W / 2 * TEX_CM, c = (p2.x - p1.x) / L * TEX_CM, d = (p2.y - p1.y) / L * TEX_CM;
+  const pat = TEX[tex].pattern;
+  pat.setTransform(new DOMMatrix([a, 0, c, d, p1.x - c * z / TEX_CM, p1.y - d * z / TEX_CM]));
+  poly(pts, pat);
+  if (f > 0.03) { ctx.globalAlpha = f; poly(pts, haze); ctx.globalAlpha = 1; }
+}
+
+
+
+// ---------- foreground detail ----------
+// Close to the car the paintings are drawn large and look flat. Add texture without changing colour:
+// 1) sharpen the existing brushwork (local contrast), 2) a faint grain of brush dabs in soft-light,
+// which only changes light and shade. Kept inside the painting's own outline.
+let GRAIN;
+function grainTile() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = seeded(77);
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const x = r() * 256, y = r() * 256, l = 3 + r() * 9, a = r() * Math.PI, v = 70 + r() * 116;
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+      g.globalAlpha = 0.35; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1.5 + r() * 2.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke();
+    }
+  }
+  return c;
+}
+function enhance(c, amount, grainScale) {
+  const w = c.width, h = c.height, g = c.getContext('2d');
+  // sharpen: result = original + amount * (original - blurred)
+  const b = document.createElement('canvas'); b.width = w; b.height = h; const bg = b.getContext('2d');
+  bg.filter = `blur(${Math.max(1, w / 400)}px)`; bg.drawImage(c, 0, 0);
+  const o = g.getImageData(0, 0, w, h), bl = bg.getImageData(0, 0, w, h).data, d = o.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, d[i + k] + amount * (d[i + k] - bl[i + k])));
+  }
+  g.putImageData(o, 0, 0);
+  // brush grain, soft-light, clipped to the painting's own pixels
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d');
+  const pat = tg.createPattern(GRAIN, 'repeat'); pat.setTransform(new DOMMatrix([grainScale, 0, 0, grainScale, 0, 0]));
+  tg.fillStyle = pat; tg.fillRect(0, 0, w, h);
+  tg.globalCompositeOperation = 'destination-in'; tg.drawImage(c, 0, 0);
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.55; g.drawImage(t, 0, 0); g.restore();
+}
+function enhanceSprites() {
+  GRAIN = grainTile();
+  for (const [name, sp] of Object.entries(S)) {
+    if (!sp.levels || !SIZE[name]) continue;
+    // grain dabs about 4 cm long in the world, whatever the picture's size
+    const px = (c) => Math.max(0.5, c.width / SIZE[name] * 1.0);
+    enhance(sp.levels[0], 0.9, px(sp.levels[0]));
+    if (sp.big) enhance(sp.big, 0.9, px(sp.big));
+    if (EDITED[name]) enhance(EDITED[name], 0.9, px(EDITED[name]));
+  }
+}
+
+// ---------- edited road sprites: holes and humps in the road's palette ----------
+// Holes and humps lie in the asphalt, so they take its greys and browns instead of pink.
+// The empty area under each hump's arch is filled with the asphalt texture, so the hump becomes
+// a solid mound of road and no longer floats. Built once at start, from the full-size paintings.
+const ROAD_TINT = 'saturate(0.3) sepia(0.45) brightness(0.5) contrast(1.4)';
+const EDITED = {};
+function editRoadSprites() {
+  for (const name of Object.keys(S).filter((n) => /^(bump|hump)\d/.test(n))) {
+    const {img, fr} = S[name].src, c = document.createElement('canvas'); c.width = fr.w; c.height = fr.h;
+    const g = c.getContext('2d');
+    if (name.startsWith('hump')) {
+      // the top edge of the painting, column by column
+      const t = document.createElement('canvas'); t.width = fr.w; t.height = fr.h; const tg = t.getContext('2d');
+      tg.drawImage(img, fr.x, fr.y, fr.w, fr.h, 0, 0, fr.w, fr.h);
+      const d = tg.getImageData(0, 0, fr.w, fr.h).data, top = [];
+      for (let x = 0; x < fr.w; x++) { let y = 0; while (y < fr.h && d[(y * fr.w + x) * 4 + 3] < 128) y++; top.push(y); }
+      // fill from the top edge down to the bottom with asphalt, at the road's scale
+      const cmPerPx = SIZE[name] / fr.w, k = TEX_CM / cmPerPx;
+      const pat = g.createPattern(TEX.asphalt.canvas, 'repeat'); pat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+      g.beginPath(); g.moveTo(0, fr.h);
+      for (let x = 0; x < fr.w; x++) if (top[x] < fr.h) g.lineTo(x, Math.min(fr.h, top[x] + 4));
+      g.lineTo(fr.w, fr.h); g.closePath();
+      g.fillStyle = pat; g.fill();
+      // shade: the mound's face is darker just under the crest and lighter where it meets the road
+      g.save(); g.clip();
+      const sh = g.createLinearGradient(0, 0, 0, fr.h);
+      sh.addColorStop(0, 'rgba(30,26,22,0.45)'); sh.addColorStop(0.6, 'rgba(30,26,22,0.15)'); sh.addColorStop(1, 'rgba(30,26,22,0)');
+      g.fillStyle = sh; g.fillRect(0, 0, fr.w, fr.h); g.restore();
+    }
+    g.filter = ROAD_TINT; g.drawImage(img, fr.x, fr.y, fr.w, fr.h, 0, 0, fr.w, fr.h); g.filter = 'none';
+    EDITED[name] = c;
+    // rebuild the small haze-tinted copies from the edited picture
+    const k2 = Math.min(1, 640 / Math.max(fr.w, fr.h));
+    S[name].levels = [0, 0.2, 0.4, 0.6, 0.8].map((f) => {
+      const o = document.createElement('canvas'); o.width = Math.ceil(fr.w * k2); o.height = Math.ceil(fr.h * k2);
+      const og = o.getContext('2d');
+      og.filter = f ? `saturate(${1 - f * 0.6}) brightness(${1 + f * 0.35}) contrast(${1 - f * 0.55})` : 'none';
+      og.drawImage(c, 0, 0, o.width, o.height); return o;
+    });
+  }
+}
+window.textureTiles = () => Object.fromEntries(Object.entries(TEX).map(([n, t]) => [n, {png: t.canvas.toDataURL(), base: t.base}]));
+window.palette = () => PAL;
+window.editedSprites = () => Object.fromEntries(Object.entries(EDITED).map(([n, c]) => [n, c.toDataURL()]));
+window.enhancedSprites = () => Object.fromEntries(Object.entries(S).filter(([n, sp]) => sp.levels && SIZE[n] && !EDITED[n]).map(([n, sp]) => [n, (sp.big || sp.levels[0]).toDataURL()]));
+
+// ---------- road surface marks: repairs, broken edges, worn markings ----------
+// Drawn in road-plane coordinates (X across the road from its centre, Z along it, both in cm),
+// clipped to the segment, so they follow curves and hills like the road itself.
+function addMark(mark) {
+  const zs = mark.pts.map((p) => p[1]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  for (let n = Math.max(0, Math.floor(z0 / SEG)); n <= Math.floor(z1 / SEG) && segs[n]; n++) segs[n].marks.push(mark);
+}
+const rect = (cx, cz, w, l, ang) => { const c = Math.cos(ang), s = Math.sin(ang);
+  return [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]].map(([x, z]) => [cx + x * c - z * s, cz + x * s + z * c]); };
+const blob = (cx, cz, r, k) => { const pts = []; for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2, rr = r * (0.55 + rnd() * 0.6); pts.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr * 1.6]); } return pts; };
+const PATCH_TINTS = [['#2b2a28', 0.45], ['#3a3936', 0.25], ['#a6a39b', 0.45], ['#b0aca2', 0.55], ['#6a5a48', 0.35], ['#8a8780', 0.4], ['#46443f', 0.1]];
+function patchAt(m, level) {
+  const w = 60 + rnd() * 260, l = 60 + rnd() * 380, x = -ROAD + w / 2 + rnd() * Math.max(1, 2 * ROAD - w);
+  const turn = rnd(), ang = turn < 0.35 ? (rnd() - 0.5) * 0.1 : turn < 0.65 ? Math.PI / 2 + (rnd() - 0.5) * 0.1 : (rnd() < 0.5 ? 1 : -1) * (0.25 + rnd() * 0.5);
+  const [tint, alpha] = pick(PATCH_TINTS);
+  addMark({kind: 'patch', pts: rect(x, m * 100, w, l, ang), tint, alpha: alpha * (0.7 + rnd() * 0.6), raised: rnd() < 0.5});
+}
+function biteAt(m, side, size) { addMark({kind: 'bite', pts: blob(side * (ROAD - size * 0.55), m * 100, size, 7 + Math.floor(rnd() * 4))}); }
+function dashAt(m, x, len, wear, flow) {
+  // a dash broken into pieces; some missing, each faded differently, bent as if the asphalt flowed
+  const pieces = 3 + Math.floor(rnd() * 3), bend = flow * (rnd() - 0.5) * 2, phase = rnd() * 6;
+  for (let k = 0; k < pieces; k++) {
+    if (rnd() < wear * 0.8) continue;
+    const z0 = m * 100 + len * k / pieces, z1 = z0 + len / pieces * (0.7 + rnd() * 0.3), pts = [], hw = 6 + rnd() * 3;
+    const off = (z) => x + bend * Math.sin((z - m * 100) / len * Math.PI) + flow * 0.3 * Math.sin(z / 90 + phase);
+    for (const z of [z0, (z0 + z1) / 2, z1]) pts.push([off(z) - hw * (0.7 + rnd() * 0.5), z]);
+    for (const z of [z1, (z0 + z1) / 2, z0]) pts.push([off(z) + hw * (0.7 + rnd() * 0.5), z]);
+    addMark({kind: 'paint', pts, alpha: (1 - wear) * (0.55 + rnd() * 0.4)});
+  }
+}
+// damage levels: 0 good, 1 average, 2 terrible. plan = [[metres, level], ...]
+const LEVEL = [
+  {patch: [2.5, 7], hole: [25, 50], hump: null, bite: [8, 18], biteSize: [15, 40], wear: 0.15, flow: 4, marks: true},
+  {patch: [4, 10], hole: [2.5, 6], hump: [80, 200], bite: [2.5, 6], biteSize: [30, 80], wear: 0.45, flow: 14, marks: true},
+  {patch: [7, 18], hole: [0.8, 2], hump: [4, 10], bite: [1.2, 3], biteSize: [40, 100], wear: 1, flow: 0, marks: false},
+];
+const HOLES = ['bump1', 'bump2', 'bump3', 'bump4', 'bump5', 'bump6'], HUMPS = ['hump1', 'hump2', 'hump3', 'hump4'];
+const between = ([a, b]) => a + rnd() * (b - a);
+function damage(plan, from, to, opts) {
+  opts = opts || {};
+  let m = from, i = 0;
+  while (m < to) {
+    const [len, lv] = plan[i % plan.length], L = LEVEL[lv], end = Math.min(to, m + len);
+    for (let k = Math.floor(m / 2); k < Math.floor(end / 2) && segs[k]; k++) segs[k].dmg = lv;
+    for (let z = m + rnd() * 3; z < end; z += between(L.patch)) patchAt(z, lv);
+    for (const side of [-1, 1]) for (let z = m + rnd() * 3; z < end; z += between(L.bite)) biteAt(z, side, between(L.biteSize));
+    if (!opts.noHoles) {
+      for (let z = m + rnd() * L.hole[0]; z < end; z += between(L.hole)) put(z, pick(HOLES), -300 + rnd() * 600);
+      if (L.hump) for (let z = m + 3 + rnd() * L.hump[0]; z < end; z += between(L.hump)) put(z, pick(HUMPS), -200 + rnd() * 400);
+    }
+    if (L.marks && !opts.noLine) for (let z = Math.ceil(m / 12) * 12; z + 4 < end; z += 12) dashAt(z, 0, 400, L.wear, L.flow);
+    if (L.marks && opts.edge) for (const side of [-1, 1]) for (let z = m; z + 6 < end; z += 6) dashAt(z, side * (ROAD - 30), 600, L.wear * 0.9, L.flow);
+    m = end; i++;
+  }
+}
+// draw this segment's marks: each corner projected exactly onto the segment's plane, clipped to the segment
+function texMatrix(tex, seg) {
+  const {p1, p2, z} = seg, L = seg.L || SEG, sc = (p1.sc + p2.sc) / 2;
+  const a = sc * W / 2 * TEX_CM, c = (p2.x - p1.x) / L * TEX_CM, d = (p2.y - p1.y) / L * TEX_CM;
+  const pat = TEX[tex].pattern; pat.setTransform(new DOMMatrix([a, 0, c, d, p1.x - c * z / TEX_CM, p1.y - d * z / TEX_CM])); return pat;
+}
+function drawMarks(sg, f, haze) {
+  const {s, p1, p2, z, x: X0, dx: DX} = sg;
+  if (!s.marks.length || z > TEX_FAR) return;
+  const at = ([X, Z]) => { const t = (Z - z) / SEG, q = proj(X0 + DX * t + X, s.y1 + (s.y2 - s.y1) * t, Math.max(Z, 30)); return [q.x, q.y]; };
+  const path = (pts) => { ctx.beginPath(); pts.forEach((v, k) => { const [x, y] = at(v); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); };
+  const clip = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]); ctx.closePath(); ctx.clip(); };
+  const sh1 = p1.w * SHOULDER / ROAD, sh2 = p2.w * SHOULDER / ROAD;
+  const asph = [p1.x - p1.w, p1.y + 1, p1.x + p1.w, p1.y + 1, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y];
+  const wide = [p1.x - p1.w - sh1, p1.y + 1, p1.x + p1.w + sh1, p1.y + 1, p2.x + p2.w + sh2, p2.y, p2.x - p2.w - sh2, p2.y];
+  const hz = (col) => f > 0.03 ? mix(col, haze, f) : col;
+  ctx.save(); clip(asph);
+  for (const mk of s.marks) if (mk.kind === 'patch') {
+    const off = mk.raised ? 6 : -6;
+    path(mk.pts.map(([X, Z]) => [X + off * 0.5, Z + off * 2])); ctx.fillStyle = 'rgba(25,22,18,0.4)'; ctx.fill();   // shadow at one edge
+    path(mk.pts); ctx.fillStyle = texMatrix('patch', sg); ctx.fill();
+    ctx.globalAlpha = mk.alpha; ctx.fillStyle = hz(mk.tint); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  for (const mk of s.marks) if (mk.kind === 'paint') { path(mk.pts); ctx.globalAlpha = mk.alpha; ctx.fillStyle = hz('#e3dfcf'); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.restore();
+  ctx.save(); clip(wide);
+  for (const mk of s.marks) if (mk.kind === 'bite') {
+    path(mk.pts.map(([X, Z]) => [X - Math.sign(X) * 7, Z])); ctx.fillStyle = 'rgba(30,26,20,0.45)'; ctx.fill();   // broken asphalt lip
+    path(mk.pts); ctx.fillStyle = texMatrix('sand', sg); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function poly(pts, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]); ctx.closePath(); ctx.fill(); }
+
+function render(opts) {
+  DEPTH = 1 / Math.tan(FOV / 2 * Math.PI / 180);
+  const haze = opts.haze || '#cde6ea';
+  // sky + painted hills
+  const sky = S.sky2, hills = S.hills;
+  ctx.drawImage(sky.img, sky.x, sky.y, sky.w, sky.h, 0, 0, W, HZ + 20);
+  const g = ctx.createLinearGradient(0, HZ * 0.55, 0, HZ); g.addColorStop(0, 'rgba(205,230,234,0)'); g.addColorStop(1, 'rgba(205,230,234,0.75)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 20);
+  const hh = W * hills.h / hills.w * (opts.hillScale || 0.55), hy = HZ - hh * 0.92 + (opts.hillShift || 0);
+  ctx.filter = 'saturate(0.55) brightness(1.12) contrast(0.8)';
+  ctx.drawImage(hills.img, hills.x, hills.y, hills.w, hills.h, -W * 0.05, hy, W * 1.1, hh);
+  ctx.filter = 'none';
+
+  // project every segment (camera at z = 0)
+  const camY = segs[0].y1 + EYE;
+  let x = 0, dx = 0;
+  const P = [];
+  for (let n = 0; n < Math.min(DRAW, segs.length); n++) {
+    const s = segs[n];
+    const z1 = n * SEG, z2 = (n + 1) * SEG;
+    const pr = proj = (xw, yw, z) => { const sc = DEPTH / z; return {x: W / 2 + sc * (xw - SEAT) * W / 2, y: HZ - sc * (yw - camY) * W / 2, w: sc * ROAD * W / 2, sc}; };
+    const p1 = pr(x, s.y1, Math.max(z1, 1)), p2 = pr(x + dx, s.y2, z2);
+    P.push({s, p1, p2, z: z1, x, dx});
+    x += dx; dx += s.curve;
+  }
+  // painter's order: far to near, each segment's ground then its objects
+  for (let n = P.length - 1; n >= 1; n--) {
+    const {s, p1, p2, z} = P[n];
+    const f = 1 - Math.exp(-Math.pow(z / HAZE, 2) * 1.3);
+    // near the car, split the segment into thin slices so the textures line up between segments
+    const K = z < 1600 ? 8 : z < 4000 ? 3 : 1, slices = [];
+    if (K === 1) slices.push(P[n]);
+    else for (let k = K - 1; k >= 0; k--) {
+      const t1 = k / K, t2 = (k + 1) / K, X = P[n].x, DX = P[n].dx;
+      slices.push({s, z: z + SEG * t1, L: SEG / K,
+        p1: proj(X + DX * t1, s.y1 + (s.y2 - s.y1) * t1, z + SEG * t1), p2: proj(X + DX * t2, s.y1 + (s.y2 - s.y1) * t2, z + SEG * t2)});
+    }
+    for (const sg of slices) if (sg.p2.y < sg.p1.y) {
+      const {p1, p2} = sg;
+      texFill([0, p1.y + 1, p1.x, p1.y + 1, p2.x, p2.y, 0, p2.y], GROUND_TEX[s.left] || 'grass', sg, f, haze);
+      texFill([p1.x, p1.y + 1, W, p1.y + 1, W, p2.y, p2.x, p2.y], GROUND_TEX[s.right] || 'grass', sg, f, haze);
+      const sh1 = p1.w * SHOULDER / ROAD, sh2 = p2.w * SHOULDER / ROAD;
+      texFill([p1.x - p1.w - sh1, p1.y + 1, p1.x + p1.w + sh1, p1.y + 1, p2.x + p2.w + sh2, p2.y, p2.x - p2.w - sh2, p2.y], 'sand', sg, f, haze);
+      texFill([p1.x - p1.w, p1.y + 1, p1.x + p1.w, p1.y + 1, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y], 'asphalt', sg, f, haze);
+      if (z > TEX_FAR && s.line && s.dmg < 2 && (s.i % 6) < 2) { const lw1 = p1.w * 7 / ROAD, lw2 = p2.w * 7 / ROAD; poly([p1.x - lw1, p1.y, p1.x + lw1, p1.y, p2.x + lw2, p2.y, p2.x - lw2, p2.y], mix('#cfcabb', haze, f)); }
+    }
+    if (P[n].p2.y < P[n].p1.y) drawMarks(P[n], f, haze);
+    const list = s.sprites.slice().sort((a, b) => (b.frac || 0) - (a.frac || 0) || Math.abs(b.offset) - Math.abs(a.offset));
+    for (const sp of list) {
+      const fr = S[sp.name]; if (!fr) continue;
+      const t = sp.frac || 0, lerp = (a, b) => a + (b - a) * t;
+      const sc = lerp(p1.sc, p2.sc), dw = sc * SIZE[sp.name] * W / 2;
+      if (dw < 0.6) continue;
+      let dh = dw * fr.h / fr.w;
+      if (FLAT[sp.name]) dh = Math.max(1, (sc - DEPTH / (z + t * SEG + SIZE[sp.name] * 0.8)) * EYE * W / 2);
+      const sx = lerp(p1.x, p2.x) + sc * sp.offset * W / 2, sy = lerp(p1.y, p2.y);
+      const lv = fr.levels[Math.min(4, Math.round(f * 5))];
+      ctx.drawImage(fr.big && f < 0.1 && dw > lv.width * 0.9 ? fr.big : lv, sx - dw / 2, sy - dh, dw, dh);
+    }
+  }
+}
+
+// ---------- scenes ----------
+// a winding, rolling road: every section bends and climbs or drops
+function rolling(n, theme, opts) {
+  const secs = []; let dir = pick([-1, 1]);
+  for (let used = 0; used < n;) {
+    const len = 40 + Math.floor(rnd() * 50);
+    dir = rnd() < 0.75 ? -dir : dir;
+    const curve = dir * (opts.minCurve + rnd() * (opts.maxCurve - opts.minCurve));
+    const dy = (rnd() < 0.5 ? -1 : 1) * (opts.minHill + rnd() * (opts.maxHill - opts.minHill));
+    secs.push({n: len, curve, dy, ...theme(used)});
+    used += len;
+  }
+  return secs;
+}
+// one or two rows of bushes and trees right beside the road, with gaps; then open field
+function roadside(side, from, to, opts) {
+  let m = from;
+  while (m < to) {
+    const strip = 30 + rnd() * 120, gap = rnd() < (opts.bare || 0.3) ? 20 + rnd() * 80 : 0;
+    for (let k = m; k < Math.min(m + strip, to); k += 2 + rnd() * 3) {
+      put(k, pick(['bush', 'bush2', 'bush']), side * (480 + rnd() * 120));
+      if (rnd() < 0.45) put(k + 1, pick(['tree1', 'tree2', 'tree3', 'tree4', 'tree1']), side * (650 + rnd() * 350));
+    }
+    m += strip + gap;
+  }
+}
+function lone(side, from, to, every) { for (let m = from + rnd() * every; m < to; m += every * (0.6 + rnd() * 0.8)) put(m, pick(['tree2', 'tree3', 'tree4']), side * (2500 + rnd() * 5000)); }
+function crop(side, from, to, kind, dense) { field(side, from, to, kind, 3000, dense); }
+function street(side, from, to, close) {
+  for (let m = from + (close ? 0 : rnd() * 20); m < to; m += close ? 22 + rnd() * 10 : 38 + rnd() * 22) {
+    put(m, pick(['house1', 'house2', 'house3']), side * (close ? 1050 + rnd() * 250 : 1700 + rnd() * 500));
+    put(m + 14, pick(['tree3', 'tree4', 'tree2']), side * (900 + rnd() * 300));
+    put(m + 6, pick(['bush', 'grass2']), side * (520 + rnd() * 150));
+    put(m + 24, pick(['grass', 'grass2']), side * (480 + rnd() * 100));
+  }
+}
+
+// fields as a patchwork: blocks of different crops, bordered by forest strips
+const CROPS = ['stubble', 'cerial', 'sunflowers', 'grass2', 'cerial', 'stubble'];
+const DENSITY = {stubble: [0.15, 0.08], cerial: [0.6, 0.3], sunflowers: [1.1, 0.45], grass2: [0.5, 0.35]};
+function plant(side, m0, m1, off0, off1, kind) {
+  const [along, across] = DENSITY[kind];
+  for (let m = m0; m < m1;) {
+    const far = 1 + (m - m0 < 0 ? 0 : 0) + Math.max(0, m - 150) / 150;
+    for (let off = off0; off < off1;) {
+      const spread = 1 + (off - 500) / 2500;
+      put(m + rnd() * along * far * 0.5, kind, side * (off + rnd() * 30));
+      off += SIZE[kind] * across * spread;
+    }
+    m += along * far;
+  }
+}
+function strip(side, m0, m1, off0, off1) { // a band of woodland
+  for (let m = m0; m < m1; m += 1.2 + rnd() * 1.5) for (let k = 0; k < 2; k++)
+    put(m, pick(['tree2', 'tree3', 'tree4', 'tree1', 'bush2']), side * (off0 + rnd() * (off1 - off0)));
+}
+function patchwork(side, from, to) {
+  for (let m = from; m < to;) {
+    const L = 90 + rnd() * 140, m1 = Math.min(to, m + L);
+    let off = 520;
+    const kindNear = pick(CROPS);
+    for (let row = 0; off < 30000; row++) {
+      const depth = 1500 + rnd() * 2500, kind = row ? pick(CROPS) : kindNear;
+      plant(side, m, m1, off, off + depth, kind);
+      off += depth;
+      if (rnd() < 0.7) { strip(side, m, m1, off, off + 500); off += 600; }
+    }
+    // a forest strip running away from the road between two blocks
+    for (let o = 600; o < 30000; o += 150 + o * 0.05 + rnd() * 120) put(m1 + rnd() * 4, pick(['tree2', 'tree3', 'tree4', 'bush2']), side * o);
+    for (let k = Math.floor(m / 2); k < Math.floor(m1 / 2) && segs[k]; k++) segs[k][side < 0 ? 'left' : 'right'] = kindNear === 'grass2' ? 'meadow' : kindNear;
+    m = m1 + 5;
+  }
+}
+const GENTLE = {minCurve: 1.6, maxCurve: 3.2, minHill: 1200, maxHill: 2600};
+const SHARP = {minCurve: 2.4, maxCurve: 4.5, minHill: 1000, maxHill: 2200};
+const SCENES = {
+  sunflowers() {
+    build(rolling(1600, () => ({left: 'sunflowers', right: 'stubble'}), GENTLE));
+    crop(-1, 4, 70, 'sunflowers', true); crop(1, 4, 70, 'stubble', true); patchwork(-1, 72, 1700); patchwork(1, 72, 1700);
+    roadside(-1, 60, 1400, {bare: 0.5}); roadside(1, 14, 1400, {bare: 0.3}); lone(1, 40, 1400, 160);
+    damage([[35, 1], [45, 0], [60, 2], [80, 1]], 3, 900);
+    car(24, 'car3', 1, -10); car(55, 'track', -1, 10); car(95, 'car1', 1); car(160, 'car5', -1);
+  },
+  crest() {
+    const secs = [{n: 45, curve: 0.6, dy: 900, left: 'cerial', right: 'cerial', edge: true},
+                  {n: 140, curve: -1.4, dy: -3000, left: 'cerial', right: 'meadow', edge: true}];
+    build(secs.concat(rolling(1400, (u) => u < 400 ? {left: 'village', right: 'village', edge: true} : {left: 'sunflowers', right: 'stubble'}, GENTLE)));
+    crop(-1, 4, 120, 'cerial', true); crop(1, 4, 120, 'cerial', true);
+    street(-1, 380, 900); street(1, 400, 880); put(620, 'church', -2200);
+    crop(-1, 950, 1900, 'sunflowers', true); crop(1, 950, 1900, 'stubble', true); roadside(1, 120, 360, {bare: 0.2}); roadside(-1, 900, 1900, {}); lone(-1, 120, 380, 120);
+    damage([[150, 0], [90, 1]], 3, 900, {edge: true});
+    car(26, 'car4', 1, -15); car(48, 'bus', -1, 0); car(640, 'car1', 1); car(780, 'car6', -1);
+  },
+  village() {
+    build(rolling(1600, (u) => u < 700 ? {left: 'village', right: 'village'} : {left: 'meadow', right: 'stubble'}, {minCurve: 1.4, maxCurve: 2.6, minHill: 600, maxHill: 1500}));
+    street(-1, 4, 700, true); street(1, 7, 700, true); put(15, 'house1', -900); put(16, 'house3', 1100); put(150, 'church', -2300);
+    crop(1, 720, 1500, 'stubble'); roadside(-1, 720, 1500, {});
+    damage([[28, 1], [40, 2], [60, 0]], 3, 900);
+    car(20, 'bus', 1, 260); car(45, 'police', 1, -10); car(34, 'car4', -1, 0); car(80, 'car2', 1);
+  },
+  forest() {
+    build(rolling(1700, () => ({left: 'forest', right: 'forest', edge: true}), SHARP));
+    for (const side of [-1, 1]) {
+      // a dense wood: several trees every metre, at every depth
+      trees(side, 3, 1500, 0.35, 700, 5000, ['tree2', 'tree3', 'tree4', 'tree1', 'tree2', 'tree3']);
+      // undergrowth right at the road edge
+      trees(side, 3, 1500, 1.2, 440, 620, ['bush', 'bush2', 'bush']);
+      // grass covers the whole forest floor
+      for (let m = 3; m < 900; m += 0.7) for (let off = 440; off < 4500; off += 70 + rnd() * 50)
+        put(m + rnd() * 0.5, pick(['grass', 'grass2']), side * off);
+    }
+    damage([[60, 1], [45, 0], [80, 2]], 3, 900, {edge: true});
+    car(22, 'track', 1, 0); car(40, 'car5', -1, 0); car(75, 'car3', -1);
+  },
+  broken() {
+    build(rolling(1600, () => ({left: 'cerial', right: 'sunflowers', line: false}), SHARP));
+    trees(-1, 14, 1600, 14, 600, 700, ['tree1', 'tree3']); trees(1, 14, 1600, 14, 600, 700, ['tree1', 'tree3']);
+    crop(-1, 4, 900, 'cerial'); crop(1, 4, 900, 'sunflowers');
+    damage([[45, 2], [30, 1], [90, 2], [40, 1]], 3, 900);
+    car(18, 'car6', 1, -130); car(36, 'car1', -1, 110); car(60, 'car5', 1, 60);
+  },
+  steppe() {
+    const len = 1800;
+    build([{n: 25, curve: 0.8, dy: -400}, {n: 110, curve: 1.6, dy: -3500}, {n: 120, curve: -1.4, dy: 2500}].concat(rolling(len, () => ({left: 'meadow', right: 'meadow'}), {minCurve: 1.2, maxCurve: 2.4, minHill: 1800, maxHill: 3200})));
+    patchwork(-1, 3, 1700); patchwork(1, 3, 1700);
+    damage([[70, 1], [60, 0], [50, 2]], 3, 1000);
+    car(22, 'car2', 1, 0); car(75, 'car4', -1); car(130, 'track', 1); car(300, 'car3', -1); car(420, 'bus', 1);
+  },
+};
+
+window.renderScene = async (name, plain) => {
+  TEX_FAR = plain ? -1 : 260 * 100;
+  if (!S.sky2) { await load(); makeTextures(); editRoadSprites(); enhanceSprites(); }
+  rnd = seeded(name.length * 7919 + name.charCodeAt(0));
+  ctx.clearRect(0, 0, W, H);
+  SCENES[name]();
+  const t0 = performance.now(); render({}); console.log('draw ms', Math.round(performance.now() - t0));
+  return document.getElementById('c').toDataURL('image/png');
+};
+</script></body></html>

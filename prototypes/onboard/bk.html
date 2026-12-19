@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// Loads the approved interior painter (interior.html) unchanged and adds the on-board computer screens (bk.js) in the same scope.
+(async () => {
+  const src = await (await fetch('interior.html')).text();
+  const core = src.slice(src.indexOf('<scr' + 'ipt>') + 8, src.lastIndexOf('</scr' + 'ipt>'));
+  const bk = await (await fetch('bk.js')).text();
+  const s = document.createElement('script'); s.textContent = core + '\n' + bk; document.body.appendChild(s);
+  window.bkReady = true;
+})();
+</script></body></html>
