@@ -38,7 +38,7 @@
         "src/core/stepper.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/fixed-stepper.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
