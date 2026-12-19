@@ -18,8 +18,6 @@ export const pressedFrom = (c: Controls): RawInput => ({ left: c.steering < 0, r
 
 export interface ResolvedControls {
   controls: Controls;
-  /** The raw controls held right now while the car does not accept input (empty when it does). */
-  held: RawInput;
 }
 
 export interface ControlResolver {
@@ -39,14 +37,11 @@ export function createControlResolver(): ControlResolver {
       if (!acceptsCarInput) {
         // While gated every held control is latched, a released one is free.
         for (const k of KEYS) latched[k] = raw[k];
-        return { controls: NEUTRAL, held: { ...raw } };
+        return { controls: NEUTRAL };
       }
       for (const k of KEYS) if (latched[k] && !raw[k]) latched[k] = false;
       const live = { left: raw.left && !latched.left, right: raw.right && !latched.right, gas: raw.gas && !latched.gas, brake: raw.brake && !latched.brake };
-      return {
-        controls: { steering: (live.right ? 1 : 0) - (live.left ? 1 : 0), gas: live.gas ? 1 : 0, brake: live.brake ? 1 : 0 },
-        held: none(),
-      };
+      return { controls: { steering: (live.right ? 1 : 0) - (live.left ? 1 : 0), gas: live.gas ? 1 : 0, brake: live.brake ? 1 : 0 } };
     },
     release() {
       for (const k of KEYS) latched[k] = true;

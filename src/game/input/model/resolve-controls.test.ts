@@ -23,10 +23,8 @@ describe('resolving raw input (AC-08)', () => {
 });
 
 describe('the gate (AC-19)', () => {
-  it('returns neutral controls while the phase does not accept the car, and notes what is held', () => {
-    const res = createControlResolver().resolve(raw({ gas: true, left: true }), false);
-    expect(res.controls).toEqual(NEUTRAL);
-    expect(res.held).toEqual({ left: true, right: false, gas: true, brake: false });
+  it('returns neutral controls while the phase does not accept the car', () => {
+    expect(createControlResolver().resolve(raw({ gas: true, left: true }), false).controls).toEqual(NEUTRAL);
   });
 });
 

@@ -25,7 +25,7 @@ export const PAUSE_BUTTON: PauseButton = {
 };
 
 /** The pause key, desktop: opens the pause window while driving and closes it while paused. */
-export const PAUSE_KEYS: readonly string[] = ['Esc', 'P', 'p'];
+export const PAUSE_KEYS: readonly string[] = ['Esc', 'P'];
 
 export const isPauseKey = (key: string): boolean => PAUSE_KEYS.includes(key);
 

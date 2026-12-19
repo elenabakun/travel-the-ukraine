@@ -161,8 +161,6 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
       answer(intent, (a) => activate(a, x));
     },
 
-    // Page lifecycle events change nothing on the start screen (AC-15).
-
     view(): StartView {
       const lang = prefs.language();
       const f = focus();

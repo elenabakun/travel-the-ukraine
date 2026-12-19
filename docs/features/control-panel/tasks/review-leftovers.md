@@ -8,8 +8,8 @@ acs: ["AC-03", "AC-09"]
 files_hint: ["src/game/onboard/model/start-screen.ts", "src/game/input/model/resolve-controls.ts", "src/game/onboard/model/pause-window.ts", "docs/architecture-map.md"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T27 — Remove the leftovers and align the architecture map

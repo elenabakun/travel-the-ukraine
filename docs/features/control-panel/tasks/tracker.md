@@ -33,6 +33,6 @@
 | T24 | Resume the audio in the press, cap frames with FRAME_CAP and read the best time once | wiring | Product owner | S | T22, T23 | done | COMMIT |
 | T25 | Draw the music strip of the compact screen | ui | Product owner | S | T19 | done | COMMIT |
 | T26 | Cover the pause paths and the reaction time in the scripted run | tests | Product owner | S | T22, T24 | done | COMMIT |
-| T27 | Remove the leftovers and align the architecture map | domain | Product owner | S | T24 | todo | — |
+| T27 | Remove the leftovers and align the architecture map | domain | Product owner | S | T24 | done | COMMIT |
 
 **Total:** 27 tasks (T20–T27 are follow-ups from the review of 2026-12-19).
