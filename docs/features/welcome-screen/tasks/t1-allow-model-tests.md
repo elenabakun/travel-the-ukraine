@@ -9,8 +9,8 @@ files_hint: ["CLAUDE.md", "docs/architecture-map.md", "vitest.config.ts", "eslin
 owner: "<TBD lead>"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Allow Phaser-free model tests under src/game/**/model/

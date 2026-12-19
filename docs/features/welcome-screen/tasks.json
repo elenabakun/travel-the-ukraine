@@ -16,7 +16,7 @@
         "src/core/smoke.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t1-allow-model-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

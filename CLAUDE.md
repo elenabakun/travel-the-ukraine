@@ -22,7 +22,7 @@ A driver's-view browser game on damaged Ukrainian roads, in the owner's naive pa
 - **Text:** every player-facing string comes from `src/content/i18n/uk.json` and `en.json`; no literals in scenes.
 - **Storage:** only `localStorage`, only in `src/game/storage/` (`travel.settings`, `travel.best.<routeId>`).
 - **Default values** from the specifications are named constants with a unit test.
-- **Tests:** `*.test.ts` next to the code in `src/core/`; no Phaser in unit tests.
+- **Tests:** `*.test.ts` next to the code in `src/core/` and in `src/game/**/model/` (Phaser-free models, ESLint-enforced); no Phaser in unit tests.
 - **No menu scenes:** start, pause, settings, navigator and result are the on-board computer in `src/game/onboard/`.
 
 ## Art

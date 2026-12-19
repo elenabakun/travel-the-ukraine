@@ -15,8 +15,8 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    // core stays framework-free (ADR-0003)
-    files: ['src/core/**/*.ts'],
+    // core stays framework-free (ADR-0003); so do the start-screen models (welcome-screen ADR-0002)
+    files: ['src/core/**/*.ts', 'src/game/**/model/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: ['phaser', 'phaser/*'] }] },
   },
 );
