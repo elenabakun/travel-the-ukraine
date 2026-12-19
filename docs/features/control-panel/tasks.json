@@ -257,7 +257,7 @@
         "src/game/interior/CurvatureReadout.ts"
       ],
       "file": "docs/features/control-panel/tasks/gauges-curvature-readout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

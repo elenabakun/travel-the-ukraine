@@ -19,7 +19,7 @@
 | T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | done | COMMIT |
 | T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | done | COMMIT |
 | T12 | Draw the compact on-board computer content | ui | Product owner | S | T9, T10 | done | COMMIT |
-| T13 | Draw the speed gauge and the temporary curvature readout | ui | Product owner | M | T9, T10 | todo | — |
+| T13 | Draw the speed gauge and the temporary curvature readout | ui | Product owner | M | T9, T10 | done | COMMIT |
 | T14 | Add the keyboard and touch input adapters | infra | Product owner | M | T6, T7 | todo | — |
 | T15 | Add the car mixer: buses, limiter, engine loop, start and braking sounds | infra | Product owner | M | T3 | todo | — |
 | T16 | Wire the Race scene: loop, interior, input and the start-to-driving flow | wiring | Product owner | M | T1, T2, T5, T6, T11, T12, T13, T14 | todo | — |
