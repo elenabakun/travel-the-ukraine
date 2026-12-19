@@ -103,6 +103,7 @@ C4Context
 1. **Pick the layout from the primary pointer once at load** — a touch-first device gets the phone layout and the 1688×780 canvas, everything else the desktop layout and 1600×900, fixed for the visit, with a `?layout=` override for the visual test mode. Serves quality goals 1 and 2 (both devices, both look-checks) and closes spec open question 2. → [ADR-0001](adr/0001-pick-layout-from-primary-pointer-at-load.md)
 2. **Drive the start screen from a Phaser-free model** — buttons, focus order, inactive flags, phase and collapse progress live in plain TypeScript advanced by `update(dt)`, and a thin Phaser view draws it. Serves quality goals 1 and 3: every logic criterion of the spec becomes a Vitest test, and the screen can be built before route data, audio and storage exist. → [ADR-0002](adr/0002-drive-start-screen-from-a-phaser-free-model.md)
 3. **Compute the road word from the length share of terrible zones** — one `core` function shared with the navigator; supersedes the segment-score rule of welcome-screen AC-02 (§1 override). Serves quality goal 1 (the card and the map agree). → [ADR-0003](adr/0003-compute-road-word-from-terrible-zone-length-share.md)
+4. **Store the Ukrainian genitive of place names in the route data** — the greeting reads «з Сосонки до Гаю»; ADR-0004.
 
 Each tactical decision in later sections should trace to one of these seeds. Tactical decisions that *contradict* a strategic choice are red flags — surface them in §11.
 

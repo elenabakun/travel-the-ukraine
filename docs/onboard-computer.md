@@ -94,7 +94,7 @@ Shown at game load and after «Меню» on the result screen or «Вийти �
 
 | Area (desktop) | Content |
 |---|---|
-| Top, centred | Game title in accent yellow (`game.title`). Below it, the greeting with the route: «Привіт! Сьогодні їдемо з {from} до {to}.» |
+| Top, centred | Game title in accent yellow (`game.title`). Below it, the greeting with the route: «Привіт! Сьогодні їдемо з {from} до {to}.» (in Ukrainian the place names stand in the genitive case, from the route description) |
 | Left, route card | The route map as in §6.1, without the player and without progress, with field patches; under it «{from} → {to} · {length} км»; «РЕКОРД mm:ss» (or «РЕКОРД —:—»); the overall road quality word of the route in its colour (§6.2: «дорога: добра / так собі / дуже погана», by the share of the route's length lying in terrible damage-level zones: < 15% good, < 40% so-so, otherwise very bad; default values). |
 | Right | «Мета» and the goal sentence. «Керування»: the desktop key table ([`interior-ui.md`](interior-ui.md) §5.6, scaled to 82%); on the phone, two lines: «ліворуч — кермо, праворуч — педалі». |
 | Bottom | «ПОЇХАЛИ!» — the largest button, primary (accent yellow), with the play icon. Then the language switch УКР / ENG, the sound button (mute / unmute, §7.2) and the settings button. |

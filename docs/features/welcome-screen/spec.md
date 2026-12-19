@@ -82,7 +82,7 @@ The welcome screen is the start screen of the on-board computer: the expanded wi
 
 **Given** a Player opens the game and the route data is available
 **When** the page has loaded
-**Then** the window is already open over the dimmed scene, with no opening animation, and shows the game title in accent yellow («Подорож Україною» in Ukrainian, «Travel the Ukraine» in English) and, below it, the greeting «Привіт! Сьогодні їдемо з <from> до <to>.» («Hi! Today we drive from <from> to <to>.») with the route's two place names in the current language; on the left, the route card with the route map with field patches, without the player and without progress, the line «<from> → <to> · <length> км» («<from> → <to> · <length> km»), the best-time line and the road quality word
+**Then** the window is already open over the dimmed scene, with no opening animation, and shows the game title in accent yellow («Подорож Україною» in Ukrainian, «Travel the Ukraine» in English) and, below it, the greeting «Привіт! Сьогодні їдемо з <from> до <to>.» («Hi! Today we drive from <from> to <to>.») with the route's two place names in the current language (in Ukrainian in the genitive case, «з Сосонки до Гаю»; the route description holds that form for each name); the route line below uses the base form of the names; on the left, the route card with the route map with field patches, without the player and without progress, the line «<from> → <to> · <length> км» («<from> → <to> · <length> km»), the best-time line and the road quality word
 
 ### AC-02 (US-01) — cross-context
 
@@ -229,7 +229,7 @@ Every acceptance criterion of §5 maps to named tests below. Levels were confirm
 
 | AC | Test name (intent-based) | Level | Expected outcome |
 |---|---|---|---|
-| AC-01 | greeting and route card show both place names, length and title in the current language | unit + component | texts match the string tables with the route's names filled in |
+| AC-01 | greeting and route card show both place names, length and title in the current language; the Ukrainian greeting uses the genitive forms | unit + component | texts match the string tables with the route's names filled in; «з Сосонки до Гаю» |
 | AC-01 | window is open at load with no opening animation, map has no player and no progress | component + e2e-through-UI | first frame already shows the open window; no tween runs |
 | AC-01 | start screen matches the reference at desktop and phone size | visual-regression | no unintended diff (V25, V27, V29) |
 | AC-02 | road word follows terrible-zone share at the 15% and 40% boundaries | unit | below 15% good, from 15% to below 40% so-so, 40% and above very bad; the 15% and 40% values are named constants |
