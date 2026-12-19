@@ -118,7 +118,7 @@
         "src/game/onboard/model/preferences.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t6-preferences-and-sound-gate.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

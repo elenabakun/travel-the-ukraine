@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/model/preferences.ts", "src/game/onboard/model/pr
 owner: "<TBD lead>"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Add the preferences model: language, mute and the audio-unlock sound gate
