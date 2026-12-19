@@ -7,10 +7,20 @@ updated_at: "2026-12-19"
 
 ## Glossary
 
+- Art author — the person who paints the pictures of the objects and prepares them for the game, and who gives each object its size, solidity and damage rating in the object list. NOT the route author, who only places objects in a route.
 - Damage level — the state of the road surface of a stretch, good, average or terrible, which decides the repair patches, edge breaks, markings, holes and humps there. NOT car condition, which is the car's health in percent.
+- Damage rating — a number from 0 to 100 stored for every object: how much harm the object can do to the car at worst, where 0 is harmless and 100 can destroy the car. NOT the damage of a hit, which also depends on the speed and the overlap share; and NOT a damage level, which is the state of a road stretch.
 - Damage-level zone — a distance range of the route with one damage level, good, average or terrible. NOT a landscape zone, which sets what stands beside the road.
+- Dynamic object — an object whose place changes while the run goes on, for now the vehicles on the road. NOT an object that only moves in the picture; a dynamic object really changes its place along the route.
 - Hazard — a pothole or a hump lying in the road, with a type and a position. NOT a roadside object; hazards sit in the road and roadside objects stand beside it.
+- Hit — the moment the solid part of an object and the solid part of the car overlap; it carries the object, the overlap share and the car's speed. NOT a near miss, where only the image rectangles overlap.
+- Image rectangle — the full rectangular area of an object's picture in pixels, transparent corners included, used to place and size the picture and for a quick first check. NOT the outline; a hit is never decided by the rectangle alone.
+- Object — anything in the game world that has its own picture: a hole or hump in the road, a roadside object, a vehicle. NOT a road-surface mark (patch, broken edge, marking) or a ground texture, which have no picture of their own.
+- Object list — the one list of every kind of object the game knows, each with its picture, size in metres, solidity, damage rating, outline, contact effects (named by the group specifications) and whether the route version covers it. NOT the route detail, which lists the objects of one route.
 - On-board computer — the centre screen of the car's dashboard, which shows the navigator while the car drives and grows into the window for every menu. NOT a separate menu scene; the game has none.
+- Outline — the real shape of an object, made from the opaque pixels of its picture. NOT the image rectangle.
+- Overlap share — how far the solid part of an object and the solid part of the car overlap in a hit, from a graze to a full overlap. NOT the speed difference.
+- Place — where an object is: its distance along the route and its offset sideways from the road centre; the route map and the scene are both drawn from it. NOT a position on the screen, which the scene works out from the place.
 - Player — the person who plays the game on a desktop or a phone in landscape. NOT the car or its driver in the picture; the player controls the car from the driver's seat.
 - Route author — the person who writes and checks a route's files. NOT the player; the author never plays through the route's checks.
 - Route card — the part of the start screen that shows the route map, its length, the best time and the overall road quality word. NOT the navigator, which is shown during a run.
@@ -20,7 +30,11 @@ updated_at: "2026-12-19"
 - Route version — a fingerprint of everything in a route that changes how the road drives, used to tell whether a saved best run still belongs to the route. NOT a number the author raises by hand.
 - Route — one drive from place A to place B, described by two files that share one name: the route skeleton and the route detail, with names in both languages, length, road and hazards. NOT a real road's map data; the route is painted and invented.
 - Run — one drive from the start (A) to the finish (B) or to a wrecked car. NOT a session; one session may hold many runs.
+- Scene — the view through the windscreen at one moment, seen with the car's eyes. NOT the route map, which is the top-down drawing.
+- Solid object — an object that stops the car on contact, such as a building, a tree or a bush. NOT an object that only has an effect (a sound, damage or a slowdown) and lets the car pass.
+- Solid part — the part of an object's outline that can be hit: the part within the car's height above the ground, or the whole outline for an object lying flat in the road. NOT the whole picture; a tree's crown above the car's height is not solid.
 - Start screen — the content of the window shown at game load and after leaving a run to the menu. NOT the pause screen, which is only available during a run.
+- Static object — an object whose place is fixed in the route and never changes during a run. NOT an object that cannot be hit or knocked down; a static object can still change its state.
 - Stretch — a piece of road with its own bend and its own climb or drop, 80 to 180 m long by default. NOT a zone, which is a distance range with one damage level or one landscape kind.
 - Window — the on-board computer in the expanded state; while it is open the game is paused. NOT the browser window.
 - Zone — a part of the route, on one or both sides of the road, with one landscape kind (field, forest, village, avenue or roadside rows) and the densities of its objects. NOT a single object; a zone stands for many.
