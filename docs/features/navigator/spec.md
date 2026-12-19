@@ -9,7 +9,7 @@ feature_size: "XS"
 # Spec — navigator
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md)
-> **Reference module / docs / channels used:** `docs/onboard-computer.md` (§1 B8, §2, §5, §6, §10), `docs/interior-ui.md` §5.3, `docs/scene-rules.md` Part 1 and Part 2 (damage levels), `docs/features/route-schema/spec.md` (the route skeleton), `docs/features/welcome-screen/spec.md`, `docs/visual-acceptance.md` (V28, V29).
+> **Reference module / docs / channels used:** `docs/onboard-computer.md` (§1 B8, §2, §5, §6, §10), `docs/interior-ui.md` §5.3, `docs/scene-rules.md` Part 1 and Part 2 (damage levels), `docs/features/route-schema-draft/spec.md` (the route skeleton), `docs/features/welcome-screen/spec.md`, `docs/visual-acceptance.md` (V28, V29).
 
 ## 1. Context
 
@@ -19,7 +19,7 @@ The map must show the route of the loaded route description and not a fixed pict
 
 The committed approach is a simplified top-down route map. The stretches are chained one after another into a path that shows only left and right bends and no climbs; the path is turned so that the road from A to B runs from left to right, scaled to fit the frame, and simplified so that small wiggles disappear. The road ahead of the player is coloured by the damage level of its zone: good green, average yellow, terrible red. The same map, without the player, is drawn on the start screen's route card.
 
-Decision override: road quality follows the damage-level zone and replaces the count of holes and humps per 100 metre segment — rationale: the map is built from the first level of the route description only, and with the scene-rule spacings a good zone always scored so-so by the count, so green never appeared. This rule therefore supersedes the segment rule in the start-screen road word of the welcome-screen spec (AC-02) and in `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and the navigator line of route-schema AC-22.
+Decision override: road quality follows the damage-level zone and replaces the count of holes and humps per 100 metre segment — rationale: the map is built from the first level of the route description only, and with the scene-rule spacings a good zone always scored so-so by the count, so green never appeared. This rule therefore supersedes the segment rule in the start-screen road word of the welcome-screen spec (AC-02) and in `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and the navigator line of route-schema-draft AC-22.
 
 ## 2. Goals
 
@@ -196,4 +196,4 @@ The game has no analytics, so the measures are verified by tests and playtests.
 - [ ] The average zone and the driven part are both yellow. How are they told apart on the map? Default now: as in the reference images of the navigator. — owner: Product owner, due: before `/sdd:design navigator`
 - [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: on the playable phone step of the roadmap, observed by the Product owner. — owner: Product owner, due: before the playable phone step starts
 - [ ] Which specification owns the best-run ring on the compact and the large map and in the legend (`docs/onboard-computer.md` §6.4, §6.5)? Default now: the specification of the on-board computer's window and tabs, roadmap step 8. — owner: Product owner, due: before roadmap step 8 starts
-- [ ] When are the documents that this spec supersedes corrected: the welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema AC-22 with its open question on the navigator score? Default now: they stay unchanged until a follow-up edit. — owner: Tech Lead, due: before `/sdd:design navigator`
+- [ ] When are the documents that this spec supersedes corrected: the welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema-draft AC-22 with its open question on the navigator score? Default now: they stay unchanged until a follow-up edit. — owner: Tech Lead, due: before `/sdd:design navigator`

@@ -18,7 +18,7 @@ All menus of the game live in this window. There are no separate menu scenes.
 - **Window** — the on-board computer in the expanded state.
 - **Tab** — one of the window's three pages shown during a run: Navigator, Music, Settings.
 - **Run** — one drive from the start (A) to the finish (B) or to a wrecked car (0%).
-- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema AC-22).
+- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema-draft AC-22).
 - **Default value** — a number to start with; it may be tuned without changing this spec.
 
 ## 1. Requirements

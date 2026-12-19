@@ -15,7 +15,7 @@ ticket: "docs/features/navigator/spec.md §1 Decision override; docs/features/we
 
 ## Context
 
-The route card shows one road quality word, «дорога: добра / так собі / дуже погана». Two written rules disagree. This feature's spec (AC-02) and `docs/onboard-computer.md` §5 and §6.2 count holes and humps per 100 m segment (a segment is broken at hazard score 4 or more) and set the word by the share of broken segments. The newer navigator spec records a "Decision override": the word follows the damage-level zones, with the limits 15% and 40% applied to the share of the route's length that lies in terrible zones ([`navigator/spec.md`](../../navigator/spec.md) §1 and AC-12). Its reason is that with the scene-rule spacings a good zone always scored so-so by the count, so green never appeared; the route-schema spec records the same finding as an open question ([`route-schema/spec.md`](../../route-schema/spec.md) §8). I have not checked the finding against route data, which does not exist yet.
+The route card shows one road quality word, «дорога: добра / так собі / дуже погана». Two written rules disagree. This feature's spec (AC-02) and `docs/onboard-computer.md` §5 and §6.2 count holes and humps per 100 m segment (a segment is broken at hazard score 4 or more) and set the word by the share of broken segments. The newer navigator spec records a "Decision override": the word follows the damage-level zones, with the limits 15% and 40% applied to the share of the route's length that lies in terrible zones ([`navigator/spec.md`](../../navigator/spec.md) §1 and AC-12). Its reason is that with the scene-rule spacings a good zone always scored so-so by the count, so green never appeared; the route-schema-draft spec records the same finding as an open question ([`route-schema-draft/spec.md`](../../route-schema-draft/spec.md) §8). I have not checked the finding against route data, which does not exist yet.
 
 ## Decision drivers
 
@@ -50,4 +50,4 @@ The route card shows one road quality word, «дорога: добра / так 
 
 - Spec: [[../spec.md]] (AC-02 superseded)
 - SAD: [[../sad.md]] §1, §4, §5
-- Related: [[../../navigator/spec.md]] (AC-12), [[../../route-schema/spec.md]]
+- Related: [[../../navigator/spec.md]] (AC-12), [[../../route-schema-draft/spec.md]]

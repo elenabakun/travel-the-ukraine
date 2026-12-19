@@ -119,9 +119,9 @@ src/
 ├── core/
 │   ├── road-quality.ts           NEW roadQualityWord(routeSkeleton) -> good | soso | bad; 15% / 40% as named constants (ADR-0003)
 │   ├── best-time.ts              NEW bestTimeFor(saved, route) -> seconds | null; null when the saved route version differs
-│   └── route/ ...                route parsing and validation (route-schema feature)
+│   └── route/ ...                route parsing and validation (route-schema-draft feature)
 ├── content/
-│   ├── routes/                   route files (route-schema feature)
+│   ├── routes/                   route files (route-schema-draft feature)
 │   └── i18n/uk.json, en.json     NEW start.* keys, incl. start.routeError
 └── game/
     ├── scenes/Boot.ts            loads and validates the route once, hands a RouteLoad (ready | failed) to the on-board computer
@@ -436,7 +436,7 @@ Each top-3 goal from §1 expanded into a full scenario (numbers are verbatim fro
 
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
-| Superseded text: welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema AC-22 still describe the segment-score rule, so a literal implementation builds the wrong road word (ADR-0003) | High | Amended 2026-12-19 in welcome-screen spec AC-02, `docs/onboard-computer.md` and route-schema AC-22; the §1 «Decision override» stays as the record | Tech Lead |
+| Superseded text: welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema-draft AC-22 still describe the segment-score rule, so a literal implementation builds the wrong road word (ADR-0003) | High | Amended 2026-12-19 in welcome-screen spec AC-02, `docs/onboard-computer.md` and route-schema-draft AC-22; the §1 «Decision override» stays as the record | Tech Lead |
 | Neighbours are not built: route data (step 11), the navigator map renderer (step 12), the on-board sprites (roadmap D8), the web font (roadmap D5), the audio mixer (step 9), the race scene (steps 2–3), the shared shell parts `storage/`, `ui/` and `OnBoardComputer.ts` (roadmap step 8). The route card cannot pass V25 and V29 until the map renderer exists; text fit (V29) needs the font | Medium | The model takes its needs as plain functions, so tests run on fakes; the card draws a stand-in until the renderer lands; build order follows the roadmap | Tech Lead |
 | The four small phone controls need about 8 reference px more spacing than the prototype so their 140 reference px touch zones do not overlap (D10) | Medium | The control-rectangle test fails on overlap; spacing set in the view task | Tech Lead |
 | `pointer: coarse` on real phones is unverified, and a touch laptop may get the phone layout (ADR-0001, MDN and Firefox bug 1635469) | Medium | Verify on the playable phone step (roadmap step 7); add a manual layout switch if it misfires | Tech Lead |
