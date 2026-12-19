@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | Add the driving model: Controls, DriveState and update(state, controls, dt) | domain | Product owner | M | — | done | COMMIT |
 | T2 | Add the fixed-step accumulator and prove the frame-rate independence | domain | Product owner | S | T1 | done | COMMIT |
-| T3 | Add the pure car sound rules: engine rate, bus targets, braking class, pick-without-repeat | domain | Product owner | S | — | todo | — |
+| T3 | Add the pure car sound rules: engine rate, bus targets, braking class, pick-without-repeat | domain | Product owner | S | — | done | COMMIT |
 | T4 | Add the window-phase machine and the pause window model | domain | Product owner | M | — | todo | — |
 | T5 | Switch the start screen to the phase machine and the centre-screen collapse target | ui | Product owner | M | T4, T9 | todo | — |
 | T6 | Add the control resolver and the held-control latch | domain | Product owner | S | T4 | todo | — |

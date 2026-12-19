@@ -55,7 +55,7 @@
         "src/core/car-sound.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/car-sound-rules.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
