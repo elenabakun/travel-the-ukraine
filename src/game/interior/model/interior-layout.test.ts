@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CANVAS } from '../../input/model/layout-profile';
 import { touchZones } from '../../input/model/touch-layout';
-import { CENTRE_FRAME_SPRITE, CLUSTER_FRAME_SPRITE, dashboardFloor, frameSize, interiorLayout, padSize, pedalSize } from './interior-layout';
+import { CENTRE_FRAME_SPRITE, CLUSTER_FRAME_SPRITE, FRAME_BEZEL, PEDAL_SPRITES, dashboardFloor, frameOpening, frameSize, interiorLayout, padSize, pedalFit } from './interior-layout';
 
 // Every expectation below is a row of docs/interior-ui.md §3.
 describe('desktop places (1600×900)', () => {
@@ -72,13 +72,25 @@ describe('display sizes of the sprites', () => {
     expect(frameSize(d.centreScreen, CENTRE_FRAME_SPRITE)).toEqual({ w: 400, h: 230 });
   });
 
-  it('a frame sprite on the phone shrinks with its smaller place and keeps its proportions', () => {
-    const cluster = frameSize(p.cluster, CLUSTER_FRAME_SPRITE);
-    expect(cluster.w).toBeCloseTo(440 * (380 / 420), 6);
-    expect(cluster.h).toBeCloseTo(190 * (380 / 420), 6);
+  it('the bezel is 20 px in total on each axis', () => expect(FRAME_BEZEL).toBe(20));
+
+  it('the painted opening of a frame is exactly its place on both axes, on the desktop and the phone (AC-01, AC-10)', () => {
+    for (const l of [d, p]) {
+      for (const [place, sprite] of [[l.cluster, CLUSTER_FRAME_SPRITE], [l.centreScreen, CENTRE_FRAME_SPRITE]] as const) {
+        const o = frameOpening(place, sprite);
+        expect(o.w).toBeCloseTo(place.w, 6);
+        expect(o.h).toBeCloseTo(place.h, 6);
+      }
+    }
+  });
+
+  it('a frame sprite on the phone is scaled per axis to its smaller place', () => {
     const centre = frameSize(p.centreScreen, CENTRE_FRAME_SPRITE);
     expect(centre.w).toBeCloseTo(400 * (320 / 380), 6);
-    expect(centre.h).toBeCloseTo(230 * (320 / 380), 6);
+    expect(centre.h).toBeCloseTo(230 * (190 / 210), 6);
+    const cluster = frameSize(p.cluster, CLUSTER_FRAME_SPRITE);
+    expect(cluster.w).toBeCloseTo(440 * (380 / 420), 6);
+    expect(cluster.h).toBeCloseTo(190 * (160 / 170), 6);
   });
 
   it('the phone centre-screen frame stays clear of the brake pedal', () => {
@@ -87,10 +99,23 @@ describe('display sizes of the sprites', () => {
     expect(centreRight).toBeLessThanOrEqual(p.touch!.brake.x);
   });
 
-  it('a pad is drawn across its radius, a pedal across its place', () => {
+  it('a pad is drawn across its radius', () => {
     expect(padSize(p.touch!.steerLeft)).toBe(156);
-    expect(pedalSize(p.touch!.brake)).toEqual({ w: 150, h: 140 });
-    expect(pedalSize(p.touch!.gas)).toEqual({ w: 135, h: 280 });
+  });
+
+  it('a pedal keeps its painted proportions: fitted in its place, centred on it (AC-10)', () => {
+    for (const [key, place] of [['pedal-gas', p.touch!.gas], ['pedal-brake', p.touch!.brake]] as const) {
+      const sprite = PEDAL_SPRITES[key];
+      const f = pedalFit(place, sprite);
+      expect(f.w / f.h).toBeCloseTo(sprite.w / sprite.h, 6);
+      expect(f.w).toBeLessThanOrEqual(place.w + 1e-9);
+      expect(f.h).toBeLessThanOrEqual(place.h + 1e-9);
+      expect(Math.max(f.w / place.w, f.h / place.h)).toBeCloseTo(1, 6); // as large as the place allows
+      expect(f.cx).toBe(place.x + place.w / 2);
+      expect(f.cy).toBe(place.y + place.h / 2);
+    }
+    expect(pedalFit(p.touch!.gas, PEDAL_SPRITES['pedal-gas'])).toMatchObject({ w: 135, h: 253.125 });
+    expect(pedalFit(p.touch!.brake, PEDAL_SPRITES['pedal-brake'])).toMatchObject({ w: 140, h: 140 });
   });
 
   it('the touch zone is larger than the painted pad', () => {

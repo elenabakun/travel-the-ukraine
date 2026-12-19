@@ -13,7 +13,8 @@ import {
   frameSize,
   interiorLayout,
   padSize,
-  pedalSize,
+  pedalFit,
+  PEDAL_SPRITES,
   type Circle,
   type InteriorLayout,
   type Rect,
@@ -90,8 +91,10 @@ export class InteriorView {
     if (touch) {
       const pad = (c: Circle, key: string): GameObjects.Image =>
         this.sprite(scene.add.image(c.cx, c.cy, key).setDisplaySize(padSize(c), padSize(c)).setDepth(DEPTH.touch));
-      const pedal = (r: Rect, key: string): GameObjects.Image =>
-        this.sprite(scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDisplaySize(pedalSize(r).w, pedalSize(r).h).setDepth(DEPTH.touch));
+      const pedal = (r: Rect, key: keyof typeof PEDAL_SPRITES): GameObjects.Image => {
+        const f = pedalFit(r, PEDAL_SPRITES[key]);
+        return this.sprite(scene.add.image(f.cx, f.cy, key).setDisplaySize(f.w, f.h).setDepth(DEPTH.touch));
+      };
       this.steerLeft = pad(touch.steerLeft, 'touch-steer-left');
       this.steerRight = pad(touch.steerRight, 'touch-steer-right');
       this.brake = pedal(touch.brake, 'pedal-brake');

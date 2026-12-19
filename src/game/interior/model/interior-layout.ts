@@ -72,7 +72,7 @@ const PHONE: InteriorLayout = {
 
 export const interiorLayout = (profile: LayoutProfile): InteriorLayout => (profile === 'desktop' ? DESKTOP : PHONE);
 
-/** The frame sprites are this much larger than their screen, on every side (bezel and shadow; docs/interior-ui.md §4). */
+/** The frame sprites are this much larger than their screen on each axis, in total (bezel and shadow; docs/interior-ui.md §4). */
 export const FRAME_BEZEL = 20;
 /** The colour of the dashboard sprite's bottom edge, used for the floor below it. */
 export const DASHBOARD_FLOOR_COLOUR = 0x424542;
@@ -81,16 +81,27 @@ export const DASHBOARD_FLOOR_COLOUR = 0x424542;
 export const CLUSTER_FRAME_SPRITE = { w: 440, h: 190 } as const;
 export const CENTRE_FRAME_SPRITE = { w: 400, h: 230 } as const;
 
-/** The drawn size of a frame sprite around `place`: native on the desktop, scaled with the place on the phone. */
+/** The drawn size of a frame sprite around `place`: scaled per axis so that its painted opening is exactly the place (native on the desktop). */
 export function frameSize(place: Rect, sprite: { w: number; h: number }): { w: number; h: number } {
-  const scale = place.w / (sprite.w - FRAME_BEZEL);
-  return { w: sprite.w * scale, h: sprite.h * scale };
+  return { w: (sprite.w * place.w) / (sprite.w - FRAME_BEZEL), h: (sprite.h * place.h) / (sprite.h - FRAME_BEZEL) };
+}
+
+/** The size of the painted opening of a frame drawn at `frameSize(place, sprite)`: the place itself. */
+export function frameOpening(place: Rect, sprite: { w: number; h: number }): { w: number; h: number } {
+  const f = frameSize(place, sprite);
+  return { w: (f.w * (sprite.w - FRAME_BEZEL)) / sprite.w, h: (f.h * (sprite.h - FRAME_BEZEL)) / sprite.h };
 }
 
 /** A steering pad is drawn as wide as its circle (docs/interior-ui.md §3); its touch zone reaches past it. */
 export const padSize = (c: Circle): number => 2 * c.r;
-/** A pedal is drawn across its place. */
-export const pedalSize = (r: Rect): { w: number; h: number } => ({ w: r.w, h: r.h });
+/** Native sizes of the two pedal sprites (images/interior/). */
+export const PEDAL_SPRITES = { 'pedal-gas': { w: 160, h: 300 }, 'pedal-brake': { w: 170, h: 170 } } as const;
+
+/** A pedal is drawn as large as its place allows with its painted proportions, centred on the place (the touch zone is the place itself). */
+export function pedalFit(r: Rect, sprite: { w: number; h: number }): { cx: number; cy: number; w: number; h: number } {
+  const scale = Math.min(r.w / sprite.w, r.h / sprite.h);
+  return { cx: r.x + r.w / 2, cy: r.y + r.h / 2, w: sprite.w * scale, h: sprite.h * scale };
+}
 
 /** What is left of the canvas below the dashboard sprite (the sprite does not quite reach the bottom on the desktop); null if nothing. */
 export function dashboardFloor(l: InteriorLayout): Rect | null {

@@ -8,8 +8,8 @@ acs: ["AC-01", "AC-10"]
 files_hint: ["src/game/interior/model/interior-layout.ts", "src/game/interior/InteriorView.ts"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T31 — Scale the phone frame per axis and the pedals uniformly
@@ -18,6 +18,6 @@ Follow-up task from `_review/review-2026-12-20.md` (review findings 5 and 6). Th
 
 ## Definition of Done
 
-- [ ] the frame opening equals its place on both axes on the phone and desktop; pedals keep their painted proportions; the comment at interior-layout.ts:75 is correct; tests assert both
-- [ ] a test first (unit for pure rules, scripted run where only a browser can see it)
-- [ ] lint clean, unit tests green
+- [x] the frame opening equals its place on both axes on the phone and desktop; pedals keep their painted proportions; the comment at interior-layout.ts:75 is correct; tests assert both
+- [x] a test first (unit for pure rules, scripted run where only a browser can see it)
+- [x] lint clean, unit tests green
