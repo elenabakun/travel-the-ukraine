@@ -563,6 +563,99 @@
       ],
       "file": "docs/features/control-panel/tasks/review-leftovers.md",
       "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Restore the speed arc: working mask and exact colour bands",
+      "layer": "ui",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-05"
+      ],
+      "dod": "the lit arc follows the speed in the browser (pixel check in the scripted run); colour bands via arcBands(speed) with GREEN_LIMIT=96 and YELLOW_LIMIT=128 as named constants with unit tests; the gauge-geometry.ts:10 comment is correct",
+      "files_hint": [
+        "src/game/interior/Gauges.ts",
+        "src/game/interior/model/gauge-geometry.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/speed-arc-bands.md",
+      "status": "todo"
+    },
+    {
+      "id": "T29",
+      "title": "Open the pause window at once when a hidden page follows a blur during a move",
+      "layer": "domain",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "an immediate pause trigger upgrades a pending pause and finishes the move; unit test: blur then hidden during collapsing ends in paused",
+      "files_hint": [
+        "src/game/onboard/model/window-phase.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/blur-then-hidden.md",
+      "status": "todo"
+    },
+    {
+      "id": "T30",
+      "title": "Unlock the audio from a pointerup on the resume button",
+      "layer": "wiring",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-22"
+      ],
+      "dod": "unlockAudio() also runs from a pointerup (touchend) on the resume button; Esc path keeps working",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/onboard/PauseWindowView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/audio-unlock-pointerup.md",
+      "status": "todo"
+    },
+    {
+      "id": "T31",
+      "title": "Scale the phone frame per axis and the pedals uniformly",
+      "layer": "ui",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-10"
+      ],
+      "dod": "the frame opening equals its place on both axes on the phone and desktop; pedals keep their painted proportions; the comment at interior-layout.ts:75 is correct; tests assert both",
+      "files_hint": [
+        "src/game/interior/model/interior-layout.ts",
+        "src/game/interior/InteriorView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/phone-frame-and-pedals.md",
+      "status": "todo"
+    },
+    {
+      "id": "T32",
+      "title": "Align sad.md with the arc limits and the kept pause",
+      "layer": "domain",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "sad.md lines about the colour-limit constants, R5 and flow 10 match the code",
+      "files_hint": [
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/sad-drift.md",
+      "status": "todo"
     }
   ]
 }

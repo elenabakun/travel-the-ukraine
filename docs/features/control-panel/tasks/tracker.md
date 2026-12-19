@@ -34,5 +34,10 @@
 | T25 | Draw the music strip of the compact screen | ui | Product owner | S | T19 | done | COMMIT |
 | T26 | Cover the pause paths and the reaction time in the scripted run | tests | Product owner | S | T22, T24 | done | COMMIT |
 | T27 | Remove the leftovers and align the architecture map | domain | Product owner | S | T24 | done | COMMIT |
+| T28 | Restore the speed arc: working mask and exact colour bands | ui | Product owner | S | T27 | todo | — |
+| T29 | Open the pause window at once when a hidden page follows a blur during a move | domain | Product owner | S | T27 | todo | — |
+| T30 | Unlock the audio from a pointerup on the resume button | wiring | Product owner | S | T27 | todo | — |
+| T31 | Scale the phone frame per axis and the pedals uniformly | ui | Product owner | S | T27 | todo | — |
+| T32 | Align sad.md with the arc limits and the kept pause | domain | Product owner | XS | T28, T29 | todo | — |
 
-**Total:** 27 tasks (T20–T27 are follow-ups from the review of 2026-12-19).
+**Total:** 32 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20).
