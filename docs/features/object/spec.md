@@ -32,6 +32,7 @@ Sources and limits. Owner decisions of 2026-12-19: the damage rating is one numb
 - **The damage formula, its curves and the meaning of speed** — this spec only gives each object a rating and each hit an overlap share; how they become a percent of the car's condition belongs to the damage specification.
 - **What each group does on contact** (a sunflower field that holds the car, a sign that is knocked down, the dog after a village hit) — each group's specification names its effects; here only the fact that an object may have effects is fixed.
 - **A length of an object along the road** — an object has a width and a height, not a depth; the depth of a collision is the overlap share of two outlines.
+- **Whether and how a solid object stops the car, where the car stands afterwards, and where vehicles stand after a restart** — the collision specification and the traffic specification decide; here a hit is only registered and passed on.
 - **Several pictures or states of one object** — one object has one picture; a variant is another object. A state such as a knocked-down sign belongs to the group specification.
 - **Road-surface marks and ground textures** — they have no picture of their own and are not objects.
 - **How the picture is projected, tinted for distance or painted** — that stays in the scene rules and the texture guide.
@@ -122,7 +123,7 @@ Sources and limits. Owner decisions of 2026-12-19: the damage rating is one numb
 
 **Given** one object drawn near the car at full size and far from it at a reduced size
 **When** the outline and the solid part are worked out for both
-**Then** both are the same shape in metres, taken once from the prepared picture, and two preparations of the same picture give the same outline pixel for pixel
+**Then** both are the same shape in metres, made once when the art is prepared from the same picture the game ships, two preparations of the same picture give the same outline pixel for pixel, and the outline the game uses is the one that was tested
 
 ### AC-06 (US-03) — happy path
 
@@ -146,7 +147,7 @@ Sources and limits. Owner decisions of 2026-12-19: the damage rating is one numb
 
 **Given** a route with a derived detail and a version
 **When** the Route author moves a hole, a hump or an object of a kind that the object list names as covered by the route version, and derives again
-**Then** the route version changes; and it does not change when an object of any other kind is moved, when only a name is changed, or when only the outline, size or damage rating of an object in the object list changes
+**Then** the route version changes; and it does not change when an object of any other kind is moved, when only a name is changed, or when anything else in the object list changes for any object, whether its outline, size, damage rating, solidity or lying flat
 
 ### AC-10 (US-05) — cross-context
 
@@ -170,7 +171,7 @@ Sources and limits. Owner decisions of 2026-12-19: the damage rating is one numb
 
 **Given** the car's solid part and the solid part of a tree trunk that overlap
 **When** the car reaches the tree
-**Then** a hit is registered with the tree, the overlap share and the car's speed, and the tree stops the car because it is solid
+**Then** exactly one hit is registered for this contact, carrying the tree, the overlap share and the closing speed of the car and the tree, and it is passed on to the collision rules; a new hit with the same object is registered only after the two solid parts have stopped overlapping
 
 ### AC-14 (US-07) — domain invariant
 
@@ -261,3 +262,5 @@ The game has no analytics, so the measures are verified by tests and playtests.
 - [ ] What are the targets for the time of the hit check per frame on a phone and for the size of the outlines? Default now: none; both are measured on the first route before a number is chosen. — owner: Tech Lead, due: before `/sdd:design object`
 - [ ] With the car's solid height of 1.5 m, the low branches of the wide trees (5.2 m and 5.6 m wide) count as solid out to the sides. Does that feel unfair? Default now: as the Product owner decided on 2026-12-19; to be judged in the first playtest. — owner: Product owner, due: the first playtest of the scenery step
 - [ ] What are the highest speed of the game and the longest step the game accepts, which AC-16 and the missed-hits target use? Default now: the values of the driving step, named constants with a unit test, to be fixed there. — owner: Tech Lead, due: before `/sdd:design object`
+- [ ] How does a flat object, such as a hole lying in the road, overlap the car: only by the sideways overlap at the car's distance, or by an area on the road surface? Default now: only the sideways overlap counts, because an object has no length along the road. — owner: Product owner, due: before the damage specification
+- [ ] Does the collision specification keep the five contact classes of `docs/game-design.md` §1 or only solid and effects, and what does «stops the car» mean in play? Default now: the object spec only registers the hit; the collision specification decides. — owner: Product owner, due: before the collision specification
