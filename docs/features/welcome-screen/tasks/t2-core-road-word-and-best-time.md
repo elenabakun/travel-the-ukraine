@@ -9,8 +9,8 @@ files_hint: ["src/core/road-quality.ts", "src/core/road-quality.test.ts", "src/c
 owner: "<TBD lead>"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Add roadQualityWord and bestTimeFor to core

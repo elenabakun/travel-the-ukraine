@@ -7,7 +7,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | Allow Phaser-free model tests under src/game/**/model/ | docs | <TBD lead> | S | — | done | COMMIT |
-| T2 | Add roadQualityWord and bestTimeFor to core | domain | <TBD lead> | M | — | todo | — |
+| T2 | Add roadQualityWord and bestTimeFor to core | domain | <TBD lead> | M | — | done | COMMIT |
 | T3 | Add layoutProfile: desktop or phone from the primary pointer | domain | <TBD lead> | S | T1 | todo | — |
 | T4 | Add the focus/press model and the collapse model for on-board computer windows | domain | <TBD lead> | M | T1 | todo | — |
 | T5 | Add start.* strings to uk.json and en.json with a parity test | domain | <TBD lead> | S | — | todo | — |
