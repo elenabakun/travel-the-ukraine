@@ -10,7 +10,7 @@
 | T2 | Add roadQualityWord and bestTimeFor to core | domain | <TBD lead> | M | — | done | COMMIT |
 | T3 | Add layoutProfile: desktop or phone from the primary pointer | domain | <TBD lead> | S | T1 | done | COMMIT |
 | T4 | Add the focus/press model and the collapse model for on-board computer windows | domain | <TBD lead> | M | T1 | done | COMMIT |
-| T5 | Add start.* strings to uk.json and en.json with a parity test | domain | <TBD lead> | S | — | todo | — |
+| T5 | Add start.* strings to uk.json and en.json with a parity test | domain | <TBD lead> | S | — | done | COMMIT |
 | T6 | Add the preferences model: language, mute and the audio-unlock sound gate | app | <TBD lead> | M | T1, T5 | todo | — |
 | T7 | Add the start-screen model: buttons, route state, intents and hit areas | app | <TBD lead> | L | T2, T3, T4, T6 | todo | — |
 | T8 | Draw the start screen: window, title, route card, goal and controls (desktop and phone) | ui | <TBD lead> | L | T3, T5, T7 | todo | — |

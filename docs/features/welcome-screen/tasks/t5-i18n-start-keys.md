@@ -9,8 +9,8 @@ files_hint: ["src/content/i18n/uk.json", "src/content/i18n/en.json", "src/conten
 owner: "<TBD lead>"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Add start.* strings to uk.json and en.json with a parity test

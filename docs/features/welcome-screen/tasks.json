@@ -96,7 +96,7 @@
         "src/content/i18n/i18n.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t5-i18n-start-keys.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
