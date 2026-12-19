@@ -224,6 +224,153 @@ sequenceDiagram
     Note over Game: no run begins
 ```
 
+### Flow 3: the layout is chosen at load (US-02, AC-04, AC-05)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+
+    Note over Player,Game: Precondition: the page is opening, no Phaser game exists yet
+    Game->>Game: reads the primary pointer and the optional layout override
+    alt primary pointer is touch
+        Game->>Game: creates the game with the phone canvas 1688 by 780
+        Game-->>Player: goal and two lines, left thumb steers and right thumb pedals
+    else any other pointer
+        Game->>Game: creates the game with the desktop canvas 1600 by 900
+        Game-->>Player: goal and the key table W S A D and arrows at 82 percent size
+    end
+    Note over Player,Game: Postcondition: the layout stays fixed for the whole visit
+```
+
+### Flow 4: focus, press and sound around the first gesture (US-03, AC-08, AC-09)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+
+    Note over Player,Game: Precondition: window just opened, audio locked, focus on the start button
+    Game-->>Player: start button shows the accent outline, no sound
+    Player->>Game: presses Tab, Shift+Tab or an arrow key
+    Note over Game: the key press also allows sound but the focus-move sound requested before that is dropped
+    Game-->>Player: focus moves through all buttons of the screen
+    Player->>Game: presses Tab again
+    Game-->>Player: item-switch sound plays, audio is now allowed
+    Player->>Game: presses Enter or Space on the focused button
+    Game-->>Player: button-press sound, then only what that button does
+    Note over Player,Game: Postcondition: every button was reachable and pressable by keyboard
+```
+
+### Flow 5: switch the language (US-04, AC-10, AC-11)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+    participant Store as Browser storage
+
+    Note over Player,Game: Precondition: start screen open in Ukrainian
+    Player->>Game: presses ENG
+    Game-->>Player: button-press sound
+    Game-->>Player: title, greeting, place names and every text change to English at once
+    Game->>Store: saves the language
+    Note over Game,Store: persists settings language
+    alt storage accepts the write
+        Store-->>Game: ok
+        Note over Player,Game: the next visit opens in English
+    else storage refused or missing
+        Store-->>Game: failure
+        Note over Game: no error is shown, the switch still works for this visit
+        Note over Player,Game: the next visit starts in the browser language, Ukrainian if it starts with uk, else English
+    end
+```
+
+### Flow 6: mute and unmute the sound (US-05, AC-12)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+    participant Store as Browser storage
+
+    Note over Player,Game: Precondition: start screen open with sound on
+    Player->>Game: presses the sound button
+    Game-->>Player: button shows the muted speaker, all sound is silent
+    Note over Game: master gain is 0 and the saved volumes are unchanged
+    Game->>Store: saves the muted state
+    Note over Game,Store: persists settings muted
+    Player->>Game: presses the sound button again
+    Game-->>Player: sound returns at the saved volumes
+    Note over Player,Game: Postcondition: the muted state is shown again on the next visit
+```
+
+### Flow 7: open and leave the settings (US-06, AC-13, AC-14)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+
+    Note over Player,Game: Precondition: start screen open
+    Player->>Game: presses the settings button
+    alt settings content is available
+        Game-->>Player: window shows the settings, Back replaces the left column
+        Player->>Game: presses Back or Esc
+        Game-->>Player: start screen returns with the language and sound as the Player left them
+    else settings content is unavailable
+        Note over Game: the button was drawn inactive
+        Game-->>Player: unavailable-action sound, window stays on the start screen
+    end
+```
+
+### Flow 8: pause triggers are ignored on the start screen (US-07, AC-15)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+
+    Note over Player,Game: Precondition: start screen open, no run going on
+    alt Player presses Esc or P
+        Player->>Game: key press
+    else window loses and regains focus
+        Player->>Game: blur then focus
+    else page is hidden and shown again
+        Player->>Game: visibility hidden then visible
+    end
+    Note over Game: the pause only exists while a run is going, so nothing opens
+    Game-->>Player: the start screen is unchanged and no run has started
+```
+
+### Flow 9: return to the start screen after a drive (US-07, AC-16)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant Game as game (Phaser shell)
+    participant Core as core (rules)
+    participant Store as Browser storage
+
+    Note over Player,Game: Precondition: result screen or pause window is open after a run
+    Player->>Game: presses Menu on the result or Quit to menu in the pause
+    Game->>Store: reads the saved best time
+    Store-->>Game: best time including one set by the run that just ended
+    Game->>Core: checks the best time against the route version
+    Core-->>Game: best time or none
+    Game-->>Player: start screen already open, no collapse or expand animation
+    Note over Game: no run is in progress and the best-time line shows the current best
+```
+
+**Runtime-view coverage (sequences stage).** Participants are the §5 container names, as in flows 1 and 2. Flow 1 also shows AC-01, AC-02 and AC-03 (the road word and the best time come from `core`). Flagged, not decided: flow 4 relies on the sound rule of §8 (verify on a real phone, see §11); the settings content, result screen and pause that flows 7 and 9 refer to belong to other features.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses the existing deployment unit — the static build on GitHub Pages from the public repository (`.github/workflows/ci.yml`: lint, test, build on every push, deploy from `master`); this feature adds no infrastructure, server, replica or scaling threshold. -->
