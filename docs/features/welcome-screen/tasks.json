@@ -147,7 +147,7 @@
         "src/game/onboard/model/start-screen.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t7-start-screen-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

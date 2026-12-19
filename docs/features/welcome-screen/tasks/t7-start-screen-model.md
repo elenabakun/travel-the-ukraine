@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/model/start-screen.ts", "src/game/onboard/model/s
 owner: "<TBD lead>"
 estimate: "L"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Add the start-screen model: buttons, route state, intents and hit areas

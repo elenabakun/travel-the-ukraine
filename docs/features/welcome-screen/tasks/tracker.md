@@ -12,7 +12,7 @@
 | T4 | Add the focus/press model and the collapse model for on-board computer windows | domain | <TBD lead> | M | T1 | done | COMMIT |
 | T5 | Add start.* strings to uk.json and en.json with a parity test | domain | <TBD lead> | S | — | done | COMMIT |
 | T6 | Add the preferences model: language, mute and the audio-unlock sound gate | app | <TBD lead> | M | T1, T5 | done | COMMIT |
-| T7 | Add the start-screen model: buttons, route state, intents and hit areas | app | <TBD lead> | L | T2, T3, T4, T6 | todo | — |
+| T7 | Add the start-screen model: buttons, route state, intents and hit areas | app | <TBD lead> | L | T2, T3, T4, T6 | done | COMMIT |
 | T8 | Draw the start screen: window, title, route card, goal and controls (desktop and phone) | ui | <TBD lead> | L | T3, T5, T7 | todo | — |
 | T9 | Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view | ui | <TBD lead> | M | T8 | todo | — |
 | T10 | Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse | wiring | <TBD lead> | M | T9, T3, T7 | todo | — |
