@@ -1,0 +1,404 @@
+{
+  "slug": "control-panel",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add the driving model: Controls, DriveState and update(state, controls, dt)",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`npm test` passes for `src/core/drive.test.ts`, with one unit test for every named default value",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/drive-model.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add the fixed-step accumulator and prove the frame-rate independence",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "the 30 fps and 144 fps comparison test passes",
+      "files_hint": [
+        "src/core/stepper.ts",
+        "src/core/stepper.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/fixed-stepper.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Add the pure car sound rules: engine rate, bus targets, braking class, pick-without-repeat",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-16",
+        "AC-17"
+      ],
+      "dod": "unit tests for every constant and rule pass",
+      "files_hint": [
+        "src/core/car-sound.ts",
+        "src/core/car-sound.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/car-sound-rules.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add the window-phase machine and the pause window model",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-01b",
+        "AC-02",
+        "AC-19",
+        "AC-21",
+        "AC-22",
+        "AC-23"
+      ],
+      "dod": "phase tests cover the 0.3 s ± 0.05 s and 0.15 s timings, the gate in every phase and each pause trigger",
+      "files_hint": [
+        "src/game/onboard/model/window-phase.ts",
+        "src/game/onboard/model/window-phase.test.ts",
+        "src/game/onboard/model/pause-window.ts",
+        "src/game/onboard/model/pause-window.test.ts",
+        "src/game/onboard/model/collapse.ts",
+        "src/game/onboard/model/collapse.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/window-phase-machine.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Switch the start screen to the phase machine and the centre-screen collapse target",
+      "layer": "ui",
+      "deps": [
+        "T4",
+        "T9"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "the end-rectangle test passes for desktop and phone",
+      "files_hint": [
+        "src/game/onboard/model/start-layout.ts",
+        "src/game/onboard/model/start-screen.ts",
+        "src/game/onboard/StartScreenView.ts",
+        "src/game/onboard/OnBoardComputer.ts",
+        "src/game/onboard/model/collapse.ts",
+        "src/game/onboard/model/collapse.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/start-collapse-target.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Add the control resolver and the held-control latch",
+      "layer": "domain",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "unit tests for the cancel, the gate and the latch pass",
+      "files_hint": [
+        "src/game/input/model/resolve-controls.ts",
+        "src/game/input/model/resolve-controls.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/resolve-controls.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Add the touch layout: pad and pedal shapes, hit test, 70 CSS px floor",
+      "layer": "domain",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "the geometry test of the 70 CSS px floor passes",
+      "files_hint": [
+        "src/game/input/model/touch-layout.ts",
+        "src/game/input/model/touch-layout.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/touch-layout.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Add the key-hint model: shown, then faded once gas and steering were both used",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "unit tests pass",
+      "files_hint": [
+        "src/game/input/model/key-hint.ts",
+        "src/game/input/model/key-hint.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/key-hint-model.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Add the interior layout places and the gauge geometry",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "layout tests match `interior-ui.md` §3 and `onboard-computer.md` §2",
+      "files_hint": [
+        "src/game/interior/model/interior-layout.ts",
+        "src/game/interior/model/interior-layout.test.ts",
+        "src/game/interior/model/gauge-geometry.ts",
+        "src/game/interior/model/gauge-geometry.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/interior-layout-gauge-geometry.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Add the control panel strings in Ukrainian and English",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "both files carry the same keys",
+      "files_hint": [
+        "src/content/i18n/uk.json",
+        "src/content/i18n/en.json"
+      ],
+      "file": "docs/features/control-panel/tasks/panel-strings.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Draw the interior: dashboard, wheel, key hint, pads and pedals",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T9",
+        "T10"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-07",
+        "AC-10"
+      ],
+      "dod": "the built game draws the layers in the places of `interior-layout.ts` on desktop and phone (checked in the screenshot run)",
+      "files_hint": [
+        "src/game/interior/InteriorView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/interior-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Draw the compact on-board computer content",
+      "layer": "ui",
+      "deps": [
+        "T9",
+        "T10"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "the built game shows the computer content in the centre-screen place (screenshot run)",
+      "files_hint": [
+        "src/game/onboard/CompactScreenView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/compact-screen-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Draw the speed gauge and the temporary curvature readout",
+      "layer": "ui",
+      "deps": [
+        "T9",
+        "T10"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "the built game shows the arc, the number and the readout in the right places on desktop and phone (screenshot run)",
+      "files_hint": [
+        "src/game/interior/Gauges.ts",
+        "src/game/interior/CurvatureReadout.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/gauges-curvature-readout.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Add the keyboard and touch input adapters",
+      "layer": "infra",
+      "deps": [
+        "T6",
+        "T7"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "the scripted key press and touch reach `Controls` within 100 ms in the built game",
+      "files_hint": [
+        "src/game/input/KeyboardInput.ts",
+        "src/game/input/TouchInput.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/keyboard-touch-input.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Add the car mixer: buses, limiter, engine loop, start and braking sounds",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-18b"
+      ],
+      "dod": "in the built game the start sound plays after the shrink and the idle follows (checked by ear on desktop and phone)",
+      "files_hint": [
+        "src/game/audio/CarMixer.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/car-mixer.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Wire the Race scene: loop, interior, input and the start-to-driving flow",
+      "layer": "wiring",
+      "deps": [
+        "T1",
+        "T2",
+        "T5",
+        "T6",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "the screenshot run starts, shrinks and drives for 30 s with 0 console and page errors",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/scenes/Boot.ts",
+        "src/main.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/race-scene-wiring.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Wire the pause window and the page-lifecycle listeners",
+      "layer": "wiring",
+      "deps": [
+        "T4",
+        "T5",
+        "T16"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-21",
+        "AC-22",
+        "AC-23"
+      ],
+      "dod": "the screenshot run opens and closes the pause window on a hidden tab",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/onboard/OnBoardComputer.ts",
+        "src/game/onboard/PauseWindowView.ts",
+        "docs/architecture-map.md"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-window-lifecycle.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Wire the car sounds into the scene",
+      "layer": "wiring",
+      "deps": [
+        "T15",
+        "T16",
+        "T17"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-18b",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "start sound, idle, pitch rise and braking heard in the built game on desktop",
+      "files_hint": [
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/sound-wiring.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Extend the scripted-browser run: timings, touch and clean console",
+      "layer": "tests",
+      "deps": [
+        "T17",
+        "T18"
+      ],
+      "acs": [
+        "AC-01b",
+        "AC-04",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "the scripted run passes with 0 console and page errors for 30 s on desktop and phone",
+      "files_hint": [
+        "scripts/shots.mjs",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/scripted-run-checks.md",
+      "status": "todo"
+    }
+  ]
+}

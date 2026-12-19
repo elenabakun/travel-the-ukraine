@@ -1,0 +1,30 @@
+# Tracker — control-panel
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Add the driving model: Controls, DriveState and update(state, controls, dt) | domain | Product owner | M | — | todo | — |
+| T2 | Add the fixed-step accumulator and prove the frame-rate independence | domain | Product owner | S | T1 | todo | — |
+| T3 | Add the pure car sound rules: engine rate, bus targets, braking class, pick-without-repeat | domain | Product owner | S | — | todo | — |
+| T4 | Add the window-phase machine and the pause window model | domain | Product owner | M | — | todo | — |
+| T5 | Switch the start screen to the phase machine and the centre-screen collapse target | ui | Product owner | M | T4, T9 | todo | — |
+| T6 | Add the control resolver and the held-control latch | domain | Product owner | S | T4 | todo | — |
+| T7 | Add the touch layout: pad and pedal shapes, hit test, 70 CSS px floor | domain | Product owner | S | T9 | todo | — |
+| T8 | Add the key-hint model: shown, then faded once gas and steering were both used | domain | Product owner | S | — | todo | — |
+| T9 | Add the interior layout places and the gauge geometry | domain | Product owner | M | — | todo | — |
+| T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | todo | — |
+| T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | todo | — |
+| T12 | Draw the compact on-board computer content | ui | Product owner | S | T9, T10 | todo | — |
+| T13 | Draw the speed gauge and the temporary curvature readout | ui | Product owner | M | T9, T10 | todo | — |
+| T14 | Add the keyboard and touch input adapters | infra | Product owner | M | T6, T7 | todo | — |
+| T15 | Add the car mixer: buses, limiter, engine loop, start and braking sounds | infra | Product owner | M | T3 | todo | — |
+| T16 | Wire the Race scene: loop, interior, input and the start-to-driving flow | wiring | Product owner | M | T1, T2, T5, T6, T11, T12, T13, T14 | todo | — |
+| T17 | Wire the pause window and the page-lifecycle listeners | wiring | Product owner | M | T4, T5, T16 | todo | — |
+| T18 | Wire the car sounds into the scene | wiring | Product owner | S | T15, T16, T17 | todo | — |
+| T19 | Extend the scripted-browser run: timings, touch and clean console | tests | Product owner | M | T17, T18 | todo | — |
+
+**Total:** 19 tasks, ~15.0 person-days.
