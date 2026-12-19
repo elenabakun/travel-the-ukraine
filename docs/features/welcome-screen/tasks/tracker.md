@@ -21,4 +21,4 @@
 | T13 | Open the start screen at load and after a drive, and begin the run when the collapse ends | wiring | <TBD lead> | M | T11, T12 | todo | — |
 | T14 | Extend npm run shots to photograph the start screen for checks V25, V27 and V29 | tests | <TBD lead> | S | T13 | todo | — |
 
-**Total:** 14 tasks, ~12 person-days (S≈0.5, M≈1, L≈1.5).
+**Total:** 14 tasks. S/M/L are relative sizes, not hours; the whole game has a one-weekend budget (sad.md §2), so no person-day total is given.
