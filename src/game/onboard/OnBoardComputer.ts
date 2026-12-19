@@ -6,7 +6,8 @@ import type { Scene } from 'phaser';
 import type { RouteLoad } from './model/start-screen';
 import { createStartScreen } from './model/start-screen';
 import { createWindowPhase, type WindowPhaseMachine } from './model/window-phase';
-import { createPreferences } from './model/preferences';
+import { createPreferences, type Preferences } from './model/preferences';
+import type { Lang } from '../../content/i18n';
 import { StartScreenView } from './StartScreenView';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { storage } from '../storage/browser-storage';
@@ -20,16 +21,17 @@ export class OnBoardComputer {
   private readonly view: StartScreenView;
   /** The one window phase machine (ADR-0002); the race scene reads it and feeds it the pause triggers. */
   readonly window: WindowPhaseMachine;
+  private readonly preferences: Preferences;
 
   constructor(scene: Scene, route: RouteLoad, profile: LayoutProfile, hooks: OnBoardHooks) {
-    const preferences = createPreferences({
+    const preferences = (this.preferences = createPreferences({
       readSettings: () => storage.readSettings(),
       saveSettings: (s) => storage.saveSettings(s),
       browserLanguage: () => navigator.language ?? '',
       audioUnlocked: () => !scene.sound.locked,
       onceUnlocked: (cb) => void scene.sound.once('unlocked', cb),
       play: (name) => void scene.sound.play(name),
-    });
+    }));
     const applyMute = (): void => void (scene.sound.mute = preferences.muted());
     preferences.subscribe(applyMute);
     applyMute();
@@ -47,6 +49,16 @@ export class OnBoardComputer {
     );
     this.view = new StartScreenView(scene, screen, profile);
     // No page-lifecycle listeners here: the race scene registers them once and feeds the machine (ADR-0002).
+  }
+
+  /** The interface language chosen on the start screen. */
+  language(): Lang {
+    return this.preferences.language();
+  }
+
+  /** Whether `reduce motion` is saved; read when each window move starts. */
+  reduceMotion(): boolean {
+    return this.preferences.reduceMotion();
   }
 
   /** Shows the start screen already open, with no animation, and refreshes the best time (AC-16). */

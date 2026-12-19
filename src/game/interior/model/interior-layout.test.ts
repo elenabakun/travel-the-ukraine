@@ -31,7 +31,13 @@ describe('desktop places (1600×900)', () => {
 describe('phone places (1688×780)', () => {
   const p = interiorLayout('phone');
   it('uses the phone canvas', () => expect(p.canvas).toEqual(CANVAS.phone));
-  it('dashboard edge is y 510 in the middle', () => expect(p.dashboardEdgeMiddleY).toBe(510));
+  it('dashboard edge is y 510 in the middle, and the dashboard spans the canvas width', () => {
+    expect(p.dashboardEdgeMiddleY).toBe(510);
+    expect(p.dashboard.x).toBe(0);
+    expect(p.dashboard.w).toBe(p.canvas.width);
+    // the sprite's edge lies 30 px below its top at the sprite's own scale
+    expect(p.dashboard.y + (30 * p.dashboard.h) / 320).toBeCloseTo(510, 0);
+  });
   it('instrument screen: centre (844, 690), 380×160', () => {
     expect(p.cluster).toEqual({ x: 654, y: 610, w: 380, h: 160 });
   });

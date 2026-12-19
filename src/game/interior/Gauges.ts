@@ -50,9 +50,9 @@ export class Gauges {
     scene.add.image(condX, this.cy, 'gauge-arc-green').setScale(sc).setDepth(d);
     this.arc = scene.add.graphics().setDepth(d);
     this.speedText = text(this.cx, this.cy - 6 * sc, 46, UI.paper, true);
-    this.speedLabel = text(this.cx, this.cy + 40 * sc, 16, UI.paper, false);
-    this.condText = text(condX, this.cy - 6 * sc, 40, UI.paper, true);
-    this.condLabel = text(condX, this.cy + 40 * sc, 16, UI.paper, false);
+    this.speedLabel = text(this.cx, this.cy + 44 * sc, 14, UI.paper, false);
+    this.condText = text(condX, this.cy - 6 * sc, 32, UI.paper, true);
+    this.condLabel = text(condX, this.cy + 44 * sc, 14, UI.paper, false);
   }
 
   update(speed: number, lang: Lang): void {

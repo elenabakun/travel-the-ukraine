@@ -56,7 +56,7 @@ export class InteriorView {
   ) {
     const L = (this.layout = interiorLayout(profile));
     scene.add.rectangle(0, 0, L.canvas.width, L.canvas.height, UI.dim).setOrigin(0, 0).setDepth(DEPTH.dark);
-    scene.add.image(L.dashboard.x, L.dashboard.y, 'dashboard').setOrigin(0, 0).setDepth(DEPTH.dashboard);
+    scene.add.image(L.dashboard.x, L.dashboard.y, 'dashboard').setOrigin(0, 0).setDisplaySize(L.dashboard.w, L.dashboard.h).setDepth(DEPTH.dashboard);
     // The frame sprites are 20 px larger than their screens (bezel and shadow): centre them on the place.
     this.framed('cluster-frame', L.cluster, DEPTH.screens);
     this.framed('centre-screen-frame', L.centreScreen, DEPTH.screens);

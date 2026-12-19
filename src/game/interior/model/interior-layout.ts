@@ -22,7 +22,7 @@ export interface TouchPlaces {
 
 export interface InteriorLayout {
   canvas: { readonly width: number; readonly height: number };
-  /** Sprite rect of the dashboard body (it reaches the bottom of the canvas). */
+  /** Where the dashboard sprite is drawn (it reaches the bottom of the canvas); the phone stretches it to the canvas width. */
   dashboard: Rect;
   /** Screen y of the dashboard's top edge in the middle. */
   dashboardEdgeMiddleY: number;
@@ -54,7 +54,8 @@ const DESKTOP: InteriorLayout = {
 
 const PHONE: InteriorLayout = {
   canvas: CANVAS.phone,
-  dashboard: { x: 44, y: 480, w: 1600, h: 320 },
+  // the 1600×320 sprite is stretched to the 1688 wide canvas, keeping its edge at y 510 in the middle
+  dashboard: { x: 0, y: 478, w: 1688, h: 338 },
   dashboardEdgeMiddleY: 510,
   cluster: centred(844, 690, 380, 160),
   wheel: { cx: 844, cy: 860, r: 300 },
