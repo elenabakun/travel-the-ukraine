@@ -230,6 +230,240 @@ sequenceDiagram
     Shell-->>Player: the engine sound restarts at the current speed
 ```
 
+**Critical flow 4: the panel behind the collapsing window, in the chosen language** (spec AC-01, AC-03, AC-04, AC-10)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Storage as browser storage
+    Note over Shell,Storage: precondition, the start screen is open and the language was chosen on it
+    Player->>Shell: presses the start button
+    Shell->>Storage: reads the saved language
+    Storage-->>Shell: the language
+    Shell->>Shell: picks the desktop or the phone layout fixed at load
+    Shell-->>Player: draws the dark space, dashboard, instruments, wheel and on-board computer behind the shrinking window
+    alt desktop layout
+        Shell-->>Player: draws the key hint and no pad or pedal
+    else phone layout
+        Shell-->>Player: draws the two steering pads and the two pedals and no key hint
+    end
+    Note over Shell: every label is in the chosen language and no road, scenery or hole is drawn
+    Note over Shell,Storage: persists nothing, the saved language is only read
+```
+
+**Critical flow 5: controls while the window shrinks, and a control held through it** (spec AC-01b, AC-02, AC-19, AC-20)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Storage as browser storage
+    participant Core as core
+    Note over Shell: precondition, the window phase is start-open
+    Player->>Shell: presses the start button
+    Shell->>Storage: reads reduce motion
+    Storage-->>Shell: the saved setting
+    alt reduce motion is off
+        Shell-->>Player: the window shrinks in 0.3 seconds
+    else reduce motion is on
+        Shell-->>Player: the window fades in place in 0.15 seconds
+    end
+    loop while the window is open or moving
+        Player->>Shell: presses gas, brake, a steering control, a pedal, or the start button again
+        alt a driving control
+            Shell->>Shell: notes the control as held and passes neutral controls on
+        else the start button again
+            Shell->>Shell: ignores it and does not restart the motion
+        end
+        Note over Shell,Core: no step is taken, the wheel does not turn, no engine or braking sound plays
+    end
+    Note over Shell: the window has finished and the phase becomes driving
+    Shell->>Core: creates a fresh run state at zero speed, wheel centred
+    alt a control is still held from the motion
+        Shell->>Shell: keeps that control at neutral until it is released once
+        Player->>Shell: releases it, then presses it again
+        Shell->>Core: steps the model with the new press
+    else nothing was held
+        Shell->>Core: steps the model with the live controls
+    end
+    Note over Shell,Core: persists nothing
+```
+
+**Critical flow 6: keyboard driving, braking and steering rules** (spec AC-05 to AC-08)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Core as core
+    Note over Shell: precondition, the phase is driving on the desktop layout
+    Player->>Shell: holds a key
+    Shell->>Shell: turns the held keys into steering, gas and brake values
+    alt left and right held together
+        Shell->>Shell: the two steering values cancel and steering is centred
+    end
+    Shell->>Core: steps the model with the Controls at each fixed step
+    alt gas held and brake not held
+        Core-->>Shell: speed rises, wheel ramps toward the key over 0.15 seconds
+    else brake held, with or without gas
+        Core-->>Shell: the brake wins and speed falls faster, held at zero and never below
+    else neither gas nor brake held
+        Core-->>Shell: speed falls slowly by itself until it is exactly zero
+    end
+    Shell-->>Player: redraws the number, the arc and the wheel
+    opt gas and steering have both been used
+        Shell-->>Player: fades the key hint out
+    end
+```
+
+**Critical flow 7: touch driving, and a thumb that slides off** (spec AC-10, AC-11)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Browser as web browser
+    participant Core as core
+    Note over Shell: precondition, the phase is driving on the phone layout
+    loop each frame
+        Shell->>Browser: asks for the fingers that are down now
+        Browser-->>Shell: the active touches
+        Shell->>Shell: tests each finger against the pad and pedal shapes
+        Shell->>Shell: one Controls value, steering and a pedal may count together
+        Shell->>Core: steps the model with the Controls
+        Core-->>Shell: the next state
+        Shell-->>Player: draws a held pedal pressed and the panel
+    end
+    alt a thumb slides off its shape
+        Shell->>Shell: that finger no longer matches, the control counts as released
+    else the phone cancels the touch or the page becomes hidden
+        Browser-->>Shell: the touch is gone or the page is hidden
+        Shell->>Shell: the control counts as released
+    end
+    Shell-->>Player: the car stops steering or accelerating and the pedal is drawn up
+```
+
+**Critical flow 8: reading speed and turn, the limits and any frame rate** (spec AC-12 to AC-15)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Core as core
+    Note over Shell,Core: precondition, the phase is driving
+    Shell->>Core: steps with the frame time cut into whole fixed steps
+    Core-->>Shell: speed, smoothed wheel and curvature
+    alt speed would pass 160
+        Core-->>Shell: speed stays at 160 while gas is held
+    else speed would pass below zero
+        Core-->>Shell: speed stays at zero
+    end
+    alt the car stands or the steering is centred
+        Core-->>Shell: curvature is zero
+    else steering and speed above zero
+        Core-->>Shell: curvature in the steered direction, within the hardest turn on both sides
+    end
+    Shell-->>Player: shows the rounded whole-number speed, the arc lit up to it (green to 96, yellow to 128, red above) and the temporary turn readout
+    Note over Shell,Core: the same controls for the same time give the same values on a slow and a fast device
+```
+
+**Critical flow 9: the car sounds, mute and the browser's audio gesture** (spec AC-16 to AC-18b)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Storage as browser storage
+    participant Browser as web browser
+    participant Core as core
+    Player->>Shell: presses the start button
+    Shell->>Storage: reads mute
+    Storage-->>Shell: the saved setting
+    Shell->>Browser: resumes audio inside this press
+    alt muted
+        Note over Shell: no sound is played at any point and the car and panel work as usual
+    else sound on
+        Note over Shell: the window has finished shrinking
+        Shell-->>Player: plays the engine start sound, then the idle engine
+        loop each frame while driving
+            Shell->>Core: asks for the sound targets
+            Core-->>Shell: engine rate, engine level, braking class
+            Shell-->>Player: engine pitch rises with speed and is louder while gas is held
+        end
+        opt brake held 0.5 seconds or more at 30 kilometres per hour or more
+            alt light braking
+                Shell-->>Player: no braking sound
+            else normal braking
+                Shell-->>Player: plays a scrub
+            else extreme braking
+                Shell-->>Player: plays a quiet squeal
+            end
+        end
+    end
+    opt a sound file cannot be loaded
+        Shell->>Shell: logs the file name once and goes on without that sound
+    end
+```
+
+**Critical flow 10: losing focus, and a pause that does not apply** (spec AC-09, AC-21, AC-23)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Browser as web browser
+    participant Core as core
+    Player->>Browser: holds gas, then leaves the tab or the page loses focus
+    Browser-->>Shell: blur or page hidden
+    alt the phase is driving
+        Shell->>Shell: clears every held key and finger and starts the pause
+        Note over Shell,Core: no step is taken while away and all car sounds stop
+        Player->>Shell: comes back
+        Shell-->>Player: the pause window is already open
+        Player->>Shell: presses Продовжити
+        Shell->>Core: continues from the same state with controls released
+        Note over Shell: the held gas does not count and must be released and pressed again
+    else the phase is start-open, collapsing, expanding or paused
+        Shell->>Shell: changes nothing and opens no pause window
+    end
+    Note over Shell,Core: persists nothing
+```
+
+**AC and user-story coverage** (use-case pass, then AC pass)
+
+| User story | Flows |
+|---|---|
+| US-01 | 1, 4, 5 |
+| US-02 | 4 |
+| US-03 | 1, 2, 6, 10 |
+| US-04 | 4, 7 |
+| US-05 | 2, 8 |
+| US-06 | 1, 9 |
+| US-07 | 1, 5 |
+| US-08 | 3, 10 |
+
+| AC | Shown by |
+|---|---|
+| AC-01 | flows 1, 4 |
+| AC-01b | flow 5, the reduce motion branch |
+| AC-02 | flows 1, 5, the start-button-again branch |
+| AC-03, AC-04 | flow 4 |
+| AC-05, AC-06, AC-07, AC-08 | flow 6 (the key-hint fade is its last step) |
+| AC-09 | flow 10 (and flow 3) |
+| AC-10, AC-11 | flow 7 (layout in flow 4) |
+| AC-12, AC-13, AC-14, AC-15 | flow 8 (and flow 2) |
+| AC-16, AC-17, AC-18, AC-18b | flow 9 |
+| AC-19, AC-20 | flow 5 (and flow 1) |
+| AC-21, AC-22 | flow 3 (AC-21 also flow 10) |
+| AC-23 | flow 10, the second branch |
+
+**Flagged for design (not changed here):**
+- Flows 7, 9 and 10 use a `web browser` participant (events, touches, audio gesture). §5 shows the browser only as an external system in the container view, so the participant is declared in those diagrams and not in a building block.
+- Flows 4 to 10 were added after flows 1 to 3 and follow the numbering, not the order of §4. Flows 1 to 3 are unchanged.
+- No flow persists anything. The only storage step is a read, so these flows add no index for `data-model`.
+- Resuming audio inside the start press (flow 9) is the point where iOS Safari may suspend audio again after a hidden page (R6).
+
 ## 7. Deployment view
 
 Nothing new is deployed: the feature adds code and already-built assets to the static bundle that GitHub Pages serves from the default branch (`.github/workflows/ci.yml`, repo ADR-0001 and ADR-0002). Everything runs in the Player's browser; there is no server, no replica and no scaling step.
