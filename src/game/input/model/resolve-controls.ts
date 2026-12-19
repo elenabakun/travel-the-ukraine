@@ -13,6 +13,9 @@ export interface RawInput {
 
 export const NEUTRAL: Controls = { steering: 0, gas: 0, brake: 0 };
 
+/** Which pads and pedals are drawn pressed: what the car receives, so none while a window is open or while a control is latched. */
+export const pressedFrom = (c: Controls): RawInput => ({ left: c.steering < 0, right: c.steering > 0, gas: c.gas > 0, brake: c.brake > 0 });
+
 export interface ResolvedControls {
   controls: Controls;
   /** The raw controls held right now while the car does not accept input (empty when it does). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEUTRAL, createControlResolver, type RawInput } from './resolve-controls';
+import { NEUTRAL, createControlResolver, pressedFrom, type RawInput } from './resolve-controls';
 
 const raw = (p: Partial<RawInput> = {}): RawInput => ({ left: false, right: false, gas: false, brake: false, ...p });
 
@@ -85,5 +85,26 @@ describe('focus loss (AC-09)', () => {
     expect(r.resolve(raw({ gas: true }), true).controls.gas).toBe(0);
     r.resolve(raw(), true);
     expect(r.resolve(raw({ gas: true }), true).controls.gas).toBe(1);
+  });
+});
+
+// Review 2026-12-19, finding 11: pedals and pads are drawn from what the car receives, not from what the thumbs touch.
+describe('pressedFrom', () => {
+  it('shows a control pressed when the car receives it', () => {
+    expect(pressedFrom({ steering: -1, gas: 1, brake: 0 })).toEqual({ left: true, right: false, gas: true, brake: false });
+    expect(pressedFrom({ steering: 1, gas: 0, brake: 1 })).toEqual({ left: false, right: true, gas: false, brake: true });
+  });
+
+  it('shows nothing pressed for neutral controls', () => {
+    expect(pressedFrom(NEUTRAL)).toEqual({ left: false, right: false, gas: false, brake: false });
+  });
+
+  it('a thumb on a pedal behind a window, or latched after it, is not shown pressed', () => {
+    const r = createControlResolver();
+    const held = { left: false, right: false, gas: true, brake: false };
+    expect(pressedFrom(r.resolve(held, false).controls).gas).toBe(false);
+    expect(pressedFrom(r.resolve(held, true).controls).gas).toBe(false); // latched until released once
+    r.resolve({ ...held, gas: false }, true);
+    expect(pressedFrom(r.resolve(held, true).controls).gas).toBe(true);
   });
 });

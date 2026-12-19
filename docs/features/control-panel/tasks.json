@@ -502,7 +502,7 @@
         "src/game/audio/CarMixer.ts"
       ],
       "file": "docs/features/control-panel/tasks/race-scene-cleanup.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T25",

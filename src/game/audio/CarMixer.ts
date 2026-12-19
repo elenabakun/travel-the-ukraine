@@ -152,7 +152,12 @@ export class CarMixer {
     this.apply(this.sequencer.runBegin(this.startOptions()));
   }
 
-  /** After a pause: the idle loop again at the current speed, with no start sound (AC-22). The caller runs this inside the resume press. */
+  /** Starts a suspended audio context again; call it inside a key press or a pointer press (browsers allow it only then). */
+  unlockAudio(): void {
+    if (this.buses?.context.state === 'suspended') void this.buses.context.resume();
+  }
+
+  /** After a pause: the idle loop again at the current speed, with no start sound (AC-22).  */
   resumeEngine(): void {
     this.running = true;
     this.lastGas = null;

@@ -30,7 +30,7 @@
 | T21 | Show the painted speed arc behind an angular mask | ui | Product owner | S | T20 | done | COMMIT |
 | T22 | Keep a pause trigger that arrives during a window move | domain | Product owner | S | T19 | done | COMMIT |
 | T23 | Sequence the car sounds in a pure model and fix the start timing | domain | Product owner | S | T19 | done | COMMIT |
-| T24 | Resume the audio in the press, cap frames with FRAME_CAP and read the best time once | wiring | Product owner | S | T22, T23 | todo | — |
+| T24 | Resume the audio in the press, cap frames with FRAME_CAP and read the best time once | wiring | Product owner | S | T22, T23 | done | COMMIT |
 | T25 | Draw the music strip of the compact screen | ui | Product owner | S | T19 | todo | — |
 | T26 | Cover the pause paths and the reaction time in the scripted run | tests | Product owner | S | T22, T24 | todo | — |
 | T27 | Remove the leftovers and align the architecture map | domain | Product owner | S | T24 | todo | — |

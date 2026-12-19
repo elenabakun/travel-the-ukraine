@@ -8,8 +8,8 @@ acs: ["AC-19", "AC-22"]
 files_hint: ["src/game/scenes/Race.ts", "src/game/audio/CarMixer.ts"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — Resume the audio in the press, cap frames with FRAME_CAP and read the best time once

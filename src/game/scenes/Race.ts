@@ -5,7 +5,7 @@
 import { Scene } from 'phaser';
 import { bestTimeFor } from '../../core/best-time';
 import { initialDriveState, SIM_STEP, update, type DriveState } from '../../core/drive';
-import { advance } from '../../core/stepper';
+import { advance, FRAME_CAP } from '../../core/stepper';
 import { storage } from '../storage/browser-storage';
 import { CompactScreenView } from '../onboard/CompactScreenView';
 import { OnBoardComputer } from '../onboard/OnBoardComputer';
@@ -21,7 +21,7 @@ import { KeyboardInput } from '../input/KeyboardInput';
 import { TouchInput } from '../input/TouchInput';
 import { createKeyHint, type KeyHint } from '../input/model/key-hint';
 import type { LayoutProfile } from '../input/model/layout-profile';
-import { createControlResolver, type RawInput } from '../input/model/resolve-controls';
+import { createControlResolver, pressedFrom, type RawInput } from '../input/model/resolve-controls';
 
 export interface RaceData {
   route: RouteLoad;
@@ -45,6 +45,8 @@ export class Race extends Scene {
   private touch: TouchInput | null = null;
   private keyHint!: KeyHint;
   private engineStarted = false;
+  /** The saved best time of this route, read when the run is set up: it cannot change while a run goes on. */
+  private best: number | null = null;
   private readonly resolver = createControlResolver();
 
   constructor() {
@@ -60,6 +62,7 @@ export class Race extends Scene {
     this.state = initialDriveState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
+    this.best = this.readBest();
     // The whole panel is drawn from load, so it is visible behind the start window and while it shrinks.
     this.interior = new InteriorView(this, this.profile);
     const layout = this.interior.layout;
@@ -132,6 +135,8 @@ export class Race extends Scene {
   }
 
   private resume(): void {
+    // This runs inside the resume key or press, the gesture a browser needs to start a suspended audio context again (AC-22, R6).
+    this.mixer.unlockAudio();
     this.computer.window.requestResume({ reduceMotion: this.computer.reduceMotion() });
   }
 
@@ -140,6 +145,7 @@ export class Race extends Scene {
     this.state = initialDriveState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
+    this.best = this.readBest();
     // A pause that arrived during the shrink holds the run back: the engine starts when the Player resumes.
     this.engineStarted = !this.computer.window.pausePending();
     if (this.engineStarted) this.mixer.startEngine();
@@ -156,7 +162,7 @@ export class Race extends Scene {
 
   override update(_time: number, delta: number): void {
     const dt = delta / 1000;
-    this.computer.update(Math.min(dt, 0.1));
+    this.computer.update(Math.min(dt, FRAME_CAP));
 
     const accepts = this.computer.window.acceptsCarInput();
     const raw = this.rawInput();
@@ -168,9 +174,13 @@ export class Race extends Scene {
       this.keyHint.observe(controls);
       this.mixer.update({ speed: this.state.speed, gas: controls.gas > 0 && controls.brake === 0, brake: controls.brake > 0, dt: stepped.steps * SIM_STEP });
     }
-    this.keyHint.update(Math.min(dt, 0.1));
-    this.render(raw);
+    this.keyHint.update(Math.min(dt, FRAME_CAP));
+    this.render(pressedFrom(controls));
     this.pauseView.update(this.computer.language());
+  }
+
+  private readBest(): number | null {
+    return this.route.status === 'ready' ? bestTimeFor(storage.readBest(this.route.route.id), this.route.route) : null;
   }
 
   private rawInput(): RawInput {
@@ -184,7 +194,6 @@ export class Race extends Scene {
     this.interior.update({ lang, wheel: this.state.wheel, hintAlpha: this.keyHint.alpha(), pressed });
     this.gauges.update(this.state.speed, lang);
     this.readout.update(this.state.curvature, lang);
-    const best = this.route.status === 'ready' ? bestTimeFor(storage.readBest(this.route.route.id), this.route.route) : null;
-    this.compact.update({ lang, runSeconds: this.state.runSeconds, bestSeconds: best });
+    this.compact.update({ lang, runSeconds: this.state.runSeconds, bestSeconds: this.best });
   }
 }
