@@ -19,7 +19,7 @@ The owner's wording (2026-12-19): the whole car panel view; the player sits in t
 
 The committed approach: one control-panel screen built from the approved interior design, drawn over a plain dark background in place of the road scene, driven by a small speed-and-turn model that turns the player's controls into speed and curvature. The start screen's window collapses into the centre-screen place of the dashboard; the engine starts when the collapse ends; the engine, the start and the braking sounds follow the sound specification. The road, the scenery and the holes are not drawn in this step; when the scene is added it reads the same speed and curvature values.
 
-Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicators and controls, approved in `docs/interior-ui.md`) into testable criteria, and pulls in the collapse target of step 10 and the controls-to-speed part of step 2 and the engine and brake sounds of step 9 only as far as the owner's description needs them. Decision override: the control panel is shown over a plain dark background, not over the approved scenes — rationale: owner decision of 2026-12-19, because the road scene is a later step; the visual bar of `docs/visual-acceptance.md` applies to the dashboard, wheel, indicators and controls, not to the background; the checks that need a scene (V19), a windscreen crack (V24) or the test condition of 62% cannot be run in this step. Decision override: this step is built before the road, holes and traffic steps (roadmap steps 2, 3 and 5), against the roadmap rule that steps are walked in order — rationale: owner request of 2026-12-19 to have the car panel and its controls first; the speed and curvature it computes are the inputs those steps will read.
+Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicators and controls, approved in `docs/interior-ui.md`) into testable criteria, and pulls in the collapse target of step 10, the pause window's opening and resume of step 8 and the controls-to-speed part of step 2 and the engine and brake sounds of step 9 only as far as the owner's description needs them. Decision override: the control panel is shown over a plain dark background, not over the approved scenes — rationale: owner decision of 2026-12-19, because the road scene is a later step; the visual bar of `docs/visual-acceptance.md` applies to the dashboard, wheel, indicators and controls, not to the background; the checks that need a scene (V19), a windscreen crack (V24) or the test condition of 62% cannot be run in this step. Decision override: this step is built before the road, holes and traffic steps (roadmap steps 2, 3 and 5), against the roadmap rule that steps are walked in order — rationale: owner request of 2026-12-19 to have the car panel and its controls first; the speed and curvature it computes are the inputs those steps will read.
 
 ## 2. Goals
 
@@ -32,10 +32,9 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 - **The road, scenery, holes, humps and traffic** — the background is plain dark by the owner's decision; these are other roadmap steps, and without them nothing can damage the car in this step.
 - **Reflecting the curvature on the scene** — the owner said «later»; here the curvature is only calculated and shown on the temporary indicator.
 - **Damage on the car (condition below 100%, windscreen crack, damage sounds)** — they need holes and collisions; the condition indicator is drawn but stays at 100%.
-- **Pause, settings, navigator tab, result and music** — other windows of the on-board computer; only the window's collapse into its place is part of this spec.
+- **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its «Продовжити» resume button and the freeze of the run are part of this spec (owner, 2026-12-19).
 - **Finishing the route** — reaching place B, the best time and the result screen need the road; this step has no end of the run.
-- **Best time, route map and route progress on the centre screen and the compact navigator** — they belong to the navigator and on-board computer specs; this spec only requires the centre screen to be in its place and to show the run time.
-- **Automatic pause when the page is hidden or loses focus** — it belongs to the pause window of the on-board computer (`docs/onboard-computer.md` §4); until then this spec only guarantees that held controls count as released.
+- **A working route map, warning line, road quality and best-run ring on the centre screen** — they belong to the navigator and on-board computer specs; in this step the map panel is drawn empty, and the music strip and the gear icon's other uses stay placeholders.
 - **Tilt steering** — a later input device that would map to the same controls value (`docs/game-design.md` §3).
 
 ## 4. User stories
@@ -82,6 +81,12 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 **I want** the car to ignore my controls while the on-board computer window is open or still shrinking
 **So that** I never drive by accident while reading a menu
 
+### US-08: Stop the run when I leave
+
+**As a** Player
+**I want** the run to freeze and the on-board computer window to roll out when I press the pause key, touch the computer, or leave the tab, and to roll back when I resume
+**So that** I never lose a drive when I look away
+
 ## 5. Acceptance criteria
 
 ### AC-01 (US-01) — happy path
@@ -89,6 +94,12 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 **Given** the start screen is open on a desktop or a phone and the Player has not started a run
 **When** the Player presses the large start button or the confirm key
 **Then** the window shrinks in 0.3 seconds and ends exactly on the centre-screen place of the dashboard, at that place's size; the whole control panel is already visible behind it during the motion; and the car starts to react to the controls only after the shrinking ends
+
+### AC-01b (US-01) — happy path
+
+**Given** the Player turned «Reduce motion» on and the start screen is open
+**When** the Player presses the start button
+**Then** the window fades out in place in 0.15 seconds instead of shrinking, the on-board computer is then in its dashboard place, and the controls and the engine start work only after the fade ends
 
 ### AC-02 (US-01) — domain invariant violation
 
@@ -100,7 +111,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** a run has begun on a desktop
 **When** the Player looks at the screen
-**Then** the Player sees a plain dark space outside the windscreen, the dashboard, the instrument screen with speed and condition 100%, the steering wheel, the on-board computer on the dashboard with the time since the start of the run, and the desktop key hint, each in its place from the approved interior layout; no road, scenery or hole is drawn; and no touch pad or pedal is drawn
+**Then** the Player sees a plain dark space outside the windscreen, the dashboard, the instrument screen with speed and condition 100%, the steering wheel, the on-board computer on the dashboard showing the time since the start of the run, the best time (a dash placeholder before the first finish), an empty map panel, the gear icon and the music strip place, and the desktop key hint, each in its place from the approved interior layout; no road, scenery or hole is drawn; and no touch pad or pedal is drawn
 
 ### AC-04 (US-02) — cross-context
 
@@ -112,7 +123,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** a run has begun on a desktop and the car stands still
 **When** the Player holds the gas key and then releases it
-**Then** the speed number rises from 0 while the key is held, the lit arc follows the number, the key hint fades out once both gas and steering have been used, as the interior design says, and after the release the speed falls slowly by itself until the Player brakes or the car stands
+**Then** the speed number rises from 0 while the key is held, the lit arc follows the number, the key hint fades out once both gas and steering have been used, as the interior design says, and after the release the speed falls slowly by itself at a fixed rate until it reaches exactly zero, so «the car stands» means a speed of exactly zero
 
 ### AC-06 (US-03) — happy path
 
@@ -124,7 +135,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the car is driving
 **When** the Player holds a steering key to the right and then to the left
-**Then** the steering wheel turns to the right and then to the left and reaches the input within about 0.15 seconds, and the curvature indicator shows a right turn and then a left turn
+**Then** the steering wheel turns to the right and then to the left and moves linearly to the input in 0.15 seconds (± 0.05 s) so that a key press ramps and does not jump, and the curvature indicator shows a right turn and then a left turn computed from that same smoothed steering value; the saved steering-sensitivity setting is not applied in this step
 
 ### AC-08 (US-03) — error
 
@@ -136,7 +147,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the Player holds the gas key while the browser tab loses focus or the page becomes hidden
 **When** the Player returns to the game
-**Then** the held keys are treated as released, so the car does not keep accelerating by itself, and the Player must press the gas again
+**Then** the on-board computer window is already open on the pause window, the run did not advance while away, the held keys are treated as released, and after the Player resumes the car does not keep accelerating by itself and the Player must press the gas again
 
 ### AC-10 (US-04) — happy path
 
@@ -154,7 +165,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** a run has begun and the Player drives
 **When** the speed changes
-**Then** the instrument screen shows the exact speed as a number in kilometres per hour with its label and an arc lit up to the speed, green up to 96, yellow up to 128 and red above, and the number never shows below 0 or above 160
+**Then** the instrument screen shows the exact speed as a number in kilometres per hour with its label and an arc lit up to the speed, green up to and including 96, yellow up to and including 128 and red above, the number rounded to a whole number, and the number never shows below 0 or above 160
 
 ### AC-13 (US-05) — domain invariant violation
 
@@ -200,21 +211,39 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 ### AC-19 (US-07) — domain invariant violation
 
-**Given** the on-board computer window is open or its shrinking is not finished
+**Given** the on-board computer window is open (the start screen or the pause window) or its shrinking is not finished
 **When** the Player presses gas, brake or steering keys or touches the pads and pedals
 **Then** the car does not speed up, brake or turn, the wheel does not turn, and no engine or braking sound is played; and the controls start to work when the shrinking ends
 
 ### AC-20 (US-07) — domain invariant violation
 
-**Given** the Player held the gas key during the shrinking of the window
+**Given** the Player held a gas, brake or steering key, or a thumb on a pad or pedal, during the shrinking of the window
 **When** the shrinking ends
-**Then** the run begins with the car standing at zero speed, and the held key counts only after the Player releases and presses it again
+**Then** the run begins with the car standing at zero speed and the wheel centred, and each held control counts only after the Player releases it and presses it again
+
+### AC-21 (US-08) — happy path
+
+**Given** a run is going on and the Player drives
+**When** the Player presses the pause key, clicks or touches the on-board computer or its gear icon, leaves the tab, or the page loses focus
+**Then** the on-board computer rolls out from its dashboard place into the pause window, the run clock, the speed and the curvature stop at their values, all engine and braking sounds stop, and the driving controls do nothing
+
+### AC-22 (US-08) — happy path
+
+**Given** the pause window is open
+**When** the Player presses «Продовжити» or the pause key
+**Then** the window rolls back into its dashboard place, and only when it has finished the run continues from the same values with the controls released, and the engine sound starts again at the current speed
+
+### AC-23 (US-08) — error
+
+**Given** the start screen is open and no run is going on
+**When** the Player presses the pause key or leaves the tab
+**Then** nothing changes and no pause window opens
 
 ## 6. Non-functional requirements
 
 | Aspect | Target | Measurement |
 |---|---|---|
-| Time from a press on a control to its visible reaction (pedal drawn pressed, wheel starting to turn) | ≤ 100 ms | screenshot-and-timing test with a scripted key press on the built game |
+| Time from a press on a control to its visible reaction: on desktop the steering wheel starting to turn after a steering key press; on a phone the pedal drawn pressed after a touch | ≤ 100 ms | timing test with a scripted key press on desktop and scripted touch on the phone layout, on the built game |
 | Speed and curvature independent of frame rate | difference ≤ 0.1 kilometres per hour and ≤ 0.001 curvature after 10 s of the same controls drawn at 30 and at 144 frames per second (the simulation runs at a fixed step) | unit test of the speed-and-turn model |
 | Window shrinking | 0.3 s ± 0.05 s (0.15 s fade with «Reduce motion») | unit test of the collapse timing (existing) |
 | Frame rate while driving on a mid-range phone | ≥ 30 frames per second | measured on a real phone (open question D3 of the roadmap) |
@@ -244,4 +273,5 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 - [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (proposed about 12 s), the full-brake time from 100 to 0 (proposed about 4 s), the coasting fall and the curvature rule (proposed: steering × speed ÷ 160)? Default now: those proposals, each a named constant. — owner: Product owner, due: after the first playable build (before `/sdd:review`)
 - [ ] Where and how does the temporary curvature indicator look on the dashboard without covering the instrument or centre screens? Default now: a small plain readout marked as temporary, placed free of both screens. — owner: Product owner, due: before `/sdd:screens control-panel`
 - [ ] Can the engine stall and stop, so that «stop» also means an engine-off sound? Default now: the engine never stops once started; «stop» means the braking sounds. — owner: Product owner, due: before the sound step is built
+- [ ] Does the saved steering-sensitivity setting apply to the keyboard ramp once the settings tab exists? Default now: not applied in this step. — owner: Product owner, due: before the settings tab is specified
 - [ ] «Current space» in the idea was read as «current speed»; if distance driven was meant, should it be shown as well? Default now: speed only. — owner: Product owner, due: before `/sdd:clarify control-panel`
