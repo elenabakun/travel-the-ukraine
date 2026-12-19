@@ -16,6 +16,6 @@
 | T8 | Draw the start screen: window, title, route card, goal and controls (desktop and phone) | ui | <TBD lead> | L | T3, T5, T7 | done | COMMIT |
 | T9 | Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view | ui | <TBD lead> | M | T8 | done | COMMIT |
 | T10 | Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse | wiring | <TBD lead> | M | T9, T3, T7 | done | COMMIT |
-| T11 | Extend npm run shots to photograph the start screen for checks V25, V27 and V29 | tests | <TBD lead> | S | T10 | todo | — |
+| T11 | Extend npm run shots to photograph the start screen for checks V25, V27 and V29 | tests | <TBD lead> | S | T10 | done | COMMIT |
 
 **Total:** 11 tasks. S/M/L are relative sizes, not hours; the whole game has a one-weekend budget (sad.md §2), so no person-day total is given.

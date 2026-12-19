@@ -9,8 +9,8 @@ files_hint: ["scripts/shots.mjs", "docs/visual-acceptance.md"]
 owner: "<TBD lead>"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Extend npm run shots to photograph the start screen for checks V25, V27 and V29
