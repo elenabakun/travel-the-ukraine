@@ -1,14 +1,27 @@
 // Draws the start screen from the Phaser-free model (welcome-screen ADR-0002). It only reads the model.
 // Layout follows prototypes/onboard/bk.js startContent; the route map is a stand-in rectangle until the navigator renderer exists (D9).
 
-import type { GameObjects, Scene } from 'phaser';
+import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
 import { hex, UI } from '../ui/palette';
 import { COMPACT, contentBox, WINDOW, type Rect } from './model/start-layout';
 import { easeOutCubic } from './model/collapse';
-import type { StartScreen, StartView, Tone } from './model/start-screen';
+import type { KeyName, StartScreen, StartView, Tone } from './model/start-screen';
+
+const CAPTURED_KEYS = 'TAB,UP,DOWN,LEFT,RIGHT,SPACE,ENTER';
+const KEY_NAMES: Record<string, KeyName> = {
+  ArrowLeft: 'ArrowLeft',
+  ArrowRight: 'ArrowRight',
+  ArrowUp: 'ArrowUp',
+  ArrowDown: 'ArrowDown',
+  Enter: 'Enter',
+  ' ': 'Space',
+  Escape: 'Esc',
+  p: 'P',
+  P: 'P',
+};
 
 const TONE_COLOR: Record<Tone, number> = { good: UI.ok, warn: UI.accent, bad: UI.danger };
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
@@ -51,16 +64,58 @@ export class StartScreenView {
       return img;
     };
     this.keyHint = { uk: hint('uk'), en: hint('en') };
+    this.enableInput();
     this.render();
+  }
+
+  private readonly onPointer = (p: Input.Pointer): void => this.screen.pointerDown(p.x, p.y);
+  private readonly onKey = (e: KeyboardEvent): void => {
+    const name: KeyName | undefined = e.key === 'Tab' ? (e.shiftKey ? 'ShiftTab' : 'Tab') : KEY_NAMES[e.key];
+    if (name) this.screen.key(name);
+  };
+  private inputOn = false;
+
+  /** Pointer, touch and key input go to the model only; Tab, arrows, Space and Enter are kept from the browser while the window is open. */
+  enableInput(): void {
+    if (this.inputOn) return;
+    this.inputOn = true;
+    this.scene.input.on('pointerdown', this.onPointer);
+    const kb = this.scene.input.keyboard;
+    kb?.on('keydown', this.onKey);
+    kb?.addCapture(CAPTURED_KEYS);
+  }
+
+  /** Releases the key capture so the page can be left by keyboard once the window is closed. */
+  disableInput(): void {
+    if (!this.inputOn) return;
+    this.inputOn = false;
+    this.scene.input.off('pointerdown', this.onPointer);
+    const kb = this.scene.input.keyboard;
+    kb?.off('keydown', this.onKey);
+    kb?.removeCapture(CAPTURED_KEYS);
   }
 
   /** Advances the collapse and redraws. */
   update(dtSeconds: number): void {
     this.screen.update(dtSeconds);
+    if (this.screen.phase() === 'collapsing') this.disableInput();
+    const shown = this.screen.phase() !== 'running';
+    this.dim.setVisible(shown);
+    this.root.setVisible(shown);
+    if (shown) this.render();
+  }
+
+  /** Shows the window again, already open (return from a drive, AC-16). */
+  reopen(): void {
+    this.screen.open();
+    this.enableInput();
+    this.dim.setVisible(true);
+    this.root.setVisible(true);
     this.render();
   }
 
   destroy(): void {
+    this.disableInput();
     this.dim.destroy();
     this.root.destroy();
   }

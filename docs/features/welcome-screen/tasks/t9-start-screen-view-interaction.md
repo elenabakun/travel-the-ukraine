@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/StartScreenView.ts", "src/game/input/"]
 owner: "<TBD lead>"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view
