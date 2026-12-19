@@ -278,7 +278,7 @@
         "src/game/input/TouchInput.ts"
       ],
       "file": "docs/features/control-panel/tasks/keyboard-touch-input.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
