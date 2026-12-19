@@ -6,6 +6,8 @@ export const WINDOW_MOVE_SECONDS = 0.3;
 /** The same with «Reduce motion» on: a fade in place (default value). */
 export const WINDOW_REDUCED_SECONDS = 0.15;
 
+export const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
+
 export type WindowPhase = 'start-open' | 'collapsing' | 'driving' | 'expanding' | 'paused' | 'resuming';
 
 export interface WindowPhaseHooks {

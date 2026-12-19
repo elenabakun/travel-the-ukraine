@@ -2,6 +2,7 @@
 // Shared by the model (hit test) and the view (drawing), so a button is painted where it is pressed.
 
 import type { LayoutProfile } from '../../input/model/layout-profile';
+import { interiorLayout } from '../../interior/model/interior-layout';
 
 export interface Rect {
   x: number;
@@ -16,11 +17,8 @@ export const WINDOW: Record<LayoutProfile, Rect> = {
   desktop: { x: 130, y: 80, w: 1340, h: 740 },
   phone: { x: 50, y: 25, w: 1588, h: 730 },
 };
-/** Compact on-board computer rectangle the window collapses into. */
-export const COMPACT: Record<LayoutProfile, Rect> = {
-  desktop: { x: 1150, y: 650, w: 380, h: 210 },
-  phone: { x: 1025, y: 560, w: 320, h: 190 },
-};
+/** The rectangle the window collapses into: the centre-screen place of the dashboard (docs/interior-ui.md §3). */
+export const collapseTarget = (profile: LayoutProfile): Rect => interiorLayout(profile).centreScreen;
 /** Opacity of the dimming over the scene while the window is open (docs/onboard-computer.md §2; default value). */
 export const DIM_ALPHA = 0.5;
 /** Scale of the driving screen's key hint on the start screen (AC-04: 82% of its size; default value). */

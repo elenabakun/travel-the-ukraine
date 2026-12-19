@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { WINDOW_MOVE_SECONDS, WINDOW_REDUCED_SECONDS, createWindowPhase } from './window-phase';
+import { WINDOW_MOVE_SECONDS, WINDOW_REDUCED_SECONDS, createWindowPhase, easeOutCubic } from './window-phase';
 
 const full = { reduceMotion: false };
 const reduced = { reduceMotion: true };
@@ -8,6 +8,14 @@ describe('named durations', () => {
   it('0.3 s move, 0.15 s fade', () => {
     expect(WINDOW_MOVE_SECONDS).toBe(0.3);
     expect(WINDOW_REDUCED_SECONDS).toBe(0.15);
+  });
+});
+
+describe('easing', () => {
+  it('eases out: 0, 0.875 at the middle, 1', () => {
+    expect(easeOutCubic(0)).toBe(0);
+    expect(easeOutCubic(0.5)).toBeCloseTo(0.875);
+    expect(easeOutCubic(1)).toBe(1);
   });
 });
 

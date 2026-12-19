@@ -5,18 +5,21 @@
 import type { Scene } from 'phaser';
 import type { RouteLoad } from './model/start-screen';
 import { createStartScreen } from './model/start-screen';
+import { createWindowPhase, type WindowPhaseMachine } from './model/window-phase';
 import { createPreferences } from './model/preferences';
 import { StartScreenView } from './StartScreenView';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { storage } from '../storage/browser-storage';
 
 export interface OnBoardHooks {
-  /** The collapse ended: begin the run at place A with the car at 100% (the race scene, when it exists). */
+  /** The shrink ended: begin the run at place A with the car at 100% (the race scene). */
   onRunBegin(): void;
 }
 
 export class OnBoardComputer {
   private readonly view: StartScreenView;
+  /** The one window phase machine (ADR-0002); the race scene reads it and feeds it the pause triggers. */
+  readonly window: WindowPhaseMachine;
 
   constructor(scene: Scene, route: RouteLoad, profile: LayoutProfile, hooks: OnBoardHooks) {
     const preferences = createPreferences({
@@ -31,21 +34,19 @@ export class OnBoardComputer {
     preferences.subscribe(applyMute);
     applyMute();
 
+    this.window = createWindowPhase({ onRunBegin: hooks.onRunBegin });
     const screen = createStartScreen(
       {
         route,
         savedBest: () => (route.status === 'ready' ? storage.readBest(route.route.id) : undefined),
         preferences,
         settingsAvailable: false, // the settings content is another feature (AC-14: the gear is drawn inactive)
-        startRun: hooks.onRunBegin,
+        window: this.window,
       },
       profile,
     );
     this.view = new StartScreenView(scene, screen, profile);
-    // The pause exists only while a run goes on; on the start screen these events change nothing (AC-15).
-    window.addEventListener('blur', () => screen.windowBlur());
-    window.addEventListener('focus', () => screen.windowFocus());
-    document.addEventListener('visibilitychange', () => (document.hidden ? screen.pageHidden() : screen.pageVisible()));
+    // No page-lifecycle listeners here: the race scene registers them once and feeds the machine (ADR-0002).
   }
 
   /** Shows the start screen already open, with no animation, and refreshes the best time (AC-16). */

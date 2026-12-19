@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPreferences } from './preferences';
 import { createStartScreen, type RouteLoad, type StartScreenDeps } from './start-screen';
 import { contains, DIM_ALPHA, KEY_HINT_SCALE, MIN_HIT_REF_PX, startButtons, type ButtonId } from './start-layout';
-import { COLLAPSE_SECONDS } from './collapse';
+import { WINDOW_MOVE_SECONDS, createWindowPhase } from './window-phase';
 
 const route: RouteLoad = {
   status: 'ready',
@@ -37,7 +37,7 @@ function setup(over: Partial<StartScreenDeps> & { saved?: unknown; unlocked?: bo
     savedBest: () => store.best,
     preferences,
     settingsAvailable: true,
-    startRun,
+    window: createWindowPhase({ onRunBegin: startRun }),
     ...over,
   };
   const screen = createStartScreen(deps, 'desktop');
@@ -59,7 +59,7 @@ describe('AC-01 content state', () => {
   it('is open at once with the title, greeting, route line and road word in Ukrainian', () => {
     const { screen } = setup();
     const v = screen.view();
-    expect(screen.phase()).toBe('open');
+    expect(screen.phase()).toBe('start-open');
     expect(v.title).toBe('Подорож Україною');
     expect(v.greeting).toBe('Привіт! Сьогодні їдемо з Сосонки до Гаю.');
     expect(v.routeLine).toBe('Сосонка → Гай · 12 км');
@@ -105,10 +105,10 @@ describe('AC-06 start', () => {
     screen.key('Enter');
     expect(played).toEqual(['ui-confirm']);
     expect(screen.phase()).toBe('collapsing');
-    screen.update(COLLAPSE_SECONDS / 2);
+    screen.update(WINDOW_MOVE_SECONDS / 2);
     expect(startRun).not.toHaveBeenCalled();
     expect(screen.acceptsCarInput()).toBe(false);
-    screen.update(COLLAPSE_SECONDS);
+    screen.update(WINDOW_MOVE_SECONDS);
     expect(startRun).toHaveBeenCalledTimes(1);
     expect(screen.acceptsCarInput()).toBe(true);
   });
@@ -132,7 +132,7 @@ describe('AC-06 start', () => {
     const { screen } = setup({ saved: { reduceMotion: true } });
     screen.key('Enter');
     screen.update(0.15);
-    expect(screen.phase()).toBe('running');
+    expect(screen.phase()).toBe('driving');
   });
 });
 
@@ -155,7 +155,7 @@ describe('AC-07 route failed', () => {
     screen.update(1);
     expect(played).toEqual(['ui-error', 'ui-error']);
     expect(startRun).not.toHaveBeenCalled();
-    expect(screen.phase()).toBe('open');
+    expect(screen.phase()).toBe('start-open');
   });
 });
 
@@ -200,7 +200,7 @@ describe('AC-09 focus and keys', () => {
     screen.key('Tab');
     screen.key('Enter');
     expect(preferences.muted()).toBe(true);
-    expect(screen.phase()).toBe('open');
+    expect(screen.phase()).toBe('start-open');
     expect(played.filter((s) => s === 'ui-click')).toHaveLength(2);
   });
 });
@@ -242,21 +242,19 @@ describe('AC-13 / AC-14 settings', () => {
 });
 
 describe('AC-15 nothing changes by itself', () => {
-  it('ignores Esc, P, blur/focus and hide/show', () => {
-    const { screen, played, startRun } = setup();
+  it('ignores Esc, P and a pause request (blur, hidden)', () => {
+    const window = createWindowPhase();
+    const { screen, played, startRun } = setup({ window });
     const before = JSON.stringify(screen.view());
     screen.key('Esc');
     screen.key('P');
     screen.key('p');
-    screen.windowBlur();
-    screen.windowFocus();
-    screen.pageHidden();
-    screen.pageVisible();
+    expect(window.requestPause({ reduceMotion: false })).toBe(false);
     screen.update(5);
     expect(JSON.stringify(screen.view())).toBe(before);
     expect(played).toEqual([]);
     expect(startRun).not.toHaveBeenCalled();
-    expect(screen.phase()).toBe('open');
+    expect(screen.phase()).toBe('start-open');
   });
 });
 
@@ -265,10 +263,10 @@ describe('AC-16 return from a drive', () => {
     const { screen, store, startRun } = setup();
     screen.key('Enter');
     screen.update(1);
-    expect(screen.phase()).toBe('running');
+    expect(screen.phase()).toBe('driving');
     store.best = { time: 150, routeVersion: 'v1' };
     screen.open();
-    expect(screen.phase()).toBe('open');
+    expect(screen.phase()).toBe('start-open');
     expect(screen.view().progress).toBe(0);
     expect(screen.view().bestLine).toBe('РЕКОРД 02:30');
     expect(screen.view().focused).toBe('start');

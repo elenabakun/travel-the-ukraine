@@ -6,9 +6,9 @@ import { roadQualityWord, type RoadQualityWord } from '../../../core/road-qualit
 import type { RouteSummary } from '../../../core/route-summary';
 import { t, type Lang } from '../../../content/i18n';
 import type { LayoutProfile } from '../../input/model/layout-profile';
-import { createCollapse, type CollapsePhase } from './collapse';
 import { createFocus, type FocusIntent } from './focus';
 import type { Preferences } from './preferences';
+import type { WindowPhase, WindowPhaseMachine } from './window-phase';
 import { contains, startButtons, type ButtonId, type Rect } from './start-layout';
 
 export type { RouteSummary };
@@ -21,8 +21,8 @@ export interface StartScreenDeps {
   savedBest(): unknown;
   preferences: Preferences;
   settingsAvailable: boolean;
-  /** Begins the run at place A with the car at 100% (called once, when the collapse ends). */
-  startRun(): void;
+  /** The one window phase machine (ADR-0002); its `onRunBegin` hook begins the run when the shrink ends. */
+  window: WindowPhaseMachine;
 }
 
 export type KeyName = 'Tab' | 'ShiftTab' | 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Space' | 'Esc' | 'P' | 'p' | (string & {});
@@ -76,7 +76,7 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
   let bestSeconds: number | null = null;
   let startFocus = createFocus(ids.map((id) => ({ id, enabled: enabledOf[id] })), 'start');
   const backFocus = createFocus([{ id: 'back', enabled: true }], 'back');
-  const collapse = createCollapse(() => deps.startRun());
+  const collapse = deps.window;
 
   const focus = () => (page === 'start' ? startFocus : backFocus);
   const sound = (name: string, kind: 'focus' | 'press'): void => prefs.requestSound(name, kind);
@@ -119,12 +119,12 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
   }
   open();
 
-  const accepting = (): boolean => collapse.phase() === 'open';
+  const accepting = (): boolean => collapse.phase() === 'start-open';
 
   return {
     /** Shows the window already open, with no animation: at load and on return from a drive (AC-01, AC-16). */
     open,
-    phase: (): CollapsePhase => collapse.phase(),
+    phase: (): WindowPhase => collapse.phase(),
     acceptsCarInput: (): boolean => collapse.acceptsCarInput(),
     update: (dt: number): void => collapse.update(dt),
 
@@ -162,10 +162,6 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
     },
 
     // Page lifecycle events change nothing on the start screen (AC-15).
-    windowBlur(): void {},
-    windowFocus(): void {},
-    pageHidden(): void {},
-    pageVisible(): void {},
 
     view(): StartView {
       const lang = prefs.language();

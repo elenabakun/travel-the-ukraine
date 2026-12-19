@@ -6,8 +6,8 @@ import { t } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
 import { hex, UI } from '../ui/palette';
-import { COMPACT, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
-import { easeOutCubic } from './model/collapse';
+import { collapseTarget, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
+import { easeOutCubic } from './model/window-phase';
 import type { KeyName, StartScreen, StartView, Tone } from './model/start-screen';
 
 const CAPTURED_KEYS = 'TAB,UP,DOWN,LEFT,RIGHT,SPACE,ENTER';
@@ -106,8 +106,8 @@ export class StartScreenView {
   /** Advances the collapse and redraws. */
   update(dtSeconds: number): void {
     this.screen.update(dtSeconds);
-    if (this.screen.phase() !== 'open') this.disableInput();
-    const shown = this.screen.phase() !== 'running';
+    if (this.screen.phase() !== 'start-open') this.disableInput();
+    const shown = this.screen.phase() === 'start-open' || this.screen.phase() === 'collapsing';
     this.dim.setVisible(shown);
     this.root.setVisible(shown);
     if (!shown) return;
@@ -263,7 +263,7 @@ export class StartScreenView {
 
   /** Moves the whole window from its rectangle toward the compact screen and fades the dimming (wireframe D). */
   private place(v: StartView): void {
-    const c = COMPACT[this.profile];
+    const c = collapseTarget(this.profile);
     const w = this.win;
     if (v.collapseMode === 'fade') {
       this.root.setScale(1).setPosition(w.x, w.y).setAlpha(1 - v.progress);
