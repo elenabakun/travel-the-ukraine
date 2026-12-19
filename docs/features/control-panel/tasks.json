@@ -236,7 +236,7 @@
         "src/game/onboard/CompactScreenView.ts"
       ],
       "file": "docs/features/control-panel/tasks/compact-screen-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
