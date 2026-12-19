@@ -16,14 +16,7 @@ import {
   pickWithoutRepeat,
   type BrakeSoundTracker,
 } from '../../core/car-sound';
-
-/** The sound-file ids of each set the mixer uses, taken from `sounds.json` by the loader. */
-export interface CarSoundSets {
-  engineBase: string[];
-  startHealthy: string[];
-  brakeScrub: string[];
-  brakeSkid: string[];
-}
+import type { CarSoundSets } from './model/car-sound-sets';
 
 export interface Buses {
   context: AudioContext;
@@ -162,6 +155,8 @@ export class CarMixer {
   /** After a pause: the idle loop again at the current speed, with no start sound (AC-22). */
   resumeEngine(): void {
     this.running = true;
+    // The page may have suspended the audio while it was hidden; this runs inside the resume press.
+    if (this.buses?.context.state === 'suspended') void this.buses.context.resume();
     this.lastGas = null;
     this.playIdle();
   }

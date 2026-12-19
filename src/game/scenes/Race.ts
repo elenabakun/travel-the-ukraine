@@ -15,6 +15,8 @@ import type { RouteLoad } from '../onboard/model/start-screen';
 import { CurvatureReadout } from '../interior/CurvatureReadout';
 import { Gauges } from '../interior/Gauges';
 import { InteriorView } from '../interior/InteriorView';
+import { CarMixer } from '../audio/CarMixer';
+import { carSoundSets } from '../audio/model/car-sound-sets';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { TouchInput } from '../input/TouchInput';
 import { createKeyHint, type KeyHint } from '../input/model/key-hint';
@@ -38,6 +40,7 @@ export class Race extends Scene {
   private readout!: CurvatureReadout;
   private compact!: CompactScreenView;
   private pauseView!: PauseWindowView;
+  private mixer!: CarMixer;
   private keyboard!: KeyboardInput;
   private touch: TouchInput | null = null;
   private keyHint!: KeyHint;
@@ -64,7 +67,11 @@ export class Race extends Scene {
     this.compact = new CompactScreenView(this, layout.centreScreen, () => this.onComputerTap());
     this.keyboard = new KeyboardInput();
     this.touch = this.profile === 'phone' ? new TouchInput(this) : null;
-    this.computer = new OnBoardComputer(this, this.route, this.profile, { onRunBegin: () => this.beginRun() });
+    this.mixer = new CarMixer(this, carSoundSets(this.cache.json.get('sounds') as Parameters<typeof carSoundSets>[0]));
+    this.computer = new OnBoardComputer(this, this.route, this.profile, {
+      onRunBegin: () => this.beginRun(),
+      onResumed: () => this.mixer.resumeEngine(),
+    });
     this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume());
     // The page-lifecycle listeners are registered once, here, and feed the phase machine (ADR-0002). Returning to the page
     // never resumes the run (B6); only a player action does.
@@ -105,6 +112,7 @@ export class Race extends Scene {
     this.keyboard.clear();
     this.touch?.clear();
     this.resolver.release();
+    this.mixer.stopAll();
   }
 
   private resume(): void {
@@ -116,6 +124,7 @@ export class Race extends Scene {
     this.state = initialDriveState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
+    this.mixer.startEngine();
   }
 
   override update(_time: number, delta: number): void {
@@ -130,6 +139,7 @@ export class Race extends Scene {
       this.rest = stepped.remainder;
       for (let i = 0; i < stepped.steps; i++) this.state = update(this.state, controls, SIM_STEP);
       this.keyHint.observe(controls);
+      this.mixer.update({ speed: this.state.speed, gas: controls.gas > 0 && controls.brake === 0, brake: controls.brake > 0, dt: stepped.steps * SIM_STEP });
     }
     this.keyHint.update(Math.min(dt, 0.1));
     this.render(raw);
