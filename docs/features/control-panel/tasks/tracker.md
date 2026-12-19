@@ -38,6 +38,6 @@
 | T29 | Open the pause window at once when a hidden page follows a blur during a move | domain | Product owner | S | T27 | done | COMMIT |
 | T30 | Unlock the audio from a pointerup on the resume button | wiring | Product owner | S | T27 | done | COMMIT |
 | T31 | Scale the phone frame per axis and the pedals uniformly | ui | Product owner | S | T27 | done | COMMIT |
-| T32 | Align sad.md with the arc limits and the kept pause | domain | Product owner | XS | T28, T29 | todo | — |
+| T32 | Align sad.md with the arc limits and the kept pause | domain | Product owner | XS | T28, T29 | done | COMMIT |
 
 **Total:** 32 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20).

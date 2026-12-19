@@ -426,10 +426,12 @@ sequenceDiagram
         Note over Shell: the held gas does not count and must be released and pressed again
     else the phase is collapsing or resuming
         Shell->>Shell: clears every held key and finger and keeps the pause until the move ends
-        Note over Shell,Core: the car never gets control; the window rolls on into the pause window, and a hidden page opens it at once
+        Note over Shell,Core: the car never gets control; the window rolls on into the pause window. A hidden page, also one that follows a blur (the usual order of a tab switch), ends the move at once and opens it
         Player->>Shell: comes back
         Shell-->>Player: the pause window is already open
-    else the phase is start-open, expanding or paused
+    else the phase is expanding
+        Shell->>Shell: clears every held key and finger; a blur changes nothing, a hidden page opens the pause window at once
+    else the phase is start-open or paused
         Shell->>Shell: clears every held key and finger, changes no phase and opens no pause window
     end
     Note over Shell,Core: persists nothing
@@ -530,9 +532,9 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 |---|---|---|---|
 | R1. The bus routing sets `scene.sound.destination` before each sound is created, a Phaser internal that may change in an upgrade, and falls back to flat sound if the browser has no Web Audio | Medium | one function `createBuses(scene)` in `CarMixer.ts` holds all of it; re-test after any Phaser upgrade; log once if the manager is not the Web Audio one | Tech Lead |
 | R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound | Tech Lead |
-| R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, two masked arcs and a few texts (`interior-ui.md` §7) | Product owner |
+| R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
 | R4. The tuning numbers (about 12 s to 100 km/h, about 4 s to brake 100 to 0, coasting, curvature = steering × speed ÷ 160) are proposals not yet played (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
-| R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts only in the `driving` phase, so the second request changes nothing | Tech Lead |
+| R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts in `driving` and is kept during the shrink and the roll-back; a second one changes nothing, except that a hidden page after a blur ends the move at once and opens the window; the window-phase tests cover each order | Tech Lead |
 | R6. Audio on iOS Safari starts only after a gesture and may suspend the context again after a page is hidden | Medium | the start press resumes the context (AC-18b); resume also resumes it; check on a real iPhone | Tech Lead |
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
 

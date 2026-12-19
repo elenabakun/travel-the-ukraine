@@ -70,7 +70,7 @@ SCR-01 collapsing (desktop, mid-motion)
 | default, desktop | the run has begun and the car stands at 0 (AC-03) | `InteriorView`: `dashboard`, `cluster-frame` with `gauge-arc-track`, `Gauges`, `steering-wheel`, `centre-screen-frame` with `CompactScreenView` and `centre-screen-map`, `key-hint-uk` or `key-hint-en`, `CurvatureReadout` | «wireframe SCR-02 desktop» |
 | default, phone | the same, on the phone layout (AC-10) | the same without the key hint, plus `touch-steer-left`, `touch-steer-right`, `pedal-brake`, `pedal-gas` | «wireframe SCR-02 phone» |
 | empty (best time) | no finish on this route yet (AC-03) | the best-time slot of `CompactScreenView` shows `РЕКОРД —:—` or `BEST —:—`, the map panel is drawn empty | in both wireframes |
-| accelerating | gas held (AC-05, AC-12) | `Gauges`: the number and `gauge-arc-speed` lit up to the speed with an angular mask | wireframe annotation |
+| accelerating | gas held (AC-05, AC-12) | `Gauges`: the number and the arc lit up to the speed, each colour band (green to 96, yellow to 128, red above) drawn through the sector of its own band | wireframe annotation |
 | colour bands | speed up to 96, up to 128, above 128 (AC-12) | green, yellow, red on the lit arc, the number rounded, 0 to 160 | wireframe annotation |
 | top speed | gas held at 160 (AC-13) | the number stays at 160, the arc full | wireframe annotation |
 | braking, coasting | brake held, or gas released (AC-05, AC-06) | the number and arc fall to 0 and stop there | wireframe annotation |

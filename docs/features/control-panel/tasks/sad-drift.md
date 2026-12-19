@@ -8,8 +8,8 @@ acs: ["AC-09", "AC-12"]
 files_hint: ["docs/features/control-panel/sad.md"]
 owner: "Product owner"
 estimate: "XS"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T32 — Align sad.md with the arc limits and the kept pause
@@ -18,6 +18,6 @@ Follow-up task from `_review/review-2026-12-20.md` (review finding 7). The accep
 
 ## Definition of Done
 
-- [ ] sad.md lines about the colour-limit constants, R5 and flow 10 match the code
-- [ ] a test first (unit for pure rules, scripted run where only a browser can see it)
-- [ ] lint clean, unit tests green
+- [x] sad.md lines about the colour-limit constants, R5 and flow 10 match the code
+- [x] a test first (unit for pure rules, scripted run where only a browser can see it)
+- [x] lint clean, unit tests green

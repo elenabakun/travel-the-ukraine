@@ -26,7 +26,7 @@ Four situations must stop the car at one and the same moment: the start window s
 
 ## Considered options
 
-1. **One phase machine in `src/game/onboard/model/window-phase.ts`.** Phases: start-open, collapsing, driving, expanding, paused, and collapsing again on resume. The step loop calls `core`'s `update` only in `driving`; the input adapter returns neutral controls otherwise and holds a latch per control; the mixer stops the engine on leaving `driving` and restarts it on entering. A pause request counts in `driving`, and during `collapsing` or `resuming` it is kept until the move ends (so the car never runs while the Player is away, AC-09); a start press counts only in start-open.
+1. **One phase machine in `src/game/onboard/model/window-phase.ts`.** Phases: start-open, collapsing, driving, expanding, paused, and collapsing again on resume. The step loop calls `core`'s `update` only in `driving`; the input adapter returns neutral controls otherwise and holds a latch per control; the mixer stops the engine on leaving `driving` and restarts it on entering. A pause request counts in `driving`, and during `collapsing` or `resuming` it is kept until the move ends, or ends the move at once when a hidden page follows (so the car never runs while the Player is away, AC-09); a start press counts only in start-open.
 2. **A `paused` flag in `core`'s run state.** `update` ignores controls and time while it is true. It matches the map's wording, but the shrinking is not a pause, so the shell still needs its own machine to block input while the window moves, and the latch stays in the shell: two machines to keep in step.
 
 ## Decision outcome
