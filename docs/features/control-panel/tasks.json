@@ -125,7 +125,7 @@
         "src/game/input/model/resolve-controls.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/resolve-controls.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
