@@ -19,7 +19,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
-| 1 | **Project skeleton**: the scaffolded project builds, tests and lints, and an empty game deploys to the public Pages link | `docs/architecture-map.md` §Stack; `docs/features/_scaffold/tasks.json` | XS | idea |
+| 1 | **Project skeleton**: the scaffolded project builds, tests and lints, and an empty game deploys to the public Pages link | `docs/architecture-map.md` §Stack; `docs/features/_scaffold/tasks.json` | XS | shipped |
 | 2 | **Drive the road**: the pseudo-3D road is built from one route data file (curves, hills, road surface textures) and the player can drive the whole route with basic keyboard steering | `docs/idea-brief.md` §7. Recommendation; `docs/scene-rules.md` Part 1 — Road shape, Part 2 — Textures | S | idea |
 | 3 | **Potholes and the outcome**: holes and humps placed by the route file, a hit reduces car condition (%) by type, size and speed, 0% is game over, reaching the finish wins, with a bare result screen | `docs/idea-brief.md` §2. Problem; `docs/game-design.md` §1 | S | idea |
 | 4 | **Roadside scenery in naive art**: the prepared paintings appear as roadside objects and background, placed by the route file under the scene rules, and the six reference scenes look no worse than the sketches | `docs/idea-brief.md` §1. Raw idea; `docs/scene-rules.md` 3.2 Beside the road … 3.6; `docs/visual-acceptance.md` §1 | M | idea |
@@ -51,7 +51,6 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 |---|---|:---:|:---:|:---:|
 | D1 | Which real road is route 1: names of A and B, and its scenery character? | grilling | human | 2 |
 | D3 | Is the frame rate acceptable on a low-end phone with the downscaled art? | prototype | human | 7 |
-| D4 | Keep the default branch `master` or rename it to `main` (the CI deploy branch)? | task | human | 1 |
 | D5 | Which web font with Cyrillic and a licence that allows bundling (`docs/interior-ui.md` U1)? | research | agent | 6 |
 | D6 | Add the screen colour `#24323a` to the palette's UI group (`docs/interior-ui.md` U6, `docs/palette/README.md` P2)? | task | human | 6 |
 | D7 | Are the road quality thresholds and the 500 m warning right in play (`docs/onboard-computer.md` O1)? | prototype | human | 8 |
@@ -73,6 +72,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 - Visual bar: the six approved driver's-view sketches, the two interior screens and the on-board computer screens; every step that changes the picture (2–8) is checked against them and must look no worse → [`docs/visual-acceptance.md`](visual-acceptance.md)
 - Sound: CC0 or generated sounds only, no ambience except the village dog, engine sound grows worse in stages with damage → [`docs/sound-design.md`](sound-design.md)
 - Prepared art, sounds and reference images live in the private repo `elenabakun/travel-art-prepared`; only downscaled assets go into the public repo → [`docs/architecture-map.md`](architecture-map.md) §Conventions
+- The default branch stays `master`; CI deploys GitHub Pages from it → [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 - Steps are walked strictly one after another → this roadmap, §Execution path (owner, roadmap review)
 
 ## Dependency graph
@@ -116,3 +116,4 @@ Step 7 (phone) comes last: it waits for the driving screen (6), the sound (9) an
 
 | Step | Shipped | Link |
 |---|---|---|
+| 1 · Project skeleton | 2026-12-19 | https://elenabakun.github.io/travel-the-ukraine/ (commit 62f1351) |
