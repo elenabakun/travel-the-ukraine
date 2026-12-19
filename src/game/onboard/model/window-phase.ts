@@ -27,8 +27,14 @@ export interface WindowPhaseMachine {
   scaleMode(): 'shrink' | 'fade';
   /** The start press; counts only on the start screen. */
   start(opts: { reduceMotion: boolean }): void;
-  /** Pause trigger; counts only while driving. Returns whether it counted. */
-  requestPause(opts: { reduceMotion: boolean }): boolean;
+  /**
+   * Pause trigger. Counts while driving, and during the shrink or the roll-back (kept until the move ends, so the car never
+   * runs while the Player is away: AC-09). `immediate` (a hidden page) opens the pause window with no animation.
+   * Returns whether it counted.
+   */
+  requestPause(opts: { reduceMotion: boolean; immediate?: boolean }): boolean;
+  /** A pause was requested during a move and waits for the move to end; the hooks of that move see it. */
+  pausePending(): boolean;
   /** Resume trigger; counts only while paused. Returns whether it counted. */
   requestResume(opts: { reduceMotion: boolean }): boolean;
   update(dt: number): void;
@@ -42,6 +48,7 @@ export function createWindowPhase(hooks: WindowPhaseHooks = {}): WindowPhaseMach
   let elapsed = 0;
   let duration = WINDOW_MOVE_SECONDS;
   let mode: 'shrink' | 'fade' = 'shrink';
+  let pending: { reduceMotion: boolean; immediate?: boolean } | null = null;
 
   const begin = (next: WindowPhase, reduceMotion: boolean): void => {
     phase = next;
@@ -50,17 +57,53 @@ export function createWindowPhase(hooks: WindowPhaseHooks = {}): WindowPhaseMach
     duration = reduceMotion ? WINDOW_REDUCED_SECONDS : WINDOW_MOVE_SECONDS;
   };
 
+  const openPaused = (): void => {
+    phase = 'paused';
+    elapsed = 0;
+    hooks.onPaused?.();
+  };
+
+  /** The pause starts now: from `driving`, or from the end of a move that held it back. */
+  const applyPause = (opts: { reduceMotion: boolean; immediate?: boolean }): void => {
+    pending = null;
+    if (opts.immediate) openPaused();
+    else begin('expanding', opts.reduceMotion);
+  };
+
+  const finishMove = (): void => {
+    const was = phase;
+    phase = was === 'expanding' ? 'paused' : 'driving';
+    elapsed = 0;
+    if (was === 'collapsing') hooks.onRunBegin?.();
+    else if (was === 'expanding') hooks.onPaused?.();
+    else hooks.onResumed?.();
+    if (was !== 'expanding' && pending) applyPause(pending);
+  };
+
   return {
     phase: () => phase,
     progress: () => (phase === 'collapsing' || phase === 'expanding' || phase === 'resuming' ? Math.min(1, elapsed / duration) : 0),
     scaleMode: () => mode,
+    pausePending: () => pending !== null,
     start({ reduceMotion }) {
       if (phase === 'start-open') begin('collapsing', reduceMotion);
     },
-    requestPause({ reduceMotion }) {
-      if (phase !== 'driving') return false;
-      begin('expanding', reduceMotion);
-      return true;
+    requestPause(opts) {
+      if (phase === 'driving') {
+        applyPause(opts);
+        return true;
+      }
+      if (phase === 'collapsing' || phase === 'resuming') {
+        if (pending) return false;
+        pending = opts;
+        if (opts.immediate) finishMove();
+        return true;
+      }
+      if (phase === 'expanding' && opts.immediate) {
+        openPaused();
+        return true;
+      }
+      return false;
     },
     requestResume({ reduceMotion }) {
       if (phase !== 'paused') return false;
@@ -70,18 +113,13 @@ export function createWindowPhase(hooks: WindowPhaseHooks = {}): WindowPhaseMach
     update(dt) {
       if (phase !== 'collapsing' && phase !== 'expanding' && phase !== 'resuming') return;
       elapsed += dt;
-      if (elapsed < duration) return;
-      const was = phase;
-      phase = was === 'expanding' ? 'paused' : 'driving';
-      elapsed = 0;
-      if (was === 'collapsing') hooks.onRunBegin?.();
-      else if (was === 'expanding') hooks.onPaused?.();
-      else hooks.onResumed?.();
+      if (elapsed >= duration) finishMove();
     },
     acceptsCarInput: () => phase === 'driving',
     openWithoutAnimation() {
       phase = 'start-open';
       elapsed = 0;
+      pending = null;
     },
   };
 }

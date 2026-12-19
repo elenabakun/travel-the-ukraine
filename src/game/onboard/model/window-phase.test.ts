@@ -84,11 +84,85 @@ describe('pause (AC-21, AC-23, R5)', () => {
     expect(w.phase()).toBe('start-open');
   });
 
-  it('a pause request during the shrink changes nothing', () => {
+  it('a pause request during the shrink is kept and applied when the shrink ends: the run never gets control (AC-09, review 2026-12-19)', () => {
+    const onRunBegin = vi.fn();
+    const w = createWindowPhase({ onRunBegin });
+    w.start(full);
+    w.update(0.1);
+    expect(w.requestPause(full)).toBe(true);
+    expect(w.pausePending()).toBe(true);
+    expect(w.phase()).toBe('collapsing');
+    expect(w.acceptsCarInput()).toBe(false);
+    w.update(0.2);
+    expect(w.pausePending()).toBe(false);
+    expect(w.phase()).toBe('expanding');
+    expect(w.acceptsCarInput()).toBe(false);
+    w.update(0.3);
+    expect(w.phase()).toBe('paused');
+    expect(onRunBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('the hooks see the pause as pending while the move ends, so the shell can keep the engine off', () => {
+    const seen: boolean[] = [];
+    const w: ReturnType<typeof createWindowPhase> = createWindowPhase({ onRunBegin: () => seen.push(w.pausePending()) });
+    w.start(full);
+    w.requestPause(full);
+    w.update(0.3);
+    expect(seen).toEqual([true]);
+  });
+
+  it('a second pause request during the same move changes nothing', () => {
     const w = createWindowPhase();
     w.start(full);
+    expect(w.requestPause(full)).toBe(true);
     expect(w.requestPause(full)).toBe(false);
-    expect(w.phase()).toBe('collapsing');
+  });
+
+  it('a pending pause reads reduce motion when it was requested', () => {
+    const w = createWindowPhase();
+    w.start(full);
+    w.requestPause(reduced);
+    w.update(0.3);
+    expect(w.scaleMode()).toBe('fade');
+    w.update(0.16);
+    expect(w.phase()).toBe('paused');
+  });
+
+  it('a hidden page opens the pause window with no animation, even from driving', () => {
+    const onPaused = vi.fn();
+    const w = createWindowPhase({ onPaused });
+    w.start(full);
+    w.update(0.3);
+    expect(w.requestPause({ ...full, immediate: true })).toBe(true);
+    expect(w.phase()).toBe('paused');
+    expect(w.progress()).toBe(0);
+    expect(onPaused).toHaveBeenCalledTimes(1);
+  });
+
+  it('a hidden page during the shrink finishes the shrink and ends in the open pause window', () => {
+    const onRunBegin = vi.fn();
+    const w = createWindowPhase({ onRunBegin });
+    w.start(full);
+    w.update(0.1);
+    expect(w.requestPause({ ...full, immediate: true })).toBe(true);
+    expect(w.phase()).toBe('paused');
+    expect(onRunBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('a hidden page while the window is already expanding opens it at once', () => {
+    const w = createWindowPhase();
+    w.start(full);
+    w.update(0.3);
+    w.requestPause(full);
+    w.update(0.1);
+    expect(w.requestPause({ ...full, immediate: true })).toBe(true);
+    expect(w.phase()).toBe('paused');
+  });
+
+  it('a hidden page on the start screen or while paused changes nothing', () => {
+    const w = createWindowPhase();
+    expect(w.requestPause({ ...full, immediate: true })).toBe(false);
+    expect(w.phase()).toBe('start-open');
   });
 
   it('driving → expanding (no car input) → paused', () => {
@@ -170,11 +244,22 @@ describe('resume (AC-22)', () => {
     expect(w.progress()).toBeCloseTo(0.1 / 0.3);
   });
 
-  it('a pause request while resuming does nothing', () => {
-    const w = paused();
+  it('a pause request while resuming is kept: the window rolls back and opens again, the car never runs (AC-09)', () => {
+    const onResumed = vi.fn();
+    const w = createWindowPhase({ onResumed });
+    w.start(full);
+    w.update(0.3);
+    w.requestPause(full);
+    w.update(0.3);
     w.requestResume(full);
-    expect(w.requestPause(full)).toBe(false);
+    w.update(0.1);
+    expect(w.requestPause(full)).toBe(true);
     expect(w.phase()).toBe('resuming');
+    expect(w.acceptsCarInput()).toBe(false);
+    w.update(0.2);
+    expect(w.phase()).toBe('expanding');
+    expect(w.acceptsCarInput()).toBe(false);
+    expect(onResumed).toHaveBeenCalledTimes(1);
   });
 
   it('calls onPaused once when the pause window is open', () => {
@@ -186,6 +271,16 @@ describe('resume (AC-22)', () => {
     expect(onPaused).not.toHaveBeenCalled();
     w.update(0.3);
     expect(onPaused).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('openWithoutAnimation forgets a pending pause', () => {
+  it('goes back to the start screen with nothing pending', () => {
+    const w = createWindowPhase();
+    w.start(full);
+    w.requestPause(full);
+    w.openWithoutAnimation();
+    expect(w.pausePending()).toBe(false);
   });
 });
 

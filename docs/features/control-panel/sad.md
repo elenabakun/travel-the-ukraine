@@ -417,15 +417,20 @@ sequenceDiagram
     Player->>Browser: holds gas, then leaves the tab or the page loses focus
     Browser-->>Shell: blur or page hidden
     alt the phase is driving
-        Shell->>Shell: clears every held key and finger and starts the pause
+        Shell->>Shell: clears every held key and finger and starts the pause (a hidden page opens the window with no animation)
         Note over Shell,Core: no step is taken while away and all car sounds stop
         Player->>Shell: comes back
         Shell-->>Player: the pause window is already open
         Player->>Shell: presses Продовжити
         Shell->>Core: continues from the same state with controls released
         Note over Shell: the held gas does not count and must be released and pressed again
-    else the phase is start-open, collapsing, expanding or paused
-        Shell->>Shell: changes nothing and opens no pause window
+    else the phase is collapsing or resuming
+        Shell->>Shell: clears every held key and finger and keeps the pause until the move ends
+        Note over Shell,Core: the car never gets control; the window rolls on into the pause window, and a hidden page opens it at once
+        Player->>Shell: comes back
+        Shell-->>Player: the pause window is already open
+    else the phase is start-open, expanding or paused
+        Shell->>Shell: clears every held key and finger, changes no phase and opens no pause window
     end
     Note over Shell,Core: persists nothing
 ```

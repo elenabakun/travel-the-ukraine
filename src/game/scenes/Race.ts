@@ -44,6 +44,7 @@ export class Race extends Scene {
   private keyboard!: KeyboardInput;
   private touch: TouchInput | null = null;
   private keyHint!: KeyHint;
+  private engineStarted = false;
   private readonly resolver = createControlResolver();
 
   constructor() {
@@ -70,7 +71,7 @@ export class Race extends Scene {
     this.mixer = new CarMixer(this, carSoundSets(this.cache.json.get('sounds') as Parameters<typeof carSoundSets>[0]));
     this.computer = new OnBoardComputer(this, this.route, this.profile, {
       onRunBegin: () => this.beginRun(),
-      onResumed: () => this.mixer.resumeEngine(),
+      onResumed: () => this.onResumed(),
     });
     this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume());
     // The page-lifecycle listeners are registered once, here, and feed the phase machine (ADR-0002). Returning to the page
@@ -105,8 +106,9 @@ export class Race extends Scene {
   }
 
   private readonly onLeave = (): void => this.pause();
+  /** A hidden page opens the pause window with no animation: the Player returns to it already open (AC-09). */
   private readonly onVisibility = (): void => {
-    if (document.hidden) this.pause();
+    if (document.hidden) this.pause(true);
   };
   private readonly onPauseKey = (e: KeyboardEvent): void => {
     if (e.repeat) return;
@@ -117,12 +119,15 @@ export class Race extends Scene {
     else this.pause();
   };
 
-  /** A pause trigger: counts only while driving (a second one, e.g. blur then hidden, changes nothing). Held controls count as released. */
-  private pause(): void {
-    if (!this.computer.window.requestPause({ reduceMotion: this.computer.reduceMotion() })) return;
+  /**
+   * A pause trigger. Held controls count as released whether or not the trigger counts, so a key released in another app never
+   * stays down. It counts while driving and during the shrink or the roll-back (kept until the move ends); a second one changes nothing.
+   */
+  private pause(immediate = false): void {
     this.keyboard.clear();
     this.touch?.clear();
     this.resolver.release();
+    if (!this.computer.window.requestPause({ reduceMotion: this.computer.reduceMotion(), immediate })) return;
     this.mixer.stopAll();
   }
 
@@ -135,7 +140,18 @@ export class Race extends Scene {
     this.state = initialDriveState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
-    this.mixer.startEngine();
+    // A pause that arrived during the shrink holds the run back: the engine starts when the Player resumes.
+    this.engineStarted = !this.computer.window.pausePending();
+    if (this.engineStarted) this.mixer.startEngine();
+  }
+
+  private onResumed(): void {
+    if (this.computer.window.pausePending()) return;
+    if (this.engineStarted) this.mixer.resumeEngine();
+    else {
+      this.engineStarted = true;
+      this.mixer.startEngine();
+    }
   }
 
   override update(_time: number, delta: number): void {

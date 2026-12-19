@@ -8,8 +8,8 @@ acs: ["AC-09", "AC-21"]
 files_hint: ["src/game/onboard/model/window-phase.ts", "src/game/onboard/model/window-phase.test.ts", "src/game/scenes/Race.ts", "docs/features/control-panel/sad.md"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — Keep a pause trigger that arrives during a window move
