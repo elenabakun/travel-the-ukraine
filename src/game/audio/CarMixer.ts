@@ -6,15 +6,25 @@ import {
   BRAKE_SCRUB_GAIN,
   BRAKE_SKID_GAIN,
   BUS_TRANSITION_SECONDS,
+  DUCK_ATTACK_SECONDS,
+  DUCK_HOLD_SECONDS,
   DUCK_RETURN_SECONDS,
   EFFECTS_LEVEL,
+  IDLE_AFTER_START_SECONDS,
+  LIMITER,
+  ONE_SHOT_PITCH_SPREAD,
+  ONE_SHOT_VOLUME_SPREAD,
   SQUEAL_FADE_SECONDS,
   createBrakeSoundTracker,
+  createCarSoundSequencer,
   duckTarget,
   engineBusTarget,
   engineRate,
+  oneShotJitter,
   pickWithoutRepeat,
   type BrakeSoundTracker,
+  type CarSoundCommand,
+  type CarSoundSequencer,
 } from '../../core/car-sound';
 import type { CarSoundSets } from './model/car-sound-sets';
 
@@ -47,11 +57,11 @@ export function createBuses(scene: Scene): Buses | null {
   }
   const ctx = manager.context;
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -3;
-  limiter.knee.value = 0;
-  limiter.ratio.value = 20;
-  limiter.attack.value = 0.003;
-  limiter.release.value = 0.1;
+  limiter.threshold.value = LIMITER.threshold;
+  limiter.knee.value = LIMITER.knee;
+  limiter.ratio.value = LIMITER.ratio;
+  limiter.attack.value = LIMITER.attack;
+  limiter.release.value = LIMITER.release;
   limiter.connect(manager.masterMuteNode);
   const engine = ctx.createGain();
   const duck = ctx.createGain();
@@ -76,8 +86,8 @@ export function createBuses(scene: Scene): Buses | null {
   };
 }
 
-/** ±5% pitch and ±10% volume on every one-shot (sound-design G3). */
-const jitter = (spread: number): number => 1 + (Math.random() * 2 - 1) * spread;
+const pitchJitter = (): number => oneShotJitter(ONE_SHOT_PITCH_SPREAD, Math.random);
+const volumeJitter = (): number => oneShotJitter(ONE_SHOT_VOLUME_SPREAD, Math.random);
 
 export interface CarFrame {
   speed: number;
@@ -93,9 +103,13 @@ export class CarMixer {
   private readonly tracker: BrakeSoundTracker = createBrakeSoundTracker();
   private engine: Sound.BaseSound | null = null;
   private skid: Sound.BaseSound | null = null;
+  private readonly sequencer: CarSoundSequencer = createCarSoundSequencer();
   private lastStart: string | null = null;
   private lastGas: boolean | null = null;
   private running = false;
+  /** The sounds a pause must silence besides the engine and the squeal: the start sound and the last one-shot. */
+  private startSound: Sound.BaseSound | null = null;
+  private lastEffect: Sound.BaseSound | null = null;
 
   constructor(
     private readonly scene: Scene,
@@ -131,38 +145,52 @@ export class CarMixer {
     node.gain.setTargetAtTime(target, this.buses.context.currentTime, seconds / 3);
   }
 
-  /** The shrink ended: the engine start sound, then the idle loop (AC-16). */
+  /** The shrink ended: the engine start sound, then the idle loop within 1 s (AC-16, S3). The order is the sequencer's. */
   startEngine(): void {
     this.running = true;
     this.lastGas = null;
-    if (this.muted()) return;
+    this.apply(this.sequencer.runBegin(this.startOptions()));
+  }
+
+  /** After a pause: the idle loop again at the current speed, with no start sound (AC-22). The caller runs this inside the resume press. */
+  resumeEngine(): void {
+    this.running = true;
+    this.lastGas = null;
+    this.apply(this.sequencer.resume(this.startOptions()));
+  }
+
+  /** The start sound that would be played now, picked without repeating the last one; its length drives the sequencer. */
+  private startOptions(): { muted: boolean; startSeconds: number | null } {
+    const muted = this.muted();
+    if (muted) return { muted, startSeconds: null };
     const id = pickWithoutRepeat(this.sets.startHealthy, this.lastStart, Math.random);
-    const start = id ? this.get('effects', id, { volume: jitter(0.1) }) : null;
-    if (id && start) {
-      this.lastStart = id;
-      start.once('complete', () => this.playIdle());
-      start.play();
-    } else this.playIdle();
+    const start = id ? this.get('effects', id, { volume: volumeJitter() }) : null;
+    this.startSound = start;
+    if (id && start) this.lastStart = id;
+    return { muted, startSeconds: start ? start.duration || IDLE_AFTER_START_SECONDS : null };
+  }
+
+  private apply(commands: CarSoundCommand[]): void {
+    for (const c of commands) {
+      if (c === 'play-start') {
+        const start = this.startSound as Sound.WebAudioSound | null;
+        start?.setRate(pitchJitter());
+        start?.setVolume(volumeJitter());
+        start?.play();
+      } else if (c === 'play-idle') this.playIdle();
+      else this.silence();
+    }
   }
 
   private playIdle(): void {
-    if (!this.running || this.muted()) return;
     const id = this.sets.engineBase[0];
     this.engine ??= id ? this.get('engine', id, { loop: true }) : null;
     if (this.engine && !this.engine.isPlaying) this.engine.play();
   }
 
-  /** After a pause: the idle loop again at the current speed, with no start sound (AC-22). */
-  resumeEngine(): void {
-    this.running = true;
-    // The page may have suspended the audio while it was hidden; this runs inside the resume press.
-    if (this.buses?.context.state === 'suspended') void this.buses.context.resume();
-    this.lastGas = null;
-    this.playIdle();
-  }
-
   update(f: CarFrame): void {
     if (!this.running) return;
+    this.apply(this.sequencer.tick(f.dt, this.muted()));
     if (this.muted()) return;
     if (this.engine?.isPlaying) {
       (this.engine as Sound.WebAudioSound).setRate(engineRate(f.speed));
@@ -182,8 +210,9 @@ export class CarMixer {
     const s = id ? this.get('effects', id) : null;
     if (!s) return;
     this.duckEngine();
-    (s as Sound.WebAudioSound).setVolume(gain * jitter(0.1));
-    (s as Sound.WebAudioSound).setRate(jitter(0.05));
+    (s as Sound.WebAudioSound).setVolume(gain * volumeJitter());
+    (s as Sound.WebAudioSound).setRate(pitchJitter());
+    this.lastEffect = s;
     s.play();
   }
 
@@ -191,8 +220,8 @@ export class CarMixer {
     if (!this.buses) return;
     const { duck, context } = this.buses;
     duck.gain.cancelScheduledValues(context.currentTime);
-    duck.gain.setTargetAtTime(duckTarget(true), context.currentTime, 0.02);
-    duck.gain.setTargetAtTime(duckTarget(false), context.currentTime + 0.1, DUCK_RETURN_SECONDS / 3);
+    duck.gain.setTargetAtTime(duckTarget(true), context.currentTime, DUCK_ATTACK_SECONDS);
+    duck.gain.setTargetAtTime(duckTarget(false), context.currentTime + DUCK_HOLD_SECONDS, DUCK_RETURN_SECONDS / 3);
   }
 
   private startSkid(): void {
@@ -223,12 +252,18 @@ export class CarMixer {
     });
   }
 
-  /** Pause or leaving the run: every car sound stops (AC-21). */
+  /** Pause or leaving the run: every car sound stops, the start sound and a scrub that is still playing too (AC-21). */
   stopAll(): void {
     this.running = false;
     this.tracker.reset();
+    this.apply(this.sequencer.pause());
+  }
+
+  private silence(): void {
     this.engine?.stop();
     this.skid?.stop();
+    this.startSound?.stop();
+    this.lastEffect?.stop();
     this.lastGas = null;
     if (this.buses) {
       this.buses.duck.gain.cancelScheduledValues(0);

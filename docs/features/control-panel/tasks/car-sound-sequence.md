@@ -8,8 +8,8 @@ acs: ["AC-16", "AC-17", "AC-18", "AC-21", "AC-22"]
 files_hint: ["src/core/car-sound.ts", "src/core/car-sound.test.ts", "src/game/audio/CarMixer.ts"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Sequence the car sounds in a pure model and fix the start timing

@@ -5,6 +5,8 @@ import { clamp } from '../../../core/math';
 export const ARC_START_DEGREES = 144;
 export const ARC_END_DEGREES = 396;
 export const GAUGE_MAX_SPEED = 160;
+/** The car's condition shown in this step: it cannot be hurt yet (default value). */
+export const CONDITION_PERCENT = 100;
 /* The colours (green to 96, yellow to 128, red above) are painted into the `gauge-arc-speed` sprite (interior-ui.md §5.1). */
 
 /** The whole number the screen shows: rounded, never below 0 or above 160. */

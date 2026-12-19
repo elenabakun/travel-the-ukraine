@@ -99,3 +99,85 @@ export function createBrakeSoundTracker(): BrakeSoundTracker {
     },
   };
 }
+
+/** A healthy start: the base engine loop runs no later than this long after the start sound begins (sound-design S3). */
+export const IDLE_AFTER_START_SECONDS = 1;
+/** Every one-shot varies by up to ±5% in pitch and ±10% in volume (G3). */
+export const ONE_SHOT_PITCH_SPREAD = 0.05;
+export const ONE_SHOT_VOLUME_SPREAD = 0.1;
+/** The engine bus ducks within this long when an effect starts, and starts returning after the hold (G4). */
+export const DUCK_ATTACK_SECONDS = 0.02;
+export const DUCK_HOLD_SECONDS = 0.1;
+/** The master limiter (G4, ADR-0003): no clipping when the effects play over the engine. */
+export const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.003, release: 0.1 } as const;
+
+/** `1 ± spread`, from a random source in 0…1. */
+export const oneShotJitter = (spread: number, random: () => number): number => 1 + (random() * 2 - 1) * spread;
+
+/** What the mixer does now; core plays nothing (ADR-0003). */
+export type CarSoundCommand = 'play-start' | 'play-idle' | 'stop-all';
+
+export interface CarSoundSequencer {
+  /** The shrink ended. `startSeconds`: length of the picked start sound, null when none can be played. */
+  runBegin(o: { muted: boolean; startSeconds: number | null }): CarSoundCommand[];
+  /** One frame of `dt` seconds while the car runs. */
+  tick(dt: number, muted: boolean): CarSoundCommand[];
+  /** The pause (or the end of the run): every car sound stops. */
+  pause(): CarSoundCommand[];
+  /** The window rolled back: the idle loop again, with no start sound unless the engine never started. */
+  resume(o: { muted: boolean; startSeconds: number | null }): CarSoundCommand[];
+}
+
+/** The order of the engine sounds: start sound, then the idle loop at most {@link IDLE_AFTER_START_SECONDS} later; silent while muted or paused. */
+export function createCarSoundSequencer(): CarSoundSequencer {
+  let begun = false;
+  let running = false;
+  let idleIn: number | null = null;
+  let idleDue = false;
+
+  const release = (muted: boolean): CarSoundCommand[] => {
+    if (!running || muted || !idleDue) return [];
+    idleDue = false;
+    return ['play-idle'];
+  };
+
+  const begin = (o: { muted: boolean; startSeconds: number | null }): CarSoundCommand[] => {
+    begun = true;
+    running = true;
+    idleIn = null;
+    idleDue = true;
+    if (o.muted) return [];
+    if (o.startSeconds === null) return release(false);
+    idleDue = false;
+    idleIn = Math.min(o.startSeconds, IDLE_AFTER_START_SECONDS);
+    return ['play-start'];
+  };
+
+  return {
+    runBegin: begin,
+    tick(dt, muted) {
+      if (!running) return [];
+      if (idleIn !== null) {
+        idleIn -= dt;
+        if (idleIn <= 1e-9) {
+          idleIn = null;
+          idleDue = true;
+        }
+      }
+      return release(muted);
+    },
+    pause() {
+      running = false;
+      idleIn = null;
+      idleDue = false;
+      return ['stop-all'];
+    },
+    resume(o) {
+      if (!begun) return begin(o);
+      running = true;
+      idleIn = null;
+      idleDue = true;
+      return release(o.muted);
+    },
+  };
+}

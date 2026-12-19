@@ -482,7 +482,7 @@
         "src/game/audio/CarMixer.ts"
       ],
       "file": "docs/features/control-panel/tasks/car-sound-sequence.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T24",

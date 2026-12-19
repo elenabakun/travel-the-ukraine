@@ -7,11 +7,9 @@ import { Math as PMath, type GameObjects, type Scene } from 'phaser';
 import { t, type Lang } from '../../content/i18n';
 import { hex, UI } from '../ui/palette';
 import { DEPTH } from './InteriorView';
-import { displaySpeed, litWedge } from './model/gauge-geometry';
+import { CONDITION_PERCENT, displaySpeed, litWedge } from './model/gauge-geometry';
 import type { Rect } from './model/interior-layout';
 
-/** The car's condition in this step: it cannot be hurt yet. */
-const CONDITION_PERCENT = 100;
 /** The painted arc sprite is 150×150; the mask wedge reaches past its stroke (centre at radius 62, about 14 px thick). */
 const WEDGE_RADIUS = 80;
 /** The mask is drawn in the sprite's own pixels: its centre. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ARC_END_DEGREES,
+  CONDITION_PERCENT,
   ARC_START_DEGREES,
   GAUGE_MAX_SPEED,
   WEDGE_STEP_DEGREES,
@@ -14,6 +15,7 @@ describe('default values', () => {
     expect(ARC_START_DEGREES).toBe(144);
     expect(ARC_END_DEGREES).toBe(396);
     expect(GAUGE_MAX_SPEED).toBe(160);
+    expect(CONDITION_PERCENT).toBe(100);
   });
 });
 

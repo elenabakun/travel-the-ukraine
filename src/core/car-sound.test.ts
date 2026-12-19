@@ -12,6 +12,14 @@ import {
   ENGINE_BUS_GAS,
   ENGINE_BUS_NO_GAS,
   SQUEAL_FADE_SECONDS,
+  DUCK_ATTACK_SECONDS,
+  DUCK_HOLD_SECONDS,
+  IDLE_AFTER_START_SECONDS,
+  LIMITER,
+  ONE_SHOT_PITCH_SPREAD,
+  ONE_SHOT_VOLUME_SPREAD,
+  createCarSoundSequencer,
+  oneShotJitter,
   SQUEAL_STOP_SPEED,
   brakingClass,
   createBrakeSoundTracker,
@@ -148,5 +156,105 @@ describe('brake sound tracker (AC-17)', () => {
     hold(t, 1, 120);
     expect(t.reset()).toBe('skid-stop');
     expect(t.reset()).toBeNull();
+  });
+});
+
+// Review 2026-12-19, findings 2, 5, 7 and 9: the order of the car sounds is a pure model, not Phaser code.
+describe('default values of the sequencing and the one-shots (sound-design S3, G3, G4)', () => {
+  it('the idle loop runs at most 1 s after the start sound begins', () => expect(IDLE_AFTER_START_SECONDS).toBe(1));
+  it('one-shots vary ±5% in pitch and ±10% in volume', () => {
+    expect(ONE_SHOT_PITCH_SPREAD).toBe(0.05);
+    expect(ONE_SHOT_VOLUME_SPREAD).toBe(0.1);
+  });
+  it('the duck drops within 0.02 s and starts returning after 0.1 s', () => {
+    expect(DUCK_ATTACK_SECONDS).toBe(0.02);
+    expect(DUCK_HOLD_SECONDS).toBe(0.1);
+  });
+  it('the master limiter: threshold −3 dB, hard knee, ratio 20, attack 3 ms, release 0.1 s', () => {
+    expect(LIMITER).toEqual({ threshold: -3, knee: 0, ratio: 20, attack: 0.003, release: 0.1 });
+  });
+});
+
+describe('oneShotJitter', () => {
+  it('stays inside 1 ± spread for the whole range of the random source', () => {
+    expect(oneShotJitter(0.1, () => 0)).toBeCloseTo(0.9, 10);
+    expect(oneShotJitter(0.1, () => 0.5)).toBeCloseTo(1, 10);
+    expect(oneShotJitter(0.1, () => 1)).toBeCloseTo(1.1, 10);
+    expect(oneShotJitter(0.05, () => 0.25)).toBeCloseTo(0.975, 10);
+  });
+});
+
+describe('car sound sequencer (AC-16, AC-18, AC-21, AC-22)', () => {
+  const on = { muted: false, startSeconds: 1.6 };
+
+  it('a healthy start: the start sound is requested once at the run begin, then the idle loop after at most 1 s (AC-16, S3)', () => {
+    const s = createCarSoundSequencer();
+    expect(s.runBegin(on)).toEqual(['play-start']);
+    expect(s.tick(0.9, false)).toEqual([]);
+    expect(s.tick(0.1, false)).toEqual(['play-idle']);
+    expect(s.tick(0.5, false)).toEqual([]);
+  });
+
+  it('a start sound shorter than 1 s hands over to the idle loop when it ends', () => {
+    const s = createCarSoundSequencer();
+    expect(s.runBegin({ muted: false, startSeconds: 0.6 })).toEqual(['play-start']);
+    expect(s.tick(0.59, false)).toEqual([]);
+    expect(s.tick(0.02, false)).toEqual(['play-idle']);
+  });
+
+  it('with no start sound the idle loop begins at once', () => {
+    expect(createCarSoundSequencer().runBegin({ muted: false, startSeconds: null })).toEqual(['play-idle']);
+  });
+
+  it('muted: no car sound is requested at all, however long the run (AC-18)', () => {
+    const s = createCarSoundSequencer();
+    expect(s.runBegin({ muted: true, startSeconds: 1.6 })).toEqual([]);
+    for (let i = 0; i < 100; i++) expect(s.tick(0.1, true)).toEqual([]);
+  });
+
+  it('unmuted in the middle of a run: the idle loop starts then, with no start sound', () => {
+    const s = createCarSoundSequencer();
+    s.runBegin({ muted: true, startSeconds: 1.6 });
+    s.tick(0.5, true);
+    expect(s.tick(0.1, false)).toEqual(['play-idle']);
+    expect(s.tick(0.1, false)).toEqual([]);
+  });
+
+  it('pause stops every car sound, including the start sound and a scrub, and cancels a waiting idle loop (AC-21)', () => {
+    const s = createCarSoundSequencer();
+    s.runBegin(on);
+    expect(s.pause()).toEqual(['stop-all']);
+    expect(s.tick(5, false)).toEqual([]);
+  });
+
+  it('resume restarts only the idle loop, with no start sound (AC-22)', () => {
+    const s = createCarSoundSequencer();
+    s.runBegin(on);
+    s.tick(1, false);
+    s.pause();
+    expect(s.resume(on)).toEqual(['play-idle']);
+    expect(s.tick(1, false)).toEqual([]);
+  });
+
+  it('resume while muted requests nothing, and the idle loop follows an unmute', () => {
+    const s = createCarSoundSequencer();
+    s.runBegin(on);
+    s.pause();
+    expect(s.resume({ muted: true, startSeconds: null })).toEqual([]);
+    expect(s.tick(0.1, false)).toEqual(['play-idle']);
+  });
+
+  it('a pause that came before the engine ever started: the first resume plays the start sound', () => {
+    const s = createCarSoundSequencer();
+    s.pause();
+    expect(s.resume(on)).toEqual(['play-start']);
+    expect(s.tick(1, false)).toEqual(['play-idle']);
+  });
+
+  it('nothing is requested after the pause until the resume, however many frames pass', () => {
+    const s = createCarSoundSequencer();
+    s.runBegin(on);
+    s.pause();
+    for (let i = 0; i < 50; i++) expect(s.tick(0.1, false)).toEqual([]);
   });
 });
