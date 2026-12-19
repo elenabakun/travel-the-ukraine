@@ -17,7 +17,7 @@
 | T8 | Add the key-hint model: shown, then faded once gas and steering were both used | domain | Product owner | S | — | done | COMMIT |
 | T9 | Add the interior layout places and the gauge geometry | domain | Product owner | M | — | done | COMMIT |
 | T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | done | COMMIT |
-| T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | todo | — |
+| T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | done | COMMIT |
 | T12 | Draw the compact on-board computer content | ui | Product owner | S | T9, T10 | todo | — |
 | T13 | Draw the speed gauge and the temporary curvature readout | ui | Product owner | M | T9, T10 | todo | — |
 | T14 | Add the keyboard and touch input adapters | infra | Product owner | M | T6, T7 | todo | — |

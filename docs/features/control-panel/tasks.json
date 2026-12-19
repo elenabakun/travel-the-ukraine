@@ -218,7 +218,7 @@
         "src/game/interior/InteriorView.ts"
       ],
       "file": "docs/features/control-panel/tasks/interior-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

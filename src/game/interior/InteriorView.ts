@@ -1,0 +1,113 @@
+// Draws the approved interior over the dark space, back to front (docs/interior-ui.md §3-§5, screens.md SCR-02).
+// It only reads what it is given; it never changes the game state.
+
+import type { GameObjects, Scene } from 'phaser';
+import type { Lang } from '../../content/i18n';
+import type { RawInput } from '../input/model/resolve-controls';
+import { UI } from '../ui/palette';
+import { interiorLayout, type Circle, type InteriorLayout, type Rect } from './model/interior-layout';
+import type { LayoutProfile } from '../input/model/layout-profile';
+import { pedalPose, wheelRotation } from './model/readouts';
+
+/** Every sprite the interior draws, loaded by `Boot` (file names under images/interior/). */
+export const INTERIOR_SPRITES = [
+  'dashboard',
+  'cluster-frame',
+  'steering-wheel',
+  'centre-screen-frame',
+  'centre-screen-map',
+  'gauge-arc-track',
+  'gauge-arc-green',
+  'touch-steer-left',
+  'touch-steer-right',
+  'pedal-brake',
+  'pedal-gas',
+  'key-hint-uk',
+  'key-hint-en',
+] as const;
+
+/** What the view needs each frame. */
+export interface InteriorFrame {
+  lang: Lang;
+  /** Smoothed wheel of the drive state, −1…1. */
+  wheel: number;
+  /** 0…1, from the key hint model. */
+  hintAlpha: number;
+  /** Controls held now, for the pressed pedals and pads. */
+  pressed: RawInput;
+}
+
+/** Layer depths, back to front; the on-board computer's window sits above all of them (depth 100+). */
+export const DEPTH = { dark: 0, dashboard: 10, screens: 20, wheel: 30, hint: 40, touch: 40, readout: 45, content: 25 } as const;
+
+export class InteriorView {
+  readonly layout: InteriorLayout;
+  private readonly wheel: GameObjects.Image;
+  private readonly hint: Record<Lang, GameObjects.Image> | null;
+  private readonly steerLeft: GameObjects.Image | null;
+  private readonly steerRight: GameObjects.Image | null;
+  private readonly brake: GameObjects.Image | null;
+  private readonly gas: GameObjects.Image | null;
+  private readonly baseY = new Map<GameObjects.Image, number>();
+
+  constructor(
+    private readonly scene: Scene,
+    profile: LayoutProfile,
+  ) {
+    const L = (this.layout = interiorLayout(profile));
+    scene.add.rectangle(0, 0, L.canvas.width, L.canvas.height, UI.dim).setOrigin(0, 0).setDepth(DEPTH.dark);
+    scene.add.image(L.dashboard.x, L.dashboard.y, 'dashboard').setOrigin(0, 0).setDepth(DEPTH.dashboard);
+    // The frame sprites are 20 px larger than their screens (bezel and shadow): centre them on the place.
+    this.framed('cluster-frame', L.cluster, DEPTH.screens);
+    this.framed('centre-screen-frame', L.centreScreen, DEPTH.screens);
+    this.wheel = scene.add
+      .image(L.wheel.cx, L.wheel.cy, 'steering-wheel')
+      .setScale((2 * L.wheel.r) / 760)
+      .setDepth(DEPTH.wheel);
+
+    if (L.keyHint) {
+      const k = L.keyHint;
+      const mk = (lang: Lang): GameObjects.Image =>
+        scene.add.image(k.x + k.w / 2, k.y + k.h / 2, `key-hint-${lang}`).setDepth(DEPTH.hint).setVisible(false);
+      this.hint = { uk: mk('uk'), en: mk('en') };
+    } else this.hint = null;
+
+    const touch = L.touch;
+    if (touch) {
+      const pad = (c: Circle, key: string): GameObjects.Image => this.sprite(scene.add.image(c.cx, c.cy, key).setDepth(DEPTH.touch));
+      const pedal = (r: Rect, key: string): GameObjects.Image =>
+        this.sprite(scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDepth(DEPTH.touch));
+      this.steerLeft = pad(touch.steerLeft, 'touch-steer-left');
+      this.steerRight = pad(touch.steerRight, 'touch-steer-right');
+      this.brake = pedal(touch.brake, 'pedal-brake');
+      this.gas = pedal(touch.gas, 'pedal-gas');
+    } else this.steerLeft = this.steerRight = this.brake = this.gas = null;
+  }
+
+  private framed(key: string, r: Rect, depth: number): void {
+    this.scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDepth(depth);
+  }
+
+  private sprite(img: GameObjects.Image): GameObjects.Image {
+    this.baseY.set(img, img.y);
+    return img;
+  }
+
+  private press(img: GameObjects.Image | null, pressed: boolean): void {
+    if (!img) return;
+    const pose = pedalPose(pressed);
+    img.setY((this.baseY.get(img) ?? img.y) + pose.dy).setTint(pose.tint);
+  }
+
+  update(f: InteriorFrame): void {
+    this.wheel.setRotation(wheelRotation(f.wheel));
+    if (this.hint) {
+      this.hint.uk.setVisible(f.lang === 'uk' && f.hintAlpha > 0).setAlpha(f.hintAlpha);
+      this.hint.en.setVisible(f.lang === 'en' && f.hintAlpha > 0).setAlpha(f.hintAlpha);
+    }
+    this.press(this.steerLeft, f.pressed.left);
+    this.press(this.steerRight, f.pressed.right);
+    this.press(this.brake, f.pressed.brake);
+    this.press(this.gas, f.pressed.gas);
+  }
+}
