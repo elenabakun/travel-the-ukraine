@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/StartScreenView.ts", "src/game/ui/"]
 owner: "<TBD lead>"
 estimate: "L"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone)
