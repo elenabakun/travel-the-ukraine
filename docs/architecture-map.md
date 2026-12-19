@@ -2,7 +2,7 @@
 status: current
 mode: greenfield-bootstrap
 updated_at: "2026-12-19"
-reflects_commit: "3fe6bbf"
+reflects_commit: "62f1351"
 language: "typescript 6.0 (node >=22.12)"
 build_cmd: "npm run build"
 test_cmd: "npm test"
@@ -19,16 +19,16 @@ frontend: "phaser 4"
 
 - Game framework: **Phaser 4** (npm `phaser@4.3.0`, checked 2026-12-18) — [ADR-0001](adr/0001-use-phaser-4-as-game-framework.md)
 - Language: **TypeScript 6.0.x** (pinned below 6.1 for `typescript-eslint`) — [ADR-0002](adr/0002-use-typescript-vite-vitest.md)
-- Build / dev server: **Vite** (8.4). Starting point: Phaser's official `phaserjs/template-vite-ts`, with its `log.js` analytics ping removed.
+- Build / dev server: **Vite** (8.4), one `vite.config.ts` with base `/travel-the-ukraine/`. The setup follows Phaser's official `phaserjs/template-vite-ts`; its `log.js` analytics ping is not taken.
 - Tests: **Vitest** (5.1) for framework-free game logic.
 - Lint: **ESLint 10 + typescript-eslint 8**. `npm run lint` = `tsc --noEmit && eslint .`
 - Art pipeline: `npm run art` turns the **prepared art** (`../travel-art-prepared/`, see §Conventions) into web assets in `public/assets/`:
-  - images: **sharp** (0.35) downscales PNGs (sprites, textures, interior and on-board computer sprites);
+  - images: **sharp** (0.35) downscales the prepared PNGs and writes **WebP** with alpha, quality 85: the same look at about 1/6 of the PNG size. WebP is supported in all current browsers, on iOS since 14 (https://caniuse.com/webp). Sizes: all road and object sprites share **one density in pixels per metre**, so elements stay balanced with each other; the largest object (the church, 16.25 m) fits 2048 px, which gives 126 px/m (default value; written to `sprites.json` as `sprite_px_per_metre`). Every output is smaller than the original painting. The background is at most 1600 px wide; interior sprites and textures keep their size. All assets: 4.5 MB;
   - sounds: one-shots are encoded to **MP3**; loops stay **WAV**, 22.05 kHz mono. MP3 is the format Phaser recommends supporting for published games (https://docs.phaser.io/phaser/concepts/audio); Ogg Vorbis and Opus are only partly supported in Safari (https://caniuse.com/ogg-vorbis, https://caniuse.com/opus). MP3 encoders add padding that leaves a gap at the loop seam in some browsers (https://bugs.webkit.org/show_bug.cgi?id=228215, https://bugzilla.mozilla.org/show_bug.cgi?id=1628072), so loops are not MP3. The 18 loops are 38.5 s, about 1.7 MB as WAV. Encoder: **ffmpeg-static** as a dev-only tool; its FFmpeg binary is used at build time and not shipped (https://www.npmjs.com/package/ffmpeg-static);
   - `CREDITS.md` of the sounds is copied next to them and linked from the game.
-- CI / hosting: **GitHub Actions** (lint + test + build on every push; deploy from the default branch) → **GitHub Pages** from a **public** repo (Pages on GitHub Free requires a public repo: https://docs.github.com/en/get-started/learning-about-github/githubs-plans).
+- CI / hosting: **GitHub Actions** `.github/workflows/ci.yml` (Node 24; `npm ci --ignore-scripts`; lint + test + build on every push; deploy from the default branch) → **GitHub Pages** from a **public** repo (Pages on GitHub Free requires a public repo: https://docs.github.com/en/get-started/learning-about-github/githubs-plans).
 - Runtime for tooling: **Node ≥ 22.12** (local machine: Node 26.15.1 since 2026-12-18).
-- Visual tests: **puppeteer** (dev only) in `npm run shots` opens the game's test mode and saves the screenshots that [`visual-acceptance.md`](visual-acceptance.md) §3 compares with the reference images.
+- Visual tests: **puppeteer-core** (dev only, uses the installed Chrome via `CHROME_PATH`) in `npm run shots` opens the game's test mode and saves the screenshots that [`visual-acceptance.md`](visual-acceptance.md) §3 compares with the reference images.
 - Commands: `npm run dev` (Vite dev server), `npm run build` (`vite build` → `dist/`), `npm test` (`vitest run`), `npm run lint`, `npm run art`, `npm run shots`.
 
 ## C4 — target baseline
