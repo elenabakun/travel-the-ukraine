@@ -40,11 +40,12 @@ export function createPreferences(deps: PreferencesDeps): Preferences {
     record = {};
   }
   let lang = initialLanguage(record.lang, deps.browserLanguage());
+  let langChosen = record.lang === 'uk' || record.lang === 'en';
   let muted = record.muted === true;
   const listeners: Array<() => void> = [];
 
   const persist = (): void => {
-    record = { ...record, lang, muted };
+    record = { ...record, ...(langChosen ? { lang } : {}), muted };
     try {
       deps.saveSettings(record);
     } catch {
@@ -60,6 +61,7 @@ export function createPreferences(deps: PreferencesDeps): Preferences {
     language: () => lang,
     setLanguage(next) {
       lang = next;
+      langChosen = true;
       persist();
     },
     muted: () => muted,

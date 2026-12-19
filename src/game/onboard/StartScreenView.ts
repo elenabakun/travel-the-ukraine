@@ -161,7 +161,8 @@ export class StartScreenView {
     } else {
       this.text('message', v.message ?? '', c.x + c.w / 2, c.y + c.h * 0.2, { size: c.h * 0.05, color: UI.paper, maxWidth: c.w * 0.9 });
     }
-    this.drawRight(v, c, ph);
+    if (ready) this.drawRight(v, c, ph);
+    else for (const k of ['uk', 'en'] as const) this.keyHint[k].setVisible(false);
     this.drawButtons(v, L);
 
     for (const [id, txt] of this.texts) if (!this.used.has(id)) txt.setVisible(false);
@@ -220,11 +221,11 @@ export class StartScreenView {
       g.strokeRoundedRect(p.x, p.y, p.w, p.h, radius);
       if (b.id === 'lang') this.drawLang(v, p);
       else if (b.id === 'start') {
-        drawIcon(g, 'play', p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.5, UI.ink);
+        drawIcon(g, 'play', p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.5, UI.ink, alpha);
         this.text('btn-start', label.start, p.x + p.h * 0.95 + this.win.x, p.y + p.h / 2 + this.win.y, { size: p.h * 0.42, color: UI.ink, bold: true, align: 'left', maxWidth: p.w - p.h * 1.2 });
       } else {
         const kind: IconKind = b.id === 'sound' ? (v.muted ? 'speakerMuted' : 'speaker') : 'gear';
-        drawIcon(g, kind, p.x + p.w / 2, p.y + p.h / 2, p.h * 0.5, UI.paper);
+        drawIcon(g, kind, p.x + p.w / 2, p.y + p.h / 2, p.h * 0.5, UI.paper, alpha);
       }
       if (b.focused) {
         g.lineStyle(5, UI.accent, 1).strokeRoundedRect(p.x - 7, p.y - 7, p.w + 14, p.h + 14, radius + 6);

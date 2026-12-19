@@ -100,6 +100,11 @@ describe('preferences: mute (AC-12)', () => {
     const f = fake({ saved: { muted: true } });
     expect(createPreferences(f.deps).muted()).toBe(true);
   });
+  it('does not turn the browser language into a saved choice', () => {
+    const f = fake({ browserLanguage: () => 'de' });
+    createPreferences(f.deps).toggleMute();
+    expect(f.store.value).toEqual({ muted: true });
+  });
   it('plays nothing while muted', () => {
     const f = fake({ saved: { muted: true } });
     f.unlock();

@@ -1,0 +1,14 @@
+{
+  "id": "sosonka-hai",
+  "version": "stand-in-1",
+  "lengthMetres": 12000,
+  "names": {
+    "from": { "uk": "Сосонка", "en": "Sosonka" },
+    "to": { "uk": "Гай", "en": "Hai" }
+  },
+  "zones": [
+    { "from": 0, "to": 3000, "level": "good" },
+    { "from": 3000, "to": 7000, "level": "average" },
+    { "from": 7000, "to": 12000, "level": "terrible" }
+  ]
+}

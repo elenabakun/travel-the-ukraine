@@ -221,7 +221,7 @@
         "src/game/scenes/Boot.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t10-boot-and-onboard-wiring.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

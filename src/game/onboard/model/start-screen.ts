@@ -2,7 +2,8 @@
 // what is inactive. The view reads `view()` and draws; it plays the sounds the preferences model lets through.
 
 import { bestTimeFor, formatBestTime } from '../../../core/best-time';
-import { roadQualityWord, type DamageZone, type RoadQualityWord } from '../../../core/road-quality';
+import { roadQualityWord, type RoadQualityWord } from '../../../core/road-quality';
+import type { RouteSummary } from '../../../core/route-summary';
 import { t, type Lang } from '../../../content/i18n';
 import type { LayoutProfile } from '../../input/model/layout-profile';
 import { createCollapse, type CollapsePhase } from './collapse';
@@ -10,13 +11,7 @@ import { createFocus, type FocusIntent } from './focus';
 import type { Preferences } from './preferences';
 import { contains, startButtons, type ButtonId, type Rect } from './start-layout';
 
-export interface RouteSummary {
-  id: string;
-  version: string;
-  lengthMetres: number;
-  names: { from: Record<Lang, string>; to: Record<Lang, string> };
-  zones: readonly DamageZone[];
-}
+export type { RouteSummary };
 /** What `Boot` hands over: the validated route, or a failure (the file and field go to the console, not the screen). */
 export type RouteLoad = { status: 'ready'; route: RouteSummary } | { status: 'failed' };
 

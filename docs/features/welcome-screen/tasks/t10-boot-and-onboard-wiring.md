@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/OnBoardComputer.ts", "src/game/scenes/", "src/mai
 owner: "<TBD lead>"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse

@@ -11,10 +11,10 @@ function fillPolygon(g: GameObjects.Graphics, pts: ReadonlyArray<readonly [numbe
 export type IconKind = 'play' | 'speaker' | 'speakerMuted' | 'gear';
 
 /** Draws an icon centred on (cx, cy) with the given size, filled and stroked in `color`. */
-export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy: number, size: number, color: number): void {
+export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy: number, size: number, color: number, alpha = 1): void {
   const s = size;
-  g.fillStyle(color, 1);
-  g.lineStyle(Math.max(2, s * 0.09), color, 1);
+  g.fillStyle(color, alpha);
+  g.lineStyle(Math.max(2, s * 0.09), color, alpha);
   switch (kind) {
     case 'play':
       g.fillTriangle(cx - s * 0.3, cy - s * 0.42, cx - s * 0.3, cy + s * 0.42, cx + s * 0.4, cy);
@@ -51,10 +51,10 @@ export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy
         pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
       }
       fillPolygon(g, pts);
-      g.fillStyle(UI_HOLE, 1);
+      g.fillStyle(UI_HOLE, 1); // the hole shows the button face through the gear
       g.fillCircle(cx, cy, s * 0.16);
       break;
     }
   }
 }
-const UI_HOLE = 0x2f3f48;
+const UI_HOLE = 0x37505c;
