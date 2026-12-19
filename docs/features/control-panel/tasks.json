@@ -160,7 +160,7 @@
         "src/game/input/model/key-hint.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/key-hint-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

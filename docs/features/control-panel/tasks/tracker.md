@@ -14,7 +14,7 @@
 | T5 | Switch the start screen to the phase machine and the centre-screen collapse target | ui | Product owner | M | T4, T9 | todo | — |
 | T6 | Add the control resolver and the held-control latch | domain | Product owner | S | T4 | todo | — |
 | T7 | Add the touch layout: pad and pedal shapes, hit test, 70 CSS px floor | domain | Product owner | S | T9 | todo | — |
-| T8 | Add the key-hint model: shown, then faded once gas and steering were both used | domain | Product owner | S | — | todo | — |
+| T8 | Add the key-hint model: shown, then faded once gas and steering were both used | domain | Product owner | S | — | done | COMMIT |
 | T9 | Add the interior layout places and the gauge geometry | domain | Product owner | M | — | todo | — |
 | T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | todo | — |
 | T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | todo | — |
