@@ -86,9 +86,9 @@ The welcome screen is the start screen of the on-board computer: the expanded wi
 
 ### AC-02 (US-01) — cross-context
 
-**Given** the route data holds the list of holes and humps along the route
+**Given** the route description holds the damage-level zones of the route
 **When** the start screen is shown
-**Then** the road quality word of the route card is «дорога: добра» («road: good») in green when fewer than 15% of the route's 100 m segments are broken, «дорога: так собі» («road: so-so») in yellow when the share is below 40%, and «дорога: дуже погана» («road: very bad») in red otherwise, where a segment is broken when its hazard score is 4 or more, the score being 1 for each pothole, 2 for each big pothole and 2 for each hump in the segment (the 15%, 40% and score values are default values that may be tuned)
+**Then** the road quality word of the route card is «дорога: добра» («road: good») in green when terrible zones make up less than 15% of the route's length, «дорога: так собі» («road: so-so») in yellow when they make up less than 40%, and «дорога: дуже погана» («road: very bad») in red otherwise (the 15% and 40% values are default values that may be tuned); the word depends only on the zones, never on individual holes or humps
 
 ### AC-03 (US-01) — cross-context
 

@@ -18,7 +18,7 @@ All menus of the game live in this window. There are no separate menu scenes.
 - **Window** — the on-board computer in the expanded state.
 - **Tab** — one of the window's three pages shown during a run: Navigator, Music, Settings.
 - **Run** — one drive from the start (A) to the finish (B) or to a wrecked car (0%).
-- **Segment** — a 100 m piece of the route, used for road quality (§6.2).
+- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema AC-22).
 - **Default value** — a number to start with; it may be tuned without changing this spec.
 
 ## 1. Requirements
@@ -95,7 +95,7 @@ Shown at game load and after «Меню» on the result screen or «Вийти �
 | Area (desktop) | Content |
 |---|---|
 | Top, centred | Game title in accent yellow (`game.title`). Below it, the greeting with the route: «Привіт! Сьогодні їдемо з {from} до {to}.» |
-| Left, route card | The route map as in §6.1, without the player and without progress, with field patches; under it «{from} → {to} · {length} км»; «РЕКОРД mm:ss» (or «РЕКОРД —:—»); the overall road quality word of the route in its colour (§6.2: «дорога: добра / так собі / дуже погана», by the share of broken segments: < 15% good, < 40% so-so, otherwise very bad; default values). |
+| Left, route card | The route map as in §6.1, without the player and without progress, with field patches; under it «{from} → {to} · {length} км»; «РЕКОРД mm:ss» (or «РЕКОРД —:—»); the overall road quality word of the route in its colour (§6.2: «дорога: добра / так собі / дуже погана», by the share of the route's length lying in terrible damage-level zones: < 15% good, < 40% so-so, otherwise very bad; default values). |
 | Right | «Мета» and the goal sentence. «Керування»: the desktop key table ([`interior-ui.md`](interior-ui.md) §5.6, scaled to 82%); on the phone, two lines: «ліворуч — кермо, праворуч — педалі». |
 | Bottom | «ПОЇХАЛИ!» — the largest button, primary (accent yellow), with the play icon. Then the language switch УКР / ENG, the sound button (mute / unmute, §7.2) and the settings button. |
 
@@ -119,16 +119,16 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 ### 6.2 Road quality
 
-- The route is cut into segments of 100 m. Each segment gets a hazard score: each pothole counts 1, each big pothole and each hump 2 (default values), taken from the route data.
-- Score 0–1: **good** (ok green `#45af56`); 2–3: **so-so** (accent `#ffd82b`); 4 or more: **broken** (danger `#ed0008`). Thresholds are default values.
+- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). It does not depend on the holes and humps of the route detail.
+- The overall road word of the route is set by the share of the route's length in terrible zones: < 15% good, < 40% so-so, otherwise very bad (default values).
 - The map draws the part of the route **ahead of the player** with these colours over the marking colour; the driven part stays accent yellow.
 - The quality is computed once when the route is loaded (pure function in `core`).
 
 ### 6.3 Warning before broken road
 
-- Shown when the start of the next broken run of segments is within **500 m** ahead (default value).
+- Shown when the start of the next terrible zone (two zones that follow each other count as one stretch) is within **500 m** ahead (default value).
 - Text: «⚠ {distance} · дуже погана дорога», the distance rounded down to 50 m («300 м»; «50 м» is the smallest).
-- Hidden while the car is inside a broken run.
+- Hidden while the car is inside a terrible zone.
 
 ### 6.4 Best-run ring
 
@@ -276,7 +276,7 @@ Painted in the same way as the interior sprites ([`interior-ui.md`](interior-ui.
 
 ## 12. Architecture
 
-- **`core` (pure, unit-tested):** road quality per segment (§6.2); the next warning and the «Попереду» list from the player's position (§6.3, §6.5); the best-run ring position from the saved positions and the run time (§6.4); the result data (§9: worst hit, distance); the paused state, during which `core` time does not advance.
+- **`core` (pure, unit-tested):** road quality by damage-level zone and the overall road word (§6.2); the next warning and the «Попереду» list from the player's position (§6.3, §6.5); the best-run ring position from the saved positions and the run time (§6.4); the result data (§9: worst hit, distance); the paused state, during which `core` time does not advance.
 - **Shell (`src/game/`):** one on-board computer object that owns both states, the animation, the dimming, the tabs and the input focus; it reads the `core` state and the settings. A small settings store reads and writes `localStorage` (§7.4).
 - **Page lifecycle:** the shell listens to `visibilitychange` and `blur` and opens the pause (§4).
 - **Audio:** pause suspends the game buses; the master, effects and music gains come from the settings (§7.2).
@@ -286,4 +286,4 @@ Painted in the same way as the interior sprites ([`interior-ui.md`](interior-ui.
 
 | # | Question |
 |---|---|
-| O1 | Are the default thresholds for road quality (§6.2) and the 500 m warning distance (§6.3) right in play? To check on the first playable route. |
+| O1 | Are the default road-word limits (15% and 40% of the route's length in terrible zones, §6.2) and the 500 m warning distance (§6.3) right in play? To check on the first playable route. |
