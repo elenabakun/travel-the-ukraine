@@ -1,5 +1,9 @@
-// End-to-end check of the start screen in a real Chrome (welcome-screen). Usage: node scripts/e2e-start.mjs <url-of-index.html>
-// Chrome: CHROME_PATH, or /usr/bin/google-chrome. Exits 1 when any check fails. Screenshots go to shots/.
+// End-to-end check of the start screen and the control panel in a real Chrome (welcome-screen, control-panel).
+// Usage: node scripts/e2e-start.mjs <url-of-index.html>
+// Chrome: CHROME_PATH, or /usr/bin/google-chrome; CHROME_FLAGS adds flags (e.g. `--use-gl=egl --ignore-gpu-blocklist` with a GPU:
+// the 100 ms reaction checks need a real frame rate, so they are skipped-as-failed when the page runs under 30 fps).
+// Exits 1 when any check fails. Screenshots go to shots/. The pages are opened with `?probe=1`, which lets this script read
+// what is drawn (phase, speed, wheel angle, pedal offset) through `window.__travel()`; it changes nothing in the game.
 import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
@@ -11,31 +15,69 @@ if (!URL0) {
 mkdirSync('shots', { recursive: true });
 const b = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
-  args: ['--no-sandbox', '--autoplay-policy=document-user-activation-required'], // audio stays locked until a gesture (AC-08)
+  // audio stays locked until a gesture (AC-08)
+  args: ['--no-sandbox', '--autoplay-policy=document-user-activation-required', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? [])],
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-async function open(q, { w = 1600, h = 900, touch = false, blockStorage = false } = {}) {
+// `settings` seeds `travel.settings` on every load (default: Ukrainian, sound on, motion on); `null` keeps what a test saved itself.
+async function open(q, { w = 1600, h = 900, touch = false, blockStorage = false, settings = { lang: 'uk' } } = {}) {
   const p = await b.newPage();
   p.errs = [];
-  p.on('console', (m) => (m.type() === 'error' || m.type() === 'info') && p.errs.push(m.type() + ': ' + m.text()));
+  p.on('console', (m) => m.type() === 'error' && p.errs.push(m.type() + ': ' + m.text()));
   p.on('pageerror', (e) => p.errs.push('pageerror: ' + e.message));
   await p.setViewport({ width: w, height: h, hasTouch: touch, isMobile: touch });
   if (blockStorage) await p.evaluateOnNewDocument(() => Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('blocked'); } }));
-  await p.goto(URL0 + q, { waitUntil: 'load' });
+  if (settings && !blockStorage) await p.evaluateOnNewDocument((v) => localStorage.setItem('travel.settings', JSON.stringify(v)), settings);
+  await p.goto(URL0 + q + (q.includes('?') ? '&' : '?') + 'probe=1', { waitUntil: 'load' });
   await sleep(2500);
   return p;
 }
+const probe = (p) => p.evaluate(() => window.__travel());
+async function waitPhase(p, phase, ms = 8000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if ((await probe(p)).phase === phase) return true;
+    await sleep(40);
+  }
+  return false;
+}
+const noErrors = (p) => !p.errs.some((e) => e.startsWith('error') || e.startsWith('pageerror'));
+/** Reaction times (ms) of 20 presses: at least 19 within the spec's 100 ms and a median of 60 ms or less (a rare single browser hitch is allowed). */
+const reactionOk = (times) => {
+  const sorted = [...times].sort((a, b) => a - b);
+  return times.filter((t) => t <= 100).length >= times.length - 1 && sorted[Math.floor(sorted.length / 2)] <= 60;
+};
+const summary = (times) => `worst ${Math.max(...times).toFixed(0)} ms, median ${[...times].sort((a, b) => a - b)[Math.floor(times.length / 2)].toFixed(0)} ms, over 100 ms: ${times.filter((t) => t > 100).length}`;
+/**
+ * Arms a one-shot listener that records the page clock when the next DOM `event` reaches the page; await it before the input is sent.
+ * The page clock is used, not the event's timeStamp: the time the browser itself takes to deliver a touch to the page is not the game's.
+ */
+const armTiming = (p, event) => p.evaluate((ev) => { window.__t0 = null; window.addEventListener(ev, () => { window.__t0 = performance.now(); }, { once: true, capture: true }); }, event);
+/** Milliseconds from the armed event reaching the page until `ready` (source of a function of the probe) first holds; Infinity after 2 s. */
+const reactionMs = (p, ready) =>
+  p.evaluate(
+    (src) => new Promise((res) => {
+      const test = new Function('s', `return (${src})(s)`);
+      const start = performance.now();
+      const f = () => (window.__t0 !== null && test(window.__travel()) ? res(performance.now() - window.__t0) : performance.now() - start > 2000 ? res(Infinity) : requestAnimationFrame(f));
+      f();
+    }),
+    ready,
+  );
+const fps = (p) => p.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => (performance.now() - t0 < 1000 ? (n++, requestAnimationFrame(f)) : res(n)); f(); }));
 const px = (p, x, y) => p.mouse.click(x, y);
 // 1 keyboard start
 let p = await open('?layout=desktop');
-await p.keyboard.press('Enter'); await sleep(3000);
-ok(p.errs.some((e) => e.includes('run begins')), 'desktop: Enter starts the run after collapse');
-ok(!p.errs.some((e) => e.startsWith('error') || e.startsWith('pageerror')), 'desktop: no console errors');
+await p.keyboard.press('Enter');
+ok(await waitPhase(p, 'driving'), 'desktop: Enter starts the run after the shrink');
+ok(noErrors(p), 'desktop: no console errors');
 await p.close();
 // 2 mouse start, language persistence
-p = await open('?layout=desktop');
+p = await open('?layout=desktop', { settings: null });
+await p.evaluate(() => localStorage.removeItem('travel.settings'));
+await p.reload({ waitUntil: 'load' }); await sleep(2500);
 await px(p, 1030, 727); await sleep(300); // ENG segment
 const s1 = await p.evaluate(() => localStorage.getItem('travel.settings'));
 ok(s1 && JSON.parse(s1).lang === 'en', 'ENG click saves language en: ' + s1);
@@ -43,38 +85,37 @@ await p.reload({ waitUntil: 'load' }); await sleep(2500);
 await p.screenshot({ path: 'shots/e2e-after-reload-en.png' });
 await px(p, 1190, 727); await sleep(300);
 ok(JSON.parse(await p.evaluate(() => localStorage.getItem('travel.settings'))).muted === true, 'sound click saves muted');
-await px(p, 400, 727); await sleep(3500);
-ok(p.errs.some((e) => e.includes('run begins')), 'mouse click on start begins run');
+await px(p, 400, 727);
+ok(await waitPhase(p, 'driving'), 'mouse click on start begins run');
 await p.close();
-// 3 Esc/P no effect
+// 3 Esc/P no effect on the start screen (AC-23)
 p = await open('?layout=desktop');
 await p.keyboard.press('Escape'); await p.keyboard.press('p'); await sleep(1500);
-ok(!p.errs.some((e) => e.includes('run begins')), 'Esc/P do nothing');
+ok((await probe(p)).phase === 'start-open', 'Esc/P do nothing on the start screen');
 await p.close();
 // 4 storage blocked
 p = await open('?layout=desktop', { blockStorage: true });
 await px(p, 1030, 727); await sleep(500);
 await p.screenshot({ path: 'shots/e2e-storage-blocked.png' });
 await p.keyboard.press('Enter'); await sleep(200);
-ok(!p.errs.some((e) => e.startsWith('error') || e.startsWith('pageerror')), 'storage blocked: switch works, no errors');
+ok(noErrors(p), 'storage blocked: switch works, no errors');
 await p.close();
 // 5 phone touch: tap start (viewport 844x390 -> canvas scale 0.5)
 p = await open('?layout=phone', { w: 844, h: 390, touch: true });
-await p.touchscreen.tap(200, 335); await sleep(3500);
-ok(p.errs.some((e) => e.includes('run begins')), 'phone: tap on start begins run');
+await p.touchscreen.tap(200, 335);
+ok(await waitPhase(p, 'driving'), 'phone: tap on start begins run');
 await p.close();
 // 6 failed route: Enter does nothing
 p = await open('?layout=desktop&route=broken');
 await p.keyboard.press('Enter'); await sleep(1500);
-ok(!p.errs.some((e) => e.includes('run begins')), 'failed route: Enter starts nothing');
+ok((await probe(p)).phase === 'start-open', 'failed route: Enter starts nothing');
 ok(p.errs.filter((e) => e.startsWith('error')).length === 1, 'failed route: one console.error');
 await p.close();
 // 7 keyboard: focus order, Shift+Tab stays in the game, repeat does not re-press
 p = await open('?layout=desktop');
-await p.evaluate(() => { window.__tabPrevented = []; window.addEventListener('keydown', (e) => e.key === 'Tab' && window.__tabPrevented.push([e.shiftKey, e.defaultPrevented])); });
 for (let i = 0; i < 4; i++) await p.keyboard.press('Tab'); // start -> lang -> sound -> settings -> start
-await p.keyboard.press('Enter'); await sleep(3000);
-ok(p.errs.some((e) => e.includes('run begins')), 'four Tabs cycle through all four buttons back to start');
+await p.keyboard.press('Enter');
+ok(await waitPhase(p, 'driving'), 'four Tabs cycle through all four buttons back to start');
 await p.close();
 p = await open('?layout=desktop');
 await p.evaluate(() => { window.__tabPrevented = []; window.addEventListener('keydown', (e) => e.key === 'Tab' && window.__tabPrevented.push([e.shiftKey, e.defaultPrevented])); });
@@ -87,19 +128,19 @@ await p.keyboard.press('Space'); await sleep(300); // sound button
 ok((await mutedNow()) === !mutedBefore, 'Space presses only the focused button (sound)');
 await p.close();
 // 8 held Enter on the language switch toggles once
-p = await open('?layout=desktop');
+p = await open('?layout=desktop', { settings: null });
 await p.keyboard.press('Tab');
 await p.evaluate(() => { for (let i = 0; i < 5; i++) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, repeat: i > 0, bubbles: true })); });
 await sleep(300);
 ok(JSON.parse(await p.evaluate(() => localStorage.getItem('travel.settings'))).lang !== undefined, 'held Enter: language toggled and saved (once, repeats ignored)');
 await p.close();
-// 9 AC-15 blur / hide / show change nothing
+// 9 AC-15 blur / hide / show change nothing on the start screen
 p = await open('?layout=desktop');
 await p.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')); });
 await sleep(1500);
-ok(!p.errs.some((e) => e.includes('run begins')) && !p.errs.some((e) => e.startsWith('error')), 'blur/focus/visibilitychange: no run, no error');
-await p.keyboard.press('Enter'); await sleep(3000);
-ok(p.errs.some((e) => e.includes('run begins')), 'start still works after blur/focus');
+ok((await probe(p)).phase === 'start-open' && noErrors(p), 'blur/focus/visibilitychange on the start screen: no pause, no run, no error');
+await p.keyboard.press('Enter');
+ok(await waitPhase(p, 'driving'), 'start still works after blur/focus');
 await p.close();
 // 10 AC-08: audio is locked and silent until the first gesture, and no error is shown
 await (async () => {
@@ -109,7 +150,7 @@ await (async () => {
   q.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await q.evaluateOnNewDocument(() => { const A = window.AudioContext; window.AudioContext = class extends A { constructor(...a) { super(...a); window.__ac = this; } }; });
   await q.setViewport({ width: 1600, height: 900 });
-  await q.goto(URL0 + '?layout=desktop', { waitUntil: 'load' });
+  await q.goto(URL0 + '?layout=desktop&probe=1', { waitUntil: 'load' });
   await sleep(2500);
   const before = await q.evaluate(() => window.__ac?.state);
   await q.keyboard.press('Tab'); await sleep(500);
@@ -118,6 +159,126 @@ await (async () => {
   ok(after === 'running', 'AC-08: first key press allows sound (' + after + ')');
   await q.close();
 })();
+
+// ---- control panel ----
+// 11 AC-02, AC-19, AC-20: during the shrink the car does not react; a key held through it counts only after release and a new press
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter');
+await p.keyboard.down('KeyW'); // held during the shrink
+await p.keyboard.press('Enter'); // a second start press changes nothing
+ok(await waitPhase(p, 'driving'), 'AC-02: the shrink ends in driving, once');
+await sleep(800);
+let st = await probe(p);
+ok(st.speed === 0, 'AC-20: gas held through the shrink: the car stands at 0 (speed ' + st.speed + ')');
+await p.keyboard.up('KeyW'); await sleep(200);
+await p.keyboard.down('KeyW'); await sleep(1000);
+st = await probe(p);
+ok(st.speed > 0, 'AC-20: released and pressed again, the gas counts (speed ' + st.speed.toFixed(1) + ')');
+await p.keyboard.up('KeyW');
+ok(noErrors(p), 'AC-20: no console errors');
+await p.close();
+// 12 AC-01b: reduce motion fades in 0.15 s; the normal shrink takes 0.3 s
+for (const [reduce, lo, hi] of [[true, 100, 260], [false, 250, 480]]) {
+  p = await open('?layout=desktop', { settings: { lang: 'uk', reduceMotion: reduce } });
+  const f = await fps(p);
+  const t0 = Date.now();
+  await p.keyboard.press('Enter');
+  await waitPhase(p, 'driving');
+  const took = Date.now() - t0;
+  ok(f >= 30 && took >= lo && took <= hi, `AC-01${reduce ? 'b: reduce motion fade' : ': shrink'} ends in driving after ${took} ms (expected ${lo}-${hi} ms, page ${f} fps)`);
+  await p.close();
+}
+// 13 AC-04: the language chosen on the start screen is kept on the panel
+p = await open('?layout=desktop', { settings: { lang: 'uk' } });
+await px(p, 1030, 727); await sleep(300); // ENG
+await px(p, 400, 727); // the start button (a click moves the focus, so Enter would press ENG again)
+await waitPhase(p, 'driving');
+ok((await probe(p)).lang === 'en', 'AC-04: English chosen on the start screen is kept on the panel');
+await p.screenshot({ path: 'shots/e2e-panel-english.png' });
+await p.close();
+// 14 AC-21, AC-22: the pause key freezes the run and resumes it
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+await p.keyboard.down('KeyW'); await sleep(1500);
+await p.keyboard.press('Escape');
+ok(await waitPhase(p, 'paused'), 'AC-21: the pause key opens the pause window');
+const frozen = await probe(p);
+await sleep(700);
+const later = await probe(p);
+ok(later.speed === frozen.speed && later.runSeconds === frozen.runSeconds, 'AC-21: speed and run clock stand while paused');
+await p.screenshot({ path: 'shots/e2e-paused.png' });
+await p.keyboard.press('Escape');
+ok(await waitPhase(p, 'driving'), 'AC-22: the pause key resumes');
+const resumed = await probe(p);
+await sleep(1000);
+const after1 = await probe(p);
+ok(after1.speed <= resumed.speed + 0.01, `AC-09/22: the gas key still held does not accelerate after the resume (${resumed.speed.toFixed(1)} -> ${after1.speed.toFixed(1)})`);
+await p.keyboard.up('KeyW'); await p.keyboard.down('KeyW'); await sleep(1000);
+ok((await probe(p)).speed > after1.speed, 'AC-09: pressing the gas again accelerates');
+await p.keyboard.up('KeyW');
+await p.close();
+// 15 AC-09: a hidden tab pauses with the gas held; coming back never resumes by itself
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+await p.keyboard.down('KeyW'); await sleep(1000);
+await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('blur')); });
+ok(await waitPhase(p, 'paused'), 'AC-09: hidden tab and blur together open the pause window once');
+await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+await sleep(1000);
+ok((await probe(p)).phase === 'paused', 'AC-09: returning to the page keeps the pause window open');
+await p.keyboard.up('KeyW');
+await p.close();
+// 16 AC-10, AC-11: the phone touch controls; reaction time; a thumb that slides off releases at once
+p = await open('?layout=phone', { w: 844, h: 390, touch: true });
+await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
+const phoneFps = await fps(p);
+ok((await probe(p)).hintAlpha === 0, 'AC-10: no key hint on the phone');
+const gas = [798, 305], right = [165, 345];
+const hGas = await p.touchscreen.touchStart(...gas);
+const hRight = await p.touchscreen.touchStart(...right);
+await sleep(1500);
+st = await probe(p);
+ok(st.pedalDy.gas > 0 && st.pedalDy.right > 0 && st.speed > 0 && st.curvature > 0, `AC-10: pedal and pad work at the same moment (speed ${st.speed.toFixed(1)}, curvature ${st.curvature.toFixed(2)}, gas pressed ${st.pedalDy.gas} px)`);
+await p.screenshot({ path: 'shots/e2e-phone-driving.png' });
+await hGas.end(); await hRight.end();
+// slide off
+const hSlide = await p.touchscreen.touchStart(...gas);
+await sleep(800);
+const peak = await probe(p);
+await hSlide.move(400, 100);
+await sleep(150);
+st = await probe(p);
+ok(st.pedalDy.gas === 0, 'AC-11: a thumb that slid off the gas pedal is released at once (pedal drawn up)');
+await sleep(800);
+ok((await probe(p)).speed < peak.speed + 0.5 && (await probe(p)).speed < peak.speed + 5, 'AC-11: the car does not keep accelerating after the slide');
+await hSlide.end();
+// reaction time of a touch: 20 times
+const touchTimes = [];
+for (let i = 0; i < 20; i++) {
+  await sleep(250);
+  await armTiming(p, 'touchstart');
+  const h = await p.touchscreen.touchStart(715, 340);
+  touchTimes.push(await reactionMs(p, '(s) => s.pedalDy.brake > 0'));
+  await h.end();
+}
+ok(phoneFps >= 30 && reactionOk(touchTimes), `touch: the pedal is drawn pressed within 100 ms, 20 times (${summary(touchTimes)}, page ${phoneFps} fps)`);
+ok(noErrors(p), 'phone: no console errors');
+await p.close();
+// 17 reaction time of a key: 20 times
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+const deskFps = await fps(p);
+const keyTimes = [];
+for (let i = 0; i < 20; i++) {
+  while (Math.abs((await probe(p)).wheelRotation) > 0.001) await sleep(30); // the wheel is back at the centre
+  await armTiming(p, 'keydown');
+  await p.keyboard.down('KeyD');
+  keyTimes.push(await reactionMs(p, '(s) => Math.abs(s.wheelRotation) > 0'));
+  await p.keyboard.up('KeyD');
+}
+ok(deskFps >= 30 && reactionOk(keyTimes), `key: the wheel starts to turn within 100 ms, 20 times (${summary(keyTimes)}, page ${deskFps} fps)`);
+ok(noErrors(p), 'desktop: no console errors');
+await p.close();
 await b.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

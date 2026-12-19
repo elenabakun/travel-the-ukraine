@@ -99,6 +99,16 @@ export class InteriorView {
     img.setY((this.baseY.get(img) ?? img.y) + pose.dy).setTint(pose.tint);
   }
 
+  /** What is drawn right now, for the scripted browser run (`?probe=1`); read-only. */
+  probe(): { wheelRotation: number; hintAlpha: number; pedalDy: Record<'left' | 'right' | 'brake' | 'gas', number> } {
+    const dy = (img: GameObjects.Image | null): number => (img ? img.y - (this.baseY.get(img) ?? img.y) : 0);
+    return {
+      wheelRotation: this.wheel.rotation,
+      hintAlpha: this.hint ? Math.max(this.hint.uk.alpha * Number(this.hint.uk.visible), this.hint.en.alpha * Number(this.hint.en.visible)) : 0,
+      pedalDy: { left: dy(this.steerLeft), right: dy(this.steerRight), brake: dy(this.brake), gas: dy(this.gas) },
+    };
+  }
+
   update(f: InteriorFrame): void {
     this.wheel.setRotation(wheelRotation(f.wheel));
     if (this.hint) {

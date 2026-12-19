@@ -85,6 +85,17 @@ export class Race extends Scene {
       document.removeEventListener('visibilitychange', this.onVisibility);
       window.removeEventListener('keydown', this.onPauseKey);
     });
+    // Visual test mode (like ?layout= and ?route=broken): ?probe=1 lets the scripted browser run read what is drawn. It changes nothing.
+    if (new URLSearchParams(window.location.search).has('probe')) {
+      (window as unknown as { __travel: () => unknown }).__travel = () => ({
+        phase: this.computer.window.phase(),
+        lang: this.computer.language(),
+        speed: this.state.speed,
+        curvature: this.state.curvature,
+        runSeconds: this.state.runSeconds,
+        ...this.interior.probe(),
+      });
+    }
     this.game.events.emit('ready');
   }
 

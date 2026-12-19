@@ -23,8 +23,57 @@ const shots = Object.entries(sizes).flatMap(([layout, size]) =>
 
 const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
 const url = server.resolvedUrls.local[0];
-const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? [])] });
 const errors = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const probe = (page) => page.evaluate(() => window.__travel?.());
+async function waitPhase(page, phase, ms = 8000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if ((await probe(page))?.phase === phase) return true;
+    await sleep(50);
+  }
+  return false;
+}
+
+async function driveRun(layout, size, seconds) {
+  const name = `drive-${layout}`;
+  const problems = [];
+  const page = await browser.newPage();
+  page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`));
+  page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
+  await page.setViewport({ ...size, hasTouch: layout === 'phone' });
+  await page.goto(`${url}?layout=${layout}&probe=1`, { waitUntil: 'load' });
+  await page.waitForSelector('canvas', { timeout: 10_000 });
+  await sleep(1500);
+  const phone = layout === 'phone';
+  // start button: Enter on the desktop, a tap on the phone (canvas scale 0.5)
+  if (phone) await page.touchscreen.tap(200, 335);
+  else await page.keyboard.press('Enter');
+  if (!(await waitPhase(page, 'driving'))) problems.push(`${name}: the run did not begin`);
+  // phone: [steer right pad, gas pedal] in CSS px; desktop: key codes
+  const moves = phone
+    ? [[[165, 345], [798, 305]], [[798, 305]], [[60, 345], [798, 305]], [[715, 340]], []]
+    : [['KeyW', 'KeyD'], ['KeyW'], ['KeyW', 'KeyA'], ['KeyS'], []];
+  const end = Date.now() + seconds * 1000;
+  let i = 0;
+  while (Date.now() < end) {
+    const held = moves[i++ % moves.length];
+    const handles = [];
+    if (phone) for (const [x, y] of held) handles.push(await page.touchscreen.touchStart(x, y));
+    else for (const k of held) await page.keyboard.down(k);
+    await sleep(Math.min(2000, Math.max(0, end - Date.now())));
+    if (i === 3) await page.screenshot({ path: `shots/${name}.png` });
+    if (phone) for (const h of handles) await h.end();
+    else for (const k of held) await page.keyboard.up(k);
+  }
+  const last = await probe(page);
+  if (!last || last.runSeconds <= 0) problems.push(`${name}: the run clock did not advance`);
+  console.log(`shots/${name}.png (${seconds} s of driving, ${problems.length} problem(s))`);
+  await page.close();
+  return problems;
+}
+
 try {
   mkdirSync('shots', { recursive: true });
   for (const s of shots) {
@@ -43,6 +92,10 @@ try {
     console.log(`shots/${s.name}.png`);
     await page.close();
   }
+  // Control panel: start, shrink, then driving with scripted input, on both layouts; any console or page error fails the run.
+  // CHROME_FLAGS adds browser flags (for example `--use-gl=egl --ignore-gpu-blocklist` on a machine with a GPU). DRIVE_SECONDS (default 30).
+  const seconds = Number(process.env.DRIVE_SECONDS ?? 30);
+  for (const [layout, size] of Object.entries(sizes)) errors.push(...(await driveRun(layout, size, seconds)));
 } finally {
   await browser.close();
   await server.close();

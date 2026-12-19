@@ -398,7 +398,7 @@
         "scripts/e2e-start.mjs"
       ],
       "file": "docs/features/control-panel/tasks/scripted-run-checks.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

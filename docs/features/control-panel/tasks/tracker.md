@@ -25,6 +25,6 @@
 | T16 | Wire the Race scene: loop, interior, input and the start-to-driving flow | wiring | Product owner | M | T1, T2, T5, T6, T11, T12, T13, T14 | done | COMMIT |
 | T17 | Wire the pause window and the page-lifecycle listeners | wiring | Product owner | M | T4, T5, T16 | done | COMMIT |
 | T18 | Wire the car sounds into the scene | wiring | Product owner | S | T15, T16, T17 | done | COMMIT |
-| T19 | Extend the scripted-browser run: timings, touch and clean console | tests | Product owner | M | T17, T18 | todo | — |
+| T19 | Extend the scripted-browser run: timings, touch and clean console | tests | Product owner | M | T17, T18 | done | COMMIT |
 
 **Total:** 19 tasks, ~15.0 person-days.
