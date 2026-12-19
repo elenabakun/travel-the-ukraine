@@ -81,7 +81,7 @@
         "src/game/onboard/model/collapse.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/window-phase-machine.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
