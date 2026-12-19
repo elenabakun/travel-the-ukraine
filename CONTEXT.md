@@ -8,6 +8,10 @@ updated_at: "2026-12-19"
 ## Glossary
 
 - Art author — the person who paints the pictures of the objects and prepares them for the game, and who gives each object its size, solidity and damage rating in the object list. NOT the route author, who only places objects in a route.
+- Control panel — the whole driving screen seen from the driver's seat: the dark space outside the windscreen, the dashboard with its indicators, the on-board computer in its place on the dashboard, the steering wheel, and the key hint or the touch controls. NOT the on-board computer alone, which is only the centre screen of it.
+- Controls — the player's input at one moment as one value: steering from −1 (full left) to +1 (full right), gas from 0 to 1 and brake from 0 to 1, the same for keyboard and touch. NOT a device, a key or a pedal picture; those only produce the value.
+- Curvature — how sharply the car turns at one moment, a signed number from −1 (hardest turn left) to +1 (hardest turn right), worked out from the steering and the speed. NOT the bend of the road, which the route describes.
+- Curvature indicator — the temporary readout on the control panel that shows the curvature until the scene shows it by itself. NOT part of the approved painted dashboard.
 - Damage level — the state of the road surface of a stretch, good, average or terrible, which decides the repair patches, edge breaks, markings, holes and humps there. NOT car condition, which is the car's health in percent.
 - Damage rating — a number from 0 to 100 stored for every object: how much harm the object can do to the car at worst, where 0 is harmless and 100 can destroy the car. NOT the damage of a hit, which also depends on the speed and the overlap share; and NOT a damage level, which is the state of a road stretch.
 - Damage-level zone — a distance range of the route with one damage level, good, average or terrible. NOT a landscape zone, which sets what stands beside the road.
@@ -35,6 +39,7 @@ updated_at: "2026-12-19"
 - Solid part — the part of an object's outline that can be hit: the part within the car's height above the ground, or the whole outline for an object lying flat in the road. NOT the whole picture; a tree's crown above the car's height is not solid.
 - Start screen — the content of the window shown at game load and after leaving a run to the menu. NOT the pause screen, which is only available during a run.
 - Static object — an object whose place is fixed in the route and never changes during a run. NOT an object that cannot be hit or knocked down; a static object can still change its state.
+- Speed — how fast the car goes at one moment, in kilometres per hour from 0 to 160, worked out from gas and brake over time. NOT the closing speed of a collision, which compares two vehicles.
 - Stretch — a piece of road with its own bend and its own climb or drop, 80 to 180 m long by default. NOT a zone, which is a distance range with one damage level or one landscape kind.
 - Window — the on-board computer in the expanded state; while it is open the game is paused. NOT the browser window.
 - Zone — a part of the route, on one or both sides of the road, with one landscape kind (field, forest, village, avenue or roadside rows) and the densities of its objects. NOT a single object; a zone stands for many.
