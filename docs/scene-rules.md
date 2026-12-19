@@ -130,7 +130,9 @@ A **landscape zone** (field, forest, village) is a recipe: one ground texture pl
   | pothole | 0.9–1.7 m |
   | hump | 2.2–3.3 m |
 
-- **Requirement:** objects close to the car do not look flat or blurred: their painted brushwork is visible. The prepared sprites in `travel-art-prepared/sprites/` meet this ([`texture-guide.md`](texture-guide.md) §5) and are used as they are.
+- **Requirement:** objects close to the car do not look flat or blurred: their painted brushwork is visible. The prepared sprites in `travel-art-prepared/sprites/` meet this ([`texture-guide.md`](texture-guide.md) §5).
+- **Requirement:** all road and object sprites are used at one shared density in pixels per metre, so their sizes are balanced with each other, and every sprite in the game is smaller than the original painting.
+  - **Default value:** 126 px/m, set so that the largest object (the church, 16.25 m) fits 2048 px (`npm run art`).
 
 ### 3.1 On the road
 
