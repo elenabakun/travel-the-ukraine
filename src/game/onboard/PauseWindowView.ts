@@ -6,7 +6,7 @@ import { t, type Lang } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon } from '../ui/icons';
 import { hex, UI } from '../ui/palette';
-import { PAUSE_BUTTON, pauseButtonRect } from './model/pause-window';
+import { PAUSE_BUTTON, createPressTracker, pauseButtonRect } from './model/pause-window';
 import { collapseTarget, contains, DIM_ALPHA, WINDOW, type Rect } from './model/start-layout';
 import { easeOutCubic, type WindowPhaseMachine } from './model/window-phase';
 
@@ -25,6 +25,8 @@ export class PauseWindowView {
     private readonly machine: WindowPhaseMachine,
     private readonly profile: LayoutProfile,
     private readonly onResume: () => void,
+    /** The press on the button has been released: the gesture that starts a suspended audio context again. */
+    private readonly onRelease: () => void = () => undefined,
   ) {
     this.win = WINDOW[profile];
     this.button = pauseButtonRect(profile);
@@ -46,10 +48,20 @@ export class PauseWindowView {
       .setOrigin(0, 0.5);
     this.root.add([g, this.label]);
     scene.input.on('pointerdown', this.onPointer);
+    scene.input.on('pointerup', this.onPointerUp);
+    scene.input.on('pointerupoutside', this.onPointerUp);
   }
 
+  private readonly presses = createPressTracker();
+
   private readonly onPointer = (p: Input.Pointer): void => {
-    if (this.machine.phase() === 'paused' && contains(this.button, p.x, p.y)) this.onResume();
+    const onButton = this.machine.phase() === 'paused' && contains(this.button, p.x, p.y);
+    this.presses.press(onButton);
+    if (onButton) this.onResume();
+  };
+
+  private readonly onPointerUp = (): void => {
+    if (this.presses.release()) this.onRelease();
   };
 
   /** Advances the drawing from the machine; call once per frame. */

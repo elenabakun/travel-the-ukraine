@@ -157,6 +157,11 @@ export class CarMixer {
     if (this.buses?.context.state === 'suspended') void this.buses.context.resume();
   }
 
+  /** The state of the audio context, for the scripted browser run (`?probe=1`); read-only. */
+  contextState(): string {
+    return this.buses?.context.state ?? 'none';
+  }
+
   /** After a pause: the idle loop again at the current speed, with no start sound (AC-22).  */
   resumeEngine(): void {
     this.running = true;

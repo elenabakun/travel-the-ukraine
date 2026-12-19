@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MIN_HIT_REF_PX, contains, WINDOW } from './start-layout';
-import { PAUSE_BUTTON, PAUSE_KEYS, isPauseKey, pauseButtonRect, pauseWindowButtons } from './pause-window';
+import { PAUSE_BUTTON, PAUSE_KEYS, createPressTracker, isPauseKey, pauseButtonRect, pauseWindowButtons } from './pause-window';
 
 describe('pause window model (AC-22)', () => {
   it('has one primary button, Продовжити, with the play icon, focused', () => {
@@ -28,5 +28,35 @@ describe('pause window model (AC-22)', () => {
     expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(MIN_HIT_REF_PX);
     expect(contains(w, r.x, r.y)).toBe(true);
     expect(contains(w, r.x + r.w - 1, r.y + r.h - 1)).toBe(true);
+  });
+});
+
+describe('press tracker: the release of a press on «Продовжити» is the audio unlock (AC-22, R6)', () => {
+  it('a release after a press on the button unlocks, once', () => {
+    const t = createPressTracker();
+    t.press(true);
+    expect(t.release()).toBe(true);
+    expect(t.release()).toBe(false);
+  });
+
+  it('a release with no press on the button unlocks nothing', () => {
+    const t = createPressTracker();
+    t.press(false);
+    expect(t.release()).toBe(false);
+    expect(createPressTracker().release()).toBe(false);
+  });
+
+  it('a cancelled press (the touch was taken away) unlocks nothing', () => {
+    const t = createPressTracker();
+    t.press(true);
+    t.cancel();
+    expect(t.release()).toBe(false);
+  });
+
+  it('the latest press decides', () => {
+    const t = createPressTracker();
+    t.press(true);
+    t.press(false);
+    expect(t.release()).toBe(false);
   });
 });

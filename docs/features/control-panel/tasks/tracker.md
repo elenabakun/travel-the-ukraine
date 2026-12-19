@@ -36,7 +36,7 @@
 | T27 | Remove the leftovers and align the architecture map | domain | Product owner | S | T24 | done | COMMIT |
 | T28 | Restore the speed arc: working mask and exact colour bands | ui | Product owner | S | T27 | done | COMMIT |
 | T29 | Open the pause window at once when a hidden page follows a blur during a move | domain | Product owner | S | T27 | done | COMMIT |
-| T30 | Unlock the audio from a pointerup on the resume button | wiring | Product owner | S | T27 | todo | — |
+| T30 | Unlock the audio from a pointerup on the resume button | wiring | Product owner | S | T27 | done | COMMIT |
 | T31 | Scale the phone frame per axis and the pedals uniformly | ui | Product owner | S | T27 | todo | — |
 | T32 | Align sad.md with the arc limits and the kept pause | domain | Product owner | XS | T28, T29 | todo | — |
 

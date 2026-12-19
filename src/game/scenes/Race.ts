@@ -76,7 +76,7 @@ export class Race extends Scene {
       onRunBegin: () => this.beginRun(),
       onResumed: () => this.onResumed(),
     });
-    this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume());
+    this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume(), () => this.mixer.unlockAudio());
     // The page-lifecycle listeners are registered once, here, and feed the phase machine (ADR-0002). Returning to the page
     // never resumes the run (B6); only a player action does.
     window.addEventListener('blur', this.onLeave);
@@ -99,6 +99,7 @@ export class Race extends Scene {
         runSeconds: this.state.runSeconds,
         ...this.interior.probe(),
         ...this.gauges.probe(),
+        audioState: this.mixer.contextState(),
       });
     }
     this.game.events.emit('ready');

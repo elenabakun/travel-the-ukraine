@@ -617,7 +617,7 @@
         "src/game/onboard/PauseWindowView.ts"
       ],
       "file": "docs/features/control-panel/tasks/audio-unlock-pointerup.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T31",

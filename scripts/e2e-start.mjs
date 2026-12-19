@@ -28,6 +28,7 @@ async function open(q, { w = 1600, h = 900, touch = false, blockStorage = false,
   p.on('console', (m) => m.type() === 'error' && p.errs.push(m.type() + ': ' + m.text()));
   p.on('pageerror', (e) => p.errs.push('pageerror: ' + e.message));
   await p.setViewport({ width: w, height: h, hasTouch: touch, isMobile: touch });
+  await p.evaluateOnNewDocument(() => { const A = window.AudioContext; window.AudioContext = class extends A { constructor(...a) { super(...a); window.__travelAudio = this; } }; });
   if (blockStorage) await p.evaluateOnNewDocument(() => Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('blocked'); } }));
   if (settings && !blockStorage) await p.evaluateOnNewDocument((v) => localStorage.setItem('travel.settings', JSON.stringify(v)), settings);
   await p.goto(URL0 + q + (q.includes('?') ? '&' : '?') + 'probe=1', { waitUntil: 'load' });
@@ -295,8 +296,11 @@ p = await open('?layout=phone', { w: 844, h: 390, touch: true });
 await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
 await p.touchscreen.tap(592, 327);
 ok(await waitPhase(p, 'paused'), 'AC-21: a touch on the on-board computer opens the pause window');
+await p.evaluate(() => (window.__travelAudio ? window.__travelAudio.suspend() : null)); // the browser suspended the audio while the window was open
 await p.touchscreen.tap(422, 195);
 ok(await waitPhase(p, 'driving'), 'AC-22: a touch on «Продовжити» resumes');
+await sleep(300);
+ok((await probe(p)).audioState === 'running', `AC-22: the audio runs again after the touch on «Продовжити» (${(await probe(p)).audioState}; the iPhone itself is checked by hand, R6)`);
 ok(noErrors(p), 'phone: no console errors in the pause paths');
 await p.close();
 // 16d AC-21, AC-22: the other ways to pause and to resume (desktop)

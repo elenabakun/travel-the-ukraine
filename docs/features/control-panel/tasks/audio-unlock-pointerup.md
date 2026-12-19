@@ -8,8 +8,8 @@ acs: ["AC-22"]
 files_hint: ["src/game/scenes/Race.ts", "src/game/onboard/PauseWindowView.ts"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T30 — Unlock the audio from a pointerup on the resume button
@@ -18,6 +18,6 @@ Follow-up task from `_review/review-2026-12-20.md` (review finding 4). The accep
 
 ## Definition of Done
 
-- [ ] unlockAudio() also runs from a pointerup (touchend) on the resume button; Esc path keeps working
-- [ ] a test first (unit for pure rules, scripted run where only a browser can see it)
-- [ ] lint clean, unit tests green
+- [x] unlockAudio() also runs from a pointerup (touchend) on the resume button; Esc path keeps working
+- [x] a test first (unit for pure rules, scripted run where only a browser can see it)
+- [x] lint clean, unit tests green
