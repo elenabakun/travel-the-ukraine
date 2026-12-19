@@ -20,7 +20,7 @@
         "src/core/drive.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/drive-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
