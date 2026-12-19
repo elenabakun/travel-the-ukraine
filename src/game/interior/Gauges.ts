@@ -24,14 +24,13 @@ export class Gauges {
   private readonly speedLabel: GameObjects.Text;
   private readonly condText: GameObjects.Text;
   private readonly condLabel: GameObjects.Text;
-  private readonly sc: number;
   private readonly cx: number;
   private readonly cy: number;
   private lastSpeed = -1;
   private lastLang: Lang | null = null;
 
   constructor(scene: Scene, cluster: Rect) {
-    const sc = (this.sc = cluster.w / 420);
+    const sc = cluster.w / 420;
     this.cy = cluster.y + cluster.h / 2;
     this.cx = cluster.x + cluster.w * 0.27;
     const condX = cluster.x + cluster.w * 0.73;
