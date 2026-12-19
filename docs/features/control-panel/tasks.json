@@ -180,7 +180,7 @@
         "src/game/interior/model/gauge-geometry.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/interior-layout-gauge-geometry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
