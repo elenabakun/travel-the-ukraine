@@ -23,7 +23,7 @@
 | T14 | Add the keyboard and touch input adapters | infra | Product owner | M | T6, T7 | done | COMMIT |
 | T15 | Add the car mixer: buses, limiter, engine loop, start and braking sounds | infra | Product owner | M | T3 | done | COMMIT |
 | T16 | Wire the Race scene: loop, interior, input and the start-to-driving flow | wiring | Product owner | M | T1, T2, T5, T6, T11, T12, T13, T14 | done | COMMIT |
-| T17 | Wire the pause window and the page-lifecycle listeners | wiring | Product owner | M | T4, T5, T16 | todo | — |
+| T17 | Wire the pause window and the page-lifecycle listeners | wiring | Product owner | M | T4, T5, T16 | done | COMMIT |
 | T18 | Wire the car sounds into the scene | wiring | Product owner | S | T15, T16, T17 | todo | — |
 | T19 | Extend the scripted-browser run: timings, touch and clean console | tests | Product owner | M | T17, T18 | todo | — |
 

@@ -15,6 +15,10 @@ import { storage } from '../storage/browser-storage';
 export interface OnBoardHooks {
   /** The shrink ended: begin the run at place A with the car at 100% (the race scene). */
   onRunBegin(): void;
+  /** The pause window finished opening. */
+  onPaused?(): void;
+  /** The window finished rolling back into its place after a pause: the run continues. */
+  onResumed?(): void;
 }
 
 export class OnBoardComputer {
@@ -36,7 +40,7 @@ export class OnBoardComputer {
     preferences.subscribe(applyMute);
     applyMute();
 
-    this.window = createWindowPhase({ onRunBegin: hooks.onRunBegin });
+    this.window = createWindowPhase({ onRunBegin: hooks.onRunBegin, onPaused: hooks.onPaused, onResumed: hooks.onResumed });
     const screen = createStartScreen(
       {
         route,

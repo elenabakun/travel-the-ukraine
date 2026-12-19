@@ -9,8 +9,8 @@ files_hint: ["src/game/scenes/Race.ts", "src/game/onboard/OnBoardComputer.ts", "
 owner: "Product owner"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous, or contradicts the code in front of you, open the named file for the full text and follow that. Do not invent the missing part. -->

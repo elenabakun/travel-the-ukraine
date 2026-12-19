@@ -9,6 +9,8 @@ import { advance } from '../../core/stepper';
 import { storage } from '../storage/browser-storage';
 import { CompactScreenView } from '../onboard/CompactScreenView';
 import { OnBoardComputer } from '../onboard/OnBoardComputer';
+import { PauseWindowView } from '../onboard/PauseWindowView';
+import { isPauseKey, PAUSE_BUTTON } from '../onboard/model/pause-window';
 import type { RouteLoad } from '../onboard/model/start-screen';
 import { CurvatureReadout } from '../interior/CurvatureReadout';
 import { Gauges } from '../interior/Gauges';
@@ -35,6 +37,7 @@ export class Race extends Scene {
   private gauges!: Gauges;
   private readout!: CurvatureReadout;
   private compact!: CompactScreenView;
+  private pauseView!: PauseWindowView;
   private keyboard!: KeyboardInput;
   private touch: TouchInput | null = null;
   private keyHint!: KeyHint;
@@ -62,12 +65,51 @@ export class Race extends Scene {
     this.keyboard = new KeyboardInput();
     this.touch = this.profile === 'phone' ? new TouchInput(this) : null;
     this.computer = new OnBoardComputer(this, this.route, this.profile, { onRunBegin: () => this.beginRun() });
-    this.events.once('shutdown', () => this.keyboard.destroy());
+    this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume());
+    // The page-lifecycle listeners are registered once, here, and feed the phase machine (ADR-0002). Returning to the page
+    // never resumes the run (B6); only a player action does.
+    window.addEventListener('blur', this.onLeave);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    window.addEventListener('keydown', this.onPauseKey);
+    this.events.once('shutdown', () => {
+      this.keyboard.destroy();
+      this.pauseView.destroy();
+      window.removeEventListener('blur', this.onLeave);
+      document.removeEventListener('visibilitychange', this.onVisibility);
+      window.removeEventListener('keydown', this.onPauseKey);
+    });
     this.game.events.emit('ready');
   }
 
-  /** The tap on the computer or its gear asks for the pause; the phase machine decides whether it counts (wired with the pause window). */
-  protected onComputerTap(): void {}
+  /** The tap on the computer or its gear asks for the pause; the phase machine decides whether it counts. */
+  protected onComputerTap(): void {
+    this.pause();
+  }
+
+  private readonly onLeave = (): void => this.pause();
+  private readonly onVisibility = (): void => {
+    if (document.hidden) this.pause();
+  };
+  private readonly onPauseKey = (e: KeyboardEvent): void => {
+    if (e.repeat) return;
+    const name = e.code === 'Escape' ? 'Esc' : e.code === 'KeyP' ? 'P' : e.code;
+    if (this.computer.window.phase() === 'paused' && PAUSE_BUTTON.keys.includes(name)) return this.resume();
+    if (!isPauseKey(name)) return;
+    if (this.computer.window.phase() === 'paused') this.resume();
+    else this.pause();
+  };
+
+  /** A pause trigger: counts only while driving (a second one, e.g. blur then hidden, changes nothing). Held controls count as released. */
+  private pause(): void {
+    if (!this.computer.window.requestPause({ reduceMotion: this.computer.reduceMotion() })) return;
+    this.keyboard.clear();
+    this.touch?.clear();
+    this.resolver.release();
+  }
+
+  private resume(): void {
+    this.computer.window.requestResume({ reduceMotion: this.computer.reduceMotion() });
+  }
 
   /** The shrink ended: a fresh state at zero speed with the wheel centred (AC-20). */
   protected beginRun(): void {
@@ -91,6 +133,7 @@ export class Race extends Scene {
     }
     this.keyHint.update(Math.min(dt, 0.1));
     this.render(raw);
+    this.pauseView.update(this.computer.language());
   }
 
   private rawInput(): RawInput {
