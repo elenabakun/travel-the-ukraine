@@ -210,3 +210,90 @@ The game has no analytics, so the measures are verified by tests and playtests, 
 - [ ] What is the wording, in Ukrainian and English, of the message shown when the route data cannot be loaded (AC-07)? Default now: «Не вдалося завантажити маршрут» / «Could not load the route». — owner: Product owner, due: before `/sdd:design welcome-screen`
 - [ ] By which rule does the game choose the phone layout (two-line touch hint, AC-05) instead of the desktop layout (key table, AC-04)? Default now: a device whose primary input is touch gets the phone layout; the rule is the same one the driving screen uses. — owner: Tech Lead, due: before `/sdd:design welcome-screen`
 - [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: on the playable phone step of the roadmap, observed by the Product owner. — owner: Product owner, due: before `/sdd:design welcome-screen`
+
+## Test plan
+
+Every acceptance criterion of §5 maps to named tests below. Levels were confirmed by the owner per group of criteria (A: AC-01–03, B: AC-04/05/09, C: AC-06/07/08/15, D: AC-10–14/16); the Level column says which level each test lives at. `implement` detects the runner of each level from the repo.
+
+### Levels
+
+| Level | Scope here | Strategy |
+|---|---|---|
+| unit | Pure rules in `src/core`: road word by zones, best-time text, hint layout choice, focus order, start/ignore transitions, collapse timing, settings defaults | In memory, a fake clock, no browser, no Phaser |
+| integration | The storage module against the real browser storage, including a browser where storage is blocked | A real browser engine started for the suite; no hand-written storage fake |
+| component | The start screen drawn alone at 1600×900 and 844×390 with a fake route, fake storage and a fake audio recorder | Render the scene in a browser harness; assert drawn texts, colours, control sizes, inactive states, requested sounds |
+| visual-regression | The rendered start screen against the approved reference images V25, V27, V29 | Screenshot per state at both sizes; fail on an unintended diff; update baselines deliberately |
+| e2e-through-UI | The built game in a real browser, driven by keyboard, mouse and touch | Open the built game, act as the Player, read the screen; a broken route file is served for the error flows |
+
+### AC coverage
+
+| AC | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 | greeting and route card show both place names, length and title in the current language | unit + component | texts match the string tables with the route's names filled in |
+| AC-01 | window is open at load with no opening animation, map has no player and no progress | component + e2e-through-UI | first frame already shows the open window; no tween runs |
+| AC-01 | start screen matches the reference at desktop and phone size | visual-regression | no unintended diff (V25, V27, V29) |
+| AC-02 | road word follows terrible-zone share at the 15% and 40% boundaries | unit | below 15% good, from 15% to below 40% so-so, 40% and above very bad; the 15% and 40% values are named constants |
+| AC-02 | road word ignores individual holes and humps | unit | same zones with different obstacles give the same word |
+| AC-02 | road word is drawn in green, yellow or red | component + visual-regression | colour matches the word in all three states |
+| AC-03 | best time is shown as minutes and seconds with the «РЕКОРД» / «BEST» label | unit + component | saved time shown as m:ss in both languages |
+| AC-03 | no saved best time shows the empty line | unit + visual-regression | «РЕКОРД —:—» / «BEST —:—» |
+| AC-04 | desktop shows goal and three key rows with the driving screen's key hint at 82% size | component + visual-regression | heading, sentence and three rows present at 82% scale |
+| AC-04 | desktop hint layout is chosen for a non-touch primary input | unit | key table chosen |
+| AC-05 | phone shows the goal and two thumb lines instead of the key table | component + visual-regression | two lines present, no key table |
+| AC-05 | phone hint layout is chosen for a touch primary input | unit | thumb lines chosen |
+| AC-06 | start button press collapses the window in 0.3 s and the run begins only after it ends | unit + e2e-through-UI | input to the car refused until the collapse ends; run starts at place A |
+| AC-06 | start by mouse, touch and Enter plays the confirm sound, then the engine start for a car at 100% | component + e2e-through-UI | confirm sound requested at press, engine sound at run start, condition 100% |
+| AC-06 | collapse with reduce motion on is a 0.15 s fade in place | unit + component | fade, no growing |
+| AC-07 | invalid or missing route shows the message, start drawn inactive, no place names, length or road word | component + visual-regression | message «Не вдалося завантажити маршрут» / «Could not load the route»; wireframe C |
+| AC-07 | pressing start or Enter on a failed route does not start a run | unit + e2e-through-UI | unavailable-action sound requested; screen stays; no run |
+| AC-08 | no sound is requested before the first gesture and no error is shown | component + e2e-through-UI | silent load, no message |
+| AC-08 | first key press or touch allows sound; focus-move sounds before it are skipped | unit + e2e-through-UI | sound allowed after the gesture; none played before |
+| AC-08 | pressing start always leaves sound allowed | e2e-through-UI | confirm and engine sounds audible |
+| AC-09 | focus is on start with the yellow outline at open | component + visual-regression | outline on start |
+| AC-09 | Tab, Shift+Tab and arrows visit every button; each move requests the item-switch sound | unit + e2e-through-UI | all buttons reachable without a pointer, order stable |
+| AC-09 | Enter and Space press the focused button, play the button-press sound and do only that button's action | unit + e2e-through-UI | one action per press |
+| AC-10 | pressing ENG changes every text including title, greeting and place names at once | component + e2e-through-UI | all texts English, screen not left, button-press sound requested |
+| AC-10 | chosen language is shown after a reload | integration + e2e-through-UI | saved language restored |
+| AC-11 | with storage unavailable the game starts in the browser's language (Ukrainian, else English), the switch works for the visit, nothing is saved, sound is on, no error shown | unit + integration + e2e-through-UI | language default correct, switch works, no message, nothing persisted after reload |
+| AC-12 | mute silences all sound, shows the muted icon and keeps the saved volumes | unit + component | muted flag on, volumes unchanged |
+| AC-12 | second press restores the sound; muted state survives a reload | unit + integration + e2e-through-UI | saved volumes restored; muted at reopen |
+| AC-13 | settings button opens the settings content with «Назад» in place of the left column | component | settings content shown |
+| AC-13 | «Назад» and Esc return to the start screen with language and sound as left | e2e-through-UI | start screen again, state kept; pending until the settings content exists |
+| AC-14 | with settings content unavailable the gear is drawn inactive, press plays the unavailable-action sound and the window stays | component + e2e-through-UI | no navigation, sound requested |
+| AC-15 | Esc, P, window blur/focus and page hide/show change nothing on the start screen | unit + e2e-through-UI | no pause opens, no run starts |
+| AC-16 | start screen after a result or pause is already open with no collapse or expand and no run | e2e-through-UI | no animation; pending until result and pause exist |
+| AC-16 | best-time line shows the time set by the run that just ended | unit + e2e-through-UI | new best time shown; pending until result and pause exist |
+
+### Edge cases / error paths
+
+- AC-07 route data invalid or missing → message shown, start inactive, no run (dedicated rows above).
+- AC-08 sound blocked by the browser until a gesture → silent, no error (dedicated rows above).
+- AC-11 storage unavailable → starts in Ukrainian for a Ukrainian browser and in English otherwise, switch works for the visit, nothing saved, sound on, no error message (unit with a storage that throws; integration with storage blocked in a real browser; e2e-through-UI switching language with storage blocked).
+- AC-14 settings content unavailable → gear drawn inactive, unavailable-action sound requested, screen stays (component; e2e-through-UI pressing it).
+- §6.1 saved values edited by hand to invalid ones → ignored, defaults used, no error (unit + integration).
+- §6.1 saved best time for another route version → «РЕКОРД —:—» (unit).
+- AC-03 best time of 0 or a very long drive → still shown as minutes and seconds without overflow of its place (unit + visual-regression).
+- Text fit: every text fits its place in both languages at both sizes (visual-regression V29).
+
+### Non-functional checks
+
+- Every control is at least 70 CSS px on its shorter side at 844×390 (component, automated size check).
+- Every control is reachable and pressable without a pointer (e2e-through-UI focus-order test, same rows as AC-09).
+- Every string key exists in both tables and no player-facing literal sits in scenes (unit key-parity test; lint of source files).
+- Collapse takes 0.3 s with ease-out and 0.15 s with reduce motion (unit with a fake clock; same rows as AC-06).
+
+### Test data
+
+- Seed: a valid route fixture with known place names, length and damage-level zones, plus fixtures with terrible-zone shares just under and over 15% and 40%; an invalid route fixture; saved-settings fixtures (empty, valid, hand-edited invalid, other route version).
+- Integration dependency: the real browser storage of a real browser engine, not a mocked store.
+- Cleanup boundary: per test — storage cleared and the sound-allowed flag reset before each test, so runs are independent.
+
+### NFR validation (load)
+
+<!-- N/A: no numeric NFR to load-test (the only numbers are animation times and control sizes, covered above). -->
+
+### CI placement
+
+- On every PR: unit, integration, component.
+- On schedule and before a step ships: visual-regression, e2e-through-UI (heavier; run on a real phone-size and desktop-size viewport).
+- Rows marked «pending» (AC-13 settings return, AC-16) are written as skipped tests with the reason, and enabled when the settings content, result and pause exist (§7).
