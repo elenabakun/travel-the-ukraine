@@ -55,6 +55,9 @@ export interface StartView {
 const TONE: Record<RoadQualityWord, Tone> = { good: 'good', soso: 'warn', bad: 'bad' };
 const SOUND = { itemSwitch: 'ui-select', press: 'ui-click', confirm: 'ui-confirm', unavailable: 'ui-error' } as const;
 
+/** Place name for «з … до …»: the Ukrainian genitive, the plain name in English. */
+const greetingName = (n: RouteSummary['names']['from'], lang: Lang): string => (lang === 'uk' ? n.ukGenitive : n.en);
+
 /** Route length as kilometres with at most one decimal, the decimal comma in Ukrainian. */
 export function formatLength(metres: number, lang: Lang): string {
   const km = String(Math.round(metres / 100) / 10);
@@ -177,7 +180,7 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
         page,
         lang,
         title: t(lang, 'game.title'),
-        greeting: route ? t(lang, 'start.greeting', { from: route.names.from[lang], to: route.names.to[lang] }) : null,
+        greeting: route ? t(lang, 'start.greeting', { from: greetingName(route.names.from, lang), to: greetingName(route.names.to, lang) }) : null,
         message: route ? null : t(lang, 'start.routeError'),
         routeLine: route
           ? t(lang, 'start.routeLine', { from: route.names.from[lang], to: route.names.to[lang], length: formatLength(route.lengthMetres, lang) })

@@ -3,11 +3,18 @@
 
 import type { DamageLevel, DamageZone } from './road-quality';
 
+export interface PlaceNames {
+  uk: string;
+  en: string;
+  ukGenitive: string;
+}
+
 export interface RouteSummary {
   id: string;
   version: string;
   lengthMetres: number;
-  names: { from: { uk: string; en: string }; to: { uk: string; en: string } };
+  /** `ukGenitive` is the Ukrainian genitive, for «з … до …» in the greeting. */
+  names: { from: PlaceNames; to: PlaceNames };
   zones: readonly DamageZone[];
 }
 export type ParseResult = { ok: true; route: RouteSummary } | { ok: false; error: string };
@@ -29,7 +36,7 @@ export function parseRouteSummary(raw: unknown): ParseResult {
   for (const end of ['from', 'to'] as const) {
     const n = names[end];
     if (!isObj(n)) return fail(`names.${end}`);
-    for (const lang of ['uk', 'en'] as const) if (!isStr(n[lang])) return fail(`names.${end}.${lang}`);
+    for (const lang of ['uk', 'en', 'ukGenitive'] as const) if (!isStr(n[lang])) return fail(`names.${end}.${lang}`);
   }
   if (!Array.isArray(raw.zones)) return fail('zones');
   for (const [i, z] of raw.zones.entries()) {

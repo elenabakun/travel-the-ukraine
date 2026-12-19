@@ -10,7 +10,7 @@ const route: RouteLoad = {
     id: 'sosonka-hai',
     version: 'v1',
     lengthMetres: 12000,
-    names: { from: { uk: 'Сосонка', en: 'Sosonka' }, to: { uk: 'Гай', en: 'Hai' } },
+    names: { from: { uk: 'Сосонка', en: 'Sosonka', ukGenitive: 'Сосонки' }, to: { uk: 'Гай', en: 'Hai', ukGenitive: 'Гаю' } },
     zones: [
       { from: 0, to: 6000, level: 'good' },
       { from: 6000, to: 12000, level: 'terrible' },
@@ -61,7 +61,7 @@ describe('AC-01 content state', () => {
     const v = screen.view();
     expect(screen.phase()).toBe('open');
     expect(v.title).toBe('Подорож Україною');
-    expect(v.greeting).toBe('Привіт! Сьогодні їдемо з Сосонка до Гай.');
+    expect(v.greeting).toBe('Привіт! Сьогодні їдемо з Сосонки до Гаю.');
     expect(v.routeLine).toBe('Сосонка → Гай · 12 км');
     expect(v.message).toBeNull();
     expect(v.focused).toBe('start');
