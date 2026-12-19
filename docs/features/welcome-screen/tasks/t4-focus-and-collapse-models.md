@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/model/focus.ts", "src/game/onboard/model/focus.te
 owner: "<TBD lead>"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the focus/press model and the collapse model for on-board computer windows

@@ -76,7 +76,7 @@
         "src/game/onboard/model/collapse.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t4-focus-and-collapse-models.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
