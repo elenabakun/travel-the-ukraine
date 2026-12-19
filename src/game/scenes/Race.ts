@@ -98,6 +98,7 @@ export class Race extends Scene {
         curvature: this.state.curvature,
         runSeconds: this.state.runSeconds,
         ...this.interior.probe(),
+        ...this.gauges.probe(),
       });
     }
     this.game.events.emit('ready');

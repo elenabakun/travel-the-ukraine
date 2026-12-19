@@ -19,6 +19,7 @@ import {
   type Rect,
 } from './model/interior-layout';
 import type { LayoutProfile } from '../input/model/layout-profile';
+import { ARC_SPRITES } from './model/gauge-geometry';
 import { pedalPose, wheelRotation } from './model/readouts';
 
 /** Every sprite the interior draws, loaded by `Boot` (file names under images/interior/). */
@@ -28,9 +29,7 @@ export const INTERIOR_SPRITES = [
   'steering-wheel',
   'centre-screen-frame',
   'centre-screen-map',
-  'gauge-arc-track',
-  'gauge-arc-speed',
-  'gauge-arc-green',
+  ...ARC_SPRITES,
   'touch-steer-left',
   'touch-steer-right',
   'pedal-brake',

@@ -4,8 +4,13 @@ import {
   CONDITION_PERCENT,
   ARC_START_DEGREES,
   GAUGE_MAX_SPEED,
+  GREEN_LIMIT,
+  YELLOW_LIMIT,
   WEDGE_STEP_DEGREES,
   arcAngle,
+  ARC_SPRITES,
+  arcBands,
+  arcSpriteKey,
   displaySpeed,
   litWedge,
 } from './gauge-geometry';
@@ -16,6 +21,10 @@ describe('default values', () => {
     expect(ARC_END_DEGREES).toBe(396);
     expect(GAUGE_MAX_SPEED).toBe(160);
     expect(CONDITION_PERCENT).toBe(100);
+  });
+  it('colour limits: green up to and including 96, yellow up to and including 128, red above (AC-12)', () => {
+    expect(GREEN_LIMIT).toBe(96);
+    expect(YELLOW_LIMIT).toBe(128);
   });
 });
 
@@ -69,5 +78,44 @@ describe('litWedge (AC-12): the angular mask that reveals the painted arc up to 
       const d = Math.abs(((b - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
       expect((d * 180) / Math.PI).toBeLessThanOrEqual(WEDGE_STEP_DEGREES + 1e-6);
     }
+  });
+});
+
+describe('arcBands (AC-12): the lit colour bands at a speed', () => {
+  it('is empty at speed 0', () => expect(arcBands(0)).toEqual([]));
+
+  it('is only green up to and including 96', () => {
+    expect(arcBands(50)).toEqual([{ colour: 'green', from: 144, to: arcAngle(50) }]);
+    expect(arcBands(96)).toEqual([{ colour: 'green', from: 144, to: arcAngle(96) }]);
+  });
+
+  it('adds yellow above 96 and keeps it up to and including 128', () => {
+    expect(arcBands(97)).toEqual([
+      { colour: 'green', from: 144, to: arcAngle(96) },
+      { colour: 'yellow', from: arcAngle(96), to: arcAngle(97) },
+    ]);
+    expect(arcBands(128).map((b) => b.colour)).toEqual(['green', 'yellow']);
+  });
+
+  it('adds red above 128, up to the angle of the speed', () => {
+    expect(arcBands(129).map((b) => b.colour)).toEqual(['green', 'yellow', 'red']);
+    expect(arcBands(160)).toEqual([
+      { colour: 'green', from: 144, to: arcAngle(96) },
+      { colour: 'yellow', from: arcAngle(96), to: arcAngle(128) },
+      { colour: 'red', from: arcAngle(128), to: 396 },
+    ]);
+  });
+
+  it('is clamped like the number: nothing past 160', () => expect(arcBands(300)).toEqual(arcBands(160)));
+});
+
+describe('arc sprites (AC-12): every sprite the arc draws is in the list Boot loads', () => {
+  it('names the sprite of each colour', () => {
+    expect(arcSpriteKey('green')).toBe('gauge-arc-green');
+    expect(arcSpriteKey('yellow')).toBe('gauge-arc-yellow');
+    expect(arcSpriteKey('red')).toBe('gauge-arc-red');
+  });
+  it('lists the track and the three bands', () => {
+    expect([...ARC_SPRITES].sort()).toEqual(['gauge-arc-green', 'gauge-arc-red', 'gauge-arc-track', 'gauge-arc-yellow']);
   });
 });

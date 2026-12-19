@@ -339,6 +339,58 @@ await p.keyboard.press('Escape');
 ok(await waitPhase(p, 'driving'), 'AC-22: the pause key resumes the held-back run');
 ok(noErrors(p), 'desktop: no console errors when the blur came during the shrink');
 await p.close();
+// 16f AC-12, AC-05: the lit speed arc follows the speed and its colours change at 96 and 128 (a browser is the only thing that sees the pixels)
+for (const layout of ['desktop', 'phone']) {
+  const phone = layout === 'phone';
+  p = await open(`?layout=${layout}`, phone ? { w: 844, h: 390, touch: true } : {});
+  if (phone) await p.touchscreen.tap(200, 335); else await p.keyboard.press('Enter');
+  await waitPhase(p, 'driving');
+  // The colour of the screen at the angle of `speed` on the arc, read from a real screenshot.
+  const arcPixel = async (speed) => {
+    const g = (await probe(p)).arc;
+    const png = await p.screenshot({ encoding: 'base64' });
+    return p.evaluate(async ({ png, g, speed }) => {
+      const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const x2 = c.getContext('2d'); x2.drawImage(bmp, 0, 0);
+      const r = document.querySelector('canvas').getBoundingClientRect();
+      const k = r.width / g.gameW;
+      const a = ((144 + (252 * speed) / 160) * Math.PI) / 180;
+      const cx = (r.left + g.x * k) * (bmp.width / innerWidth) + g.r * k * Math.cos(a) * (bmp.width / innerWidth);
+      const cy = (r.top + g.y * k) * (bmp.height / innerHeight) + g.r * k * Math.sin(a) * (bmp.height / innerHeight);
+      return Array.from(x2.getImageData(Math.round(cx), Math.round(cy), 1, 1).data.slice(0, 3));
+    }, { png, g, speed });
+  };
+  const same = (a, c) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]) < 30;
+  const track = { early: await arcPixel(10), late: await arcPixel(150) };
+  await p.keyboard.down('KeyW');
+  let lowOk = false;
+  while (!lowOk) {
+    const sp = (await probe(p)).speed;
+    if (sp > 160) break;
+    if (sp >= 25 && sp <= 45) {
+      const [early, late] = [await arcPixel(10), await arcPixel(150)];
+      const sp2 = (await probe(p)).speed;
+      if (sp2 < 80) { ok(!same(early, track.early) && same(late, track.late), `AC-12 ${layout}: at ${sp.toFixed(0)} km/h the arc is lit at 10 km/h and still the track at 150 km/h`); lowOk = true; }
+    }
+    await sleep(20);
+  }
+  ok(lowOk, `AC-12 ${layout}: the arc was checked at a low speed`);
+  while ((await probe(p)).speed < 140) await sleep(30);
+  const [g1, y1, r1] = [await arcPixel(60), await arcPixel(112), await arcPixel(136)];
+  const edge = [await arcPixel(94.5), await arcPixel(97.5), await arcPixel(126.5), await arcPixel(129.5)];
+  await p.keyboard.up('KeyW');
+  ok(g1[1] > g1[0] + 30 && g1[1] > g1[2], `AC-12 ${layout}: the arc is green at 60 km/h (${g1})`);
+  ok(y1[0] > 150 && y1[1] > 130 && y1[2] < y1[0] - 60 && y1[0] - y1[1] < 90, `AC-12 ${layout}: the arc is yellow at 112 km/h (${y1})`);
+  ok(r1[0] > r1[1] + 60 && r1[0] > r1[2] + 60, `AC-12 ${layout}: the arc is red at 136 km/h (${r1})`);
+  const greenish = (c) => c[1] > c[0] + 30 && c[1] > c[2];
+  const yellowish = (c) => c[0] > 150 && c[1] > 130 && c[2] < c[0] - 60 && c[0] - c[1] < 90;
+  const reddish = (c) => c[0] > c[1] + 60 && c[0] > c[2] + 60;
+  ok(greenish(edge[0]) && yellowish(edge[1]), `AC-12 ${layout}: green up to 96 km/h, yellow just above (${edge[0]} | ${edge[1]})`);
+  ok(yellowish(edge[2]) && reddish(edge[3]), `AC-12 ${layout}: yellow up to 128 km/h, red just above (${edge[2]} | ${edge[3]})`);
+  ok(noErrors(p), `${layout}: no console errors with the arc`);
+  await p.close();
+}
 // 17 reaction time of a key: 20 times
 p = await open('?layout=desktop');
 await p.keyboard.press('Enter'); await waitPhase(p, 'driving');

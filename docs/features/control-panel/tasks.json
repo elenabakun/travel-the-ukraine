@@ -582,7 +582,7 @@
         "scripts/e2e-start.mjs"
       ],
       "file": "docs/features/control-panel/tasks/speed-arc-bands.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T29",
