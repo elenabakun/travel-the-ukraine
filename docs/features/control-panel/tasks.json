@@ -399,6 +399,170 @@
       ],
       "file": "docs/features/control-panel/tasks/scripted-run-checks.md",
       "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Scale the interior sprites to the layout places and fill the desktop band",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-10"
+      ],
+      "dod": "phone frames, pads and pedals are drawn at the layout size; the desktop dashboard reaches y 900; a pure test pins the display sizes",
+      "files_hint": [
+        "src/game/interior/InteriorView.ts",
+        "src/game/interior/model/interior-layout.ts",
+        "src/game/interior/model/interior-layout.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/interior-sprite-sizes.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Show the painted speed arc behind an angular mask",
+      "layer": "ui",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "gauge-arc-speed is loaded and revealed up to arcAngle(displaySpeed); speedColour is used or removed",
+      "files_hint": [
+        "src/game/interior/Gauges.ts",
+        "src/game/interior/InteriorView.ts",
+        "src/game/interior/model/gauge-geometry.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/speed-arc-sprite.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Keep a pause trigger that arrives during a window move",
+      "layer": "domain",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-21"
+      ],
+      "dod": "a blur or hidden page during the shrink or the roll-back pauses the run on entering driving; a hidden page opens the pause window with no animation; held inputs are always cleared",
+      "files_hint": [
+        "src/game/onboard/model/window-phase.ts",
+        "src/game/onboard/model/window-phase.test.ts",
+        "src/game/scenes/Race.ts",
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-during-move.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Sequence the car sounds in a pure model and fix the start timing",
+      "layer": "domain",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "the idle loop starts at most 1 s after a healthy start sound; start, mute, pause and resume sequencing are unit-tested; pause also stops the start sound and the scrub; G3 and limiter numbers are named constants with tests",
+      "files_hint": [
+        "src/core/car-sound.ts",
+        "src/core/car-sound.test.ts",
+        "src/game/audio/CarMixer.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/car-sound-sequence.md",
+      "status": "todo"
+    },
+    {
+      "id": "T24",
+      "title": "Resume the audio in the press, cap frames with FRAME_CAP and read the best time once",
+      "layer": "wiring",
+      "deps": [
+        "T22",
+        "T23"
+      ],
+      "acs": [
+        "AC-19",
+        "AC-22"
+      ],
+      "dod": "the audio context resumes inside the resume press; no literal 0.1 frame caps; no localStorage read per frame; pads and pedals are drawn from the resolved controls",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/audio/CarMixer.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/race-scene-cleanup.md",
+      "status": "todo"
+    },
+    {
+      "id": "T25",
+      "title": "Draw the music strip of the compact screen",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "the music strip has a dashed frame, a note icon and the text «місце під магнітолу» in muted text, from i18n in both languages",
+      "files_hint": [
+        "src/game/onboard/CompactScreenView.ts",
+        "src/content/i18n/uk.json",
+        "src/content/i18n/en.json"
+      ],
+      "file": "docs/features/control-panel/tasks/music-strip.md",
+      "status": "todo"
+    },
+    {
+      "id": "T26",
+      "title": "Cover the pause paths and the reaction time in the scripted run",
+      "layer": "tests",
+      "deps": [
+        "T22",
+        "T24"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "the scripted run passes: compact-screen click, Continue click, Enter, blur alone, touch cancel, and 20 of 20 presses within 100 ms",
+      "files_hint": [
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/scripted-run-pause-paths.md",
+      "status": "todo"
+    },
+    {
+      "id": "T27",
+      "title": "Remove the leftovers and align the architecture map",
+      "layer": "domain",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-09"
+      ],
+      "dod": "no dangling comment, no unused held / onPaused / 'p' key; architecture-map.md says what Race registers",
+      "files_hint": [
+        "src/game/onboard/model/start-screen.ts",
+        "src/game/input/model/resolve-controls.ts",
+        "src/game/onboard/model/pause-window.ts",
+        "docs/architecture-map.md"
+      ],
+      "file": "docs/features/control-panel/tasks/review-leftovers.md",
+      "status": "todo"
     }
   ]
 }

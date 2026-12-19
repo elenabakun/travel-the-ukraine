@@ -5,7 +5,19 @@ import type { GameObjects, Scene } from 'phaser';
 import type { Lang } from '../../content/i18n';
 import type { RawInput } from '../input/model/resolve-controls';
 import { UI } from '../ui/palette';
-import { interiorLayout, type Circle, type InteriorLayout, type Rect } from './model/interior-layout';
+import {
+  CENTRE_FRAME_SPRITE,
+  CLUSTER_FRAME_SPRITE,
+  DASHBOARD_FLOOR_COLOUR,
+  dashboardFloor,
+  frameSize,
+  interiorLayout,
+  padSize,
+  pedalSize,
+  type Circle,
+  type InteriorLayout,
+  type Rect,
+} from './model/interior-layout';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { pedalPose, wheelRotation } from './model/readouts';
 
@@ -57,9 +69,11 @@ export class InteriorView {
     const L = (this.layout = interiorLayout(profile));
     scene.add.rectangle(0, 0, L.canvas.width, L.canvas.height, UI.dim).setOrigin(0, 0).setDepth(DEPTH.dark);
     scene.add.image(L.dashboard.x, L.dashboard.y, 'dashboard').setOrigin(0, 0).setDisplaySize(L.dashboard.w, L.dashboard.h).setDepth(DEPTH.dashboard);
-    // The frame sprites are 20 px larger than their screens (bezel and shadow): centre them on the place.
-    this.framed('cluster-frame', L.cluster, DEPTH.screens);
-    this.framed('centre-screen-frame', L.centreScreen, DEPTH.screens);
+    const floor = dashboardFloor(L);
+    if (floor) scene.add.rectangle(floor.x, floor.y, floor.w, floor.h, DASHBOARD_FLOOR_COLOUR).setOrigin(0, 0).setDepth(DEPTH.dashboard);
+    // The frame sprites are 20 px larger than their screens (bezel and shadow): centre them on the place, at the place's scale.
+    this.framed('cluster-frame', L.cluster, CLUSTER_FRAME_SPRITE, DEPTH.screens);
+    this.framed('centre-screen-frame', L.centreScreen, CENTRE_FRAME_SPRITE, DEPTH.screens);
     this.wheel = scene.add
       .image(L.wheel.cx, L.wheel.cy, 'steering-wheel')
       .setScale((2 * L.wheel.r) / 760)
@@ -74,9 +88,10 @@ export class InteriorView {
 
     const touch = L.touch;
     if (touch) {
-      const pad = (c: Circle, key: string): GameObjects.Image => this.sprite(scene.add.image(c.cx, c.cy, key).setDepth(DEPTH.touch));
+      const pad = (c: Circle, key: string): GameObjects.Image =>
+        this.sprite(scene.add.image(c.cx, c.cy, key).setDisplaySize(padSize(c), padSize(c)).setDepth(DEPTH.touch));
       const pedal = (r: Rect, key: string): GameObjects.Image =>
-        this.sprite(scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDepth(DEPTH.touch));
+        this.sprite(scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDisplaySize(pedalSize(r).w, pedalSize(r).h).setDepth(DEPTH.touch));
       this.steerLeft = pad(touch.steerLeft, 'touch-steer-left');
       this.steerRight = pad(touch.steerRight, 'touch-steer-right');
       this.brake = pedal(touch.brake, 'pedal-brake');
@@ -84,8 +99,9 @@ export class InteriorView {
     } else this.steerLeft = this.steerRight = this.brake = this.gas = null;
   }
 
-  private framed(key: string, r: Rect, depth: number): void {
-    this.scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDepth(depth);
+  private framed(key: string, r: Rect, sprite: { w: number; h: number }, depth: number): void {
+    const size = frameSize(r, sprite);
+    this.scene.add.image(r.x + r.w / 2, r.y + r.h / 2, key).setDisplaySize(size.w, size.h).setDepth(depth);
   }
 
   private sprite(img: GameObjects.Image): GameObjects.Image {

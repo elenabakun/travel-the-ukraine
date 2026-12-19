@@ -71,3 +71,29 @@ const PHONE: InteriorLayout = {
 };
 
 export const interiorLayout = (profile: LayoutProfile): InteriorLayout => (profile === 'desktop' ? DESKTOP : PHONE);
+
+/** The frame sprites are this much larger than their screen, on every side (bezel and shadow; docs/interior-ui.md §4). */
+export const FRAME_BEZEL = 20;
+/** The colour of the dashboard sprite's bottom edge, used for the floor below it. */
+export const DASHBOARD_FLOOR_COLOUR = 0x424542;
+
+/** Native sizes of the two frame sprites (images/interior/). */
+export const CLUSTER_FRAME_SPRITE = { w: 440, h: 190 } as const;
+export const CENTRE_FRAME_SPRITE = { w: 400, h: 230 } as const;
+
+/** The drawn size of a frame sprite around `place`: native on the desktop, scaled with the place on the phone. */
+export function frameSize(place: Rect, sprite: { w: number; h: number }): { w: number; h: number } {
+  const scale = place.w / (sprite.w - FRAME_BEZEL);
+  return { w: sprite.w * scale, h: sprite.h * scale };
+}
+
+/** A steering pad is drawn as wide as its circle (docs/interior-ui.md §3); its touch zone reaches past it. */
+export const padSize = (c: Circle): number => 2 * c.r;
+/** A pedal is drawn across its place. */
+export const pedalSize = (r: Rect): { w: number; h: number } => ({ w: r.w, h: r.h });
+
+/** What is left of the canvas below the dashboard sprite (the sprite does not quite reach the bottom on the desktop); null if nothing. */
+export function dashboardFloor(l: InteriorLayout): Rect | null {
+  const y = l.dashboard.y + l.dashboard.h;
+  return y < l.canvas.height ? { x: 0, y, w: l.canvas.width, h: l.canvas.height - y } : null;
+}

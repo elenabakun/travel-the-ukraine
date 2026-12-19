@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CANVAS } from '../../input/model/layout-profile';
-import { interiorLayout } from './interior-layout';
+import { touchZones } from '../../input/model/touch-layout';
+import { CENTRE_FRAME_SPRITE, CLUSTER_FRAME_SPRITE, dashboardFloor, frameSize, interiorLayout, padSize, pedalSize } from './interior-layout';
 
 // Every expectation below is a row of docs/interior-ui.md §3.
 describe('desktop places (1600×900)', () => {
@@ -59,4 +60,46 @@ describe('phone places (1688×780)', () => {
     expect(p.touch?.gas).toEqual({ x: 1530, y: 470, w: 135, h: 280 });
   });
   it('has no key hint', () => expect(p.keyHint).toBeNull());
+});
+
+// Review 2026-12-19, finding 1: every sprite is drawn at the size of its place, not at its own size.
+describe('display sizes of the sprites', () => {
+  const d = interiorLayout('desktop');
+  const p = interiorLayout('phone');
+
+  it('a frame sprite is its screen place plus the bezel on every side: native on the desktop', () => {
+    expect(frameSize(d.cluster, CLUSTER_FRAME_SPRITE)).toEqual({ w: 440, h: 190 });
+    expect(frameSize(d.centreScreen, CENTRE_FRAME_SPRITE)).toEqual({ w: 400, h: 230 });
+  });
+
+  it('a frame sprite on the phone shrinks with its smaller place and keeps its proportions', () => {
+    const cluster = frameSize(p.cluster, CLUSTER_FRAME_SPRITE);
+    expect(cluster.w).toBeCloseTo(440 * (380 / 420), 6);
+    expect(cluster.h).toBeCloseTo(190 * (380 / 420), 6);
+    const centre = frameSize(p.centreScreen, CENTRE_FRAME_SPRITE);
+    expect(centre.w).toBeCloseTo(400 * (320 / 380), 6);
+    expect(centre.h).toBeCloseTo(230 * (320 / 380), 6);
+  });
+
+  it('the phone centre-screen frame stays clear of the brake pedal', () => {
+    const centre = frameSize(p.centreScreen, CENTRE_FRAME_SPRITE);
+    const centreRight = p.centreScreen.x + p.centreScreen.w / 2 + centre.w / 2;
+    expect(centreRight).toBeLessThanOrEqual(p.touch!.brake.x);
+  });
+
+  it('a pad is drawn across its radius, a pedal across its place', () => {
+    expect(padSize(p.touch!.steerLeft)).toBe(156);
+    expect(pedalSize(p.touch!.brake)).toEqual({ w: 150, h: 140 });
+    expect(pedalSize(p.touch!.gas)).toEqual({ w: 135, h: 280 });
+  });
+
+  it('the touch zone is larger than the painted pad', () => {
+    const zone = touchZones().find((z) => z.control === 'left')!;
+    expect(zone.shape.kind === 'circle' && 2 * zone.shape.r).toBeGreaterThan(padSize(p.touch!.steerLeft));
+  });
+
+  it('the dashboard reaches the bottom of the canvas: a floor fills what the sprite leaves', () => {
+    expect(dashboardFloor(d)).toEqual({ x: 0, y: 890, w: 1600, h: 10 });
+    expect(dashboardFloor(p)).toBeNull();
+  });
 });
