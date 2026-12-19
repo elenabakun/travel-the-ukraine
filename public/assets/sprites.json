@@ -1,0 +1,526 @@
+{
+  "sprites": [
+    {
+      "name": "bump1",
+      "file": "images/road/bump1.webp",
+      "kind": "road-hole",
+      "width_m": 1.7,
+      "height_m": 0.55,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "bump2",
+      "file": "images/road/bump2.webp",
+      "kind": "road-hole",
+      "width_m": 0.9,
+      "height_m": 0.42,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "bump3",
+      "file": "images/road/bump3.webp",
+      "kind": "road-hole",
+      "width_m": 1.2,
+      "height_m": 0.54,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "bump4",
+      "file": "images/road/bump4.webp",
+      "kind": "road-hole",
+      "width_m": 1.5,
+      "height_m": 0.5,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "bump5",
+      "file": "images/road/bump5.webp",
+      "kind": "road-hole",
+      "width_m": 1.6,
+      "height_m": 0.54,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "bump6",
+      "file": "images/road/bump6.webp",
+      "kind": "road-hole",
+      "width_m": 1.4,
+      "height_m": 0.4,
+      "anchor": "bottom-centre",
+      "lies_flat": true
+    },
+    {
+      "name": "hump1",
+      "file": "images/road/hump1.webp",
+      "kind": "road-hump",
+      "width_m": 3.3,
+      "height_m": 0.63,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "hump2",
+      "file": "images/road/hump2.webp",
+      "kind": "road-hump",
+      "width_m": 3.3,
+      "height_m": 0.94,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "hump3",
+      "file": "images/road/hump3.webp",
+      "kind": "road-hump",
+      "width_m": 2.2,
+      "height_m": 0.63,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "hump4",
+      "file": "images/road/hump4.webp",
+      "kind": "road-hump",
+      "width_m": 2.8,
+      "height_m": 0.53,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "bus",
+      "file": "images/objects/bus.webp",
+      "kind": "vehicle",
+      "width_m": 2.3,
+      "height_m": 2.44,
+      "anchor": "bottom-centre",
+      "note": "minibus"
+    },
+    {
+      "name": "bush",
+      "file": "images/objects/bush.webp",
+      "kind": "vehicle",
+      "width_m": 2.6,
+      "height_m": 2.63,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "bush2",
+      "file": "images/objects/bush2.webp",
+      "kind": "vehicle",
+      "width_m": 4.8,
+      "height_m": 1.63,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car1",
+      "file": "images/objects/car1.webp",
+      "kind": "vehicle",
+      "width_m": 1.8,
+      "height_m": 1.6,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car2",
+      "file": "images/objects/car2.webp",
+      "kind": "vehicle",
+      "width_m": 1.8,
+      "height_m": 1.47,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car3",
+      "file": "images/objects/car3.webp",
+      "kind": "vehicle",
+      "width_m": 1.7,
+      "height_m": 1.49,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car4",
+      "file": "images/objects/car4.webp",
+      "kind": "vehicle",
+      "width_m": 1.9,
+      "height_m": 1.95,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car5",
+      "file": "images/objects/car5.webp",
+      "kind": "vehicle",
+      "width_m": 1.9,
+      "height_m": 2.06,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "car6",
+      "file": "images/objects/car6.webp",
+      "kind": "vehicle",
+      "width_m": 1.75,
+      "height_m": 1.69,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "cerial",
+      "file": "images/objects/cerial.webp",
+      "kind": "crop",
+      "width_m": 2.3,
+      "height_m": 1.32,
+      "anchor": "bottom-centre",
+      "note": "wheat (legacy file name \"cerial\")"
+    },
+    {
+      "name": "church",
+      "file": "images/objects/church.webp",
+      "kind": "building",
+      "width_m": 7.5,
+      "height_m": 16.25,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "grass",
+      "file": "images/objects/grass.webp",
+      "kind": "grass-tuft",
+      "width_m": 1.5,
+      "height_m": 0.49,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "grass2",
+      "file": "images/objects/grass2.webp",
+      "kind": "grass-tuft",
+      "width_m": 2.2,
+      "height_m": 0.44,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "house1",
+      "file": "images/objects/house1.webp",
+      "kind": "building",
+      "width_m": 8.5,
+      "height_m": 7.23,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "house2",
+      "file": "images/objects/house2.webp",
+      "kind": "building",
+      "width_m": 9.5,
+      "height_m": 6.77,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "house3",
+      "file": "images/objects/house3.webp",
+      "kind": "building",
+      "width_m": 9.5,
+      "height_m": 6.42,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "police",
+      "file": "images/objects/police.webp",
+      "kind": "vehicle",
+      "width_m": 1.85,
+      "height_m": 1.95,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "stubble",
+      "file": "images/objects/stubble.webp",
+      "kind": "crop",
+      "width_m": 3,
+      "height_m": 0.41,
+      "anchor": "bottom-centre",
+      "note": "straw stubble"
+    },
+    {
+      "name": "sunflowers",
+      "file": "images/objects/sunflowers.webp",
+      "kind": "crop",
+      "width_m": 2.3,
+      "height_m": 1.9,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "track",
+      "file": "images/objects/track.webp",
+      "kind": "vehicle",
+      "width_m": 2.5,
+      "height_m": 3.17,
+      "anchor": "bottom-centre",
+      "note": "truck (legacy file name \"track\")"
+    },
+    {
+      "name": "tree1",
+      "file": "images/objects/tree1.webp",
+      "kind": "tree",
+      "width_m": 2.3,
+      "height_m": 8.22,
+      "anchor": "bottom-centre",
+      "note": "poplar"
+    },
+    {
+      "name": "tree2",
+      "file": "images/objects/tree2.webp",
+      "kind": "tree",
+      "width_m": 5.2,
+      "height_m": 6.96,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "tree3",
+      "file": "images/objects/tree3.webp",
+      "kind": "tree",
+      "width_m": 4.6,
+      "height_m": 6.21,
+      "anchor": "bottom-centre"
+    },
+    {
+      "name": "tree4",
+      "file": "images/objects/tree4.webp",
+      "kind": "tree",
+      "width_m": 5.6,
+      "height_m": 6.73,
+      "anchor": "bottom-centre"
+    }
+  ],
+  "background": [
+    {
+      "name": "sky2",
+      "file": "images/background/sky2.webp",
+      "kind": "background",
+      "note": "drawn over the top half of the screen, unchanged"
+    },
+    {
+      "name": "hills",
+      "file": "images/background/hills.webp",
+      "kind": "background",
+      "note": "drawn at the horizon with filter saturate(0.55) brightness(1.12) contrast(0.8), as distant haze"
+    }
+  ],
+  "textures": [
+    {
+      "name": "asphalt",
+      "file": "images/textures/asphalt.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#868686"
+    },
+    {
+      "name": "forestGrass",
+      "file": "images/textures/forestGrass.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#19642e"
+    },
+    {
+      "name": "grass",
+      "file": "images/textures/grass.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#2d7742"
+    },
+    {
+      "name": "patch",
+      "file": "images/textures/patch.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#686868"
+    },
+    {
+      "name": "sand",
+      "file": "images/textures/sand.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#b39d7c"
+    },
+    {
+      "name": "soil",
+      "file": "images/textures/soil.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#664c40"
+    },
+    {
+      "name": "strawSoil",
+      "file": "images/textures/strawSoil.webp",
+      "tile_px": 256,
+      "cm_per_px": 1.6,
+      "tile_m": 4.1,
+      "far_colour": "#846455"
+    }
+  ],
+  "ground_texture_by_zone": {
+    "sunflowers": "grass",
+    "stubble": "strawSoil",
+    "cerial": "soil",
+    "forest": "forestGrass",
+    "village": "grass",
+    "meadow": "grass",
+    "valley": "grass"
+  },
+  "texture_far_distance_m": 260,
+  "sprite_px_per_metre": 126.03,
+  "interior": {
+    "centre-screen-frame": {
+      "file": "images/interior/centre-screen-frame.webp",
+      "reference_px": [
+        400,
+        230
+      ]
+    },
+    "centre-screen-map": {
+      "file": "images/interior/centre-screen-map.webp",
+      "reference_px": [
+        340,
+        120
+      ]
+    },
+    "cluster-frame": {
+      "file": "images/interior/cluster-frame.webp",
+      "reference_px": [
+        440,
+        190
+      ]
+    },
+    "crack-1-chip": {
+      "file": "images/interior/crack-1-chip.webp",
+      "reference_px": [
+        120,
+        120
+      ]
+    },
+    "crack-2-crack": {
+      "file": "images/interior/crack-2-crack.webp",
+      "reference_px": [
+        260,
+        260
+      ]
+    },
+    "crack-3-web": {
+      "file": "images/interior/crack-3-web.webp",
+      "reference_px": [
+        340,
+        340
+      ]
+    },
+    "dashboard": {
+      "file": "images/interior/dashboard.webp",
+      "reference_px": [
+        1600,
+        320
+      ]
+    },
+    "gauge-arc-green": {
+      "file": "images/interior/gauge-arc-green.webp",
+      "reference_px": [
+        150,
+        150
+      ]
+    },
+    "gauge-arc-red": {
+      "file": "images/interior/gauge-arc-red.webp",
+      "reference_px": [
+        150,
+        150
+      ]
+    },
+    "gauge-arc-speed": {
+      "file": "images/interior/gauge-arc-speed.webp",
+      "reference_px": [
+        150,
+        150
+      ]
+    },
+    "gauge-arc-track": {
+      "file": "images/interior/gauge-arc-track.webp",
+      "reference_px": [
+        150,
+        150
+      ]
+    },
+    "gauge-arc-yellow": {
+      "file": "images/interior/gauge-arc-yellow.webp",
+      "reference_px": [
+        150,
+        150
+      ]
+    },
+    "key-hint-en": {
+      "file": "images/interior/key-hint-en.webp",
+      "reference_px": [
+        440,
+        210
+      ]
+    },
+    "key-hint-uk": {
+      "file": "images/interior/key-hint-uk.webp",
+      "reference_px": [
+        440,
+        210
+      ]
+    },
+    "map-car": {
+      "file": "images/interior/map-car.webp",
+      "reference_px": [
+        36,
+        36
+      ]
+    },
+    "map-village": {
+      "file": "images/interior/map-village.webp",
+      "reference_px": [
+        24,
+        24
+      ]
+    },
+    "pedal-brake": {
+      "file": "images/interior/pedal-brake.webp",
+      "reference_px": [
+        170,
+        170
+      ]
+    },
+    "pedal-gas": {
+      "file": "images/interior/pedal-gas.webp",
+      "reference_px": [
+        160,
+        300
+      ]
+    },
+    "screen-glare": {
+      "file": "images/interior/screen-glare.webp",
+      "reference_px": [
+        440,
+        230
+      ]
+    },
+    "steering-wheel": {
+      "file": "images/interior/steering-wheel.webp",
+      "reference_px": [
+        760,
+        760
+      ]
+    },
+    "touch-steer-left": {
+      "file": "images/interior/touch-steer-left.webp",
+      "reference_px": [
+        180,
+        180
+      ]
+    },
+    "touch-steer-right": {
+      "file": "images/interior/touch-steer-right.webp",
+      "reference_px": [
+        180,
+        180
+      ]
+    }
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "ENGINE_BASE": [
+    {
+      "id": "engine-oga-loop0",
+      "file": "sounds/ENGINE_BASE/engine-oga-loop0.wav",
+      "loop": true,
+      "duration_s": 0.86
+    }
+  ],
+  "LIGHT": [
+    {
+      "id": "engine-oga-loop3",
+      "file": "sounds/LIGHT/engine-oga-loop3.wav",
+      "loop": true,
+      "duration_s": 0.62
+    }
+  ],
+  "MEDIUM": [
+    {
+      "id": "engine-ziph-10",
+      "file": "sounds/MEDIUM/engine-ziph-10.wav",
+      "loop": true,
+      "duration_s": 4
+    },
+    {
+      "id": "engine-ziph-13",
+      "file": "sounds/MEDIUM/engine-ziph-13.wav",
+      "loop": true,
+      "duration_s": 4
+    },
+    {
+      "id": "engine-old",
+      "file": "sounds/MEDIUM/engine-old.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "engine-small",
+      "file": "sounds/MEDIUM/engine-small.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "engine-cartoon",
+      "file": "sounds/MEDIUM/engine-cartoon.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "STRONG": [
+    {
+      "id": "engine-oga-motor",
+      "file": "sounds/STRONG/engine-oga-motor.wav",
+      "loop": true,
+      "duration_s": 0.99
+    },
+    {
+      "id": "engine-ziph-04",
+      "file": "sounds/STRONG/engine-ziph-04.wav",
+      "loop": true,
+      "duration_s": 4
+    }
+  ],
+  "NOISE": [
+    {
+      "id": "noise-hiss",
+      "file": "sounds/NOISE/noise-hiss.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "noise-tick",
+      "file": "sounds/NOISE/noise-tick.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "noise-whine",
+      "file": "sounds/NOISE/noise-whine.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "RATTLE": [
+    {
+      "id": "rattle-light",
+      "file": "sounds/RATTLE/rattle-light.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "rattle-heavy",
+      "file": "sounds/RATTLE/rattle-heavy.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "CLATTER": [
+    {
+      "id": "clatter-knock",
+      "file": "sounds/CLATTER/clatter-knock.wav",
+      "loop": true,
+      "duration_s": 2
+    },
+    {
+      "id": "clatter-bang",
+      "file": "sounds/CLATTER/clatter-bang.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "START_HEALTHY": [
+    {
+      "id": "start-healthy-1",
+      "file": "sounds/START_HEALTHY/start-healthy-1.mp3",
+      "loop": false,
+      "duration_s": 1.6
+    },
+    {
+      "id": "start-healthy-2",
+      "file": "sounds/START_HEALTHY/start-healthy-2.mp3",
+      "loop": false,
+      "duration_s": 1.3
+    }
+  ],
+  "START_DAMAGED": [
+    {
+      "id": "start-01",
+      "file": "sounds/START_DAMAGED/start-01.mp3",
+      "loop": false,
+      "duration_s": 0.97
+    },
+    {
+      "id": "start-02",
+      "file": "sounds/START_DAMAGED/start-02.mp3",
+      "loop": false,
+      "duration_s": 1.59
+    }
+  ],
+  "HOLE_SMALL": [
+    {
+      "id": "hole-s-soft",
+      "file": "sounds/HOLE_SMALL/hole-s-soft.mp3",
+      "loop": false,
+      "duration_s": 0.12
+    },
+    {
+      "id": "hole-s-punch",
+      "file": "sounds/HOLE_SMALL/hole-s-punch.mp3",
+      "loop": false,
+      "duration_s": 0.43
+    },
+    {
+      "id": "hole-s-generic",
+      "file": "sounds/HOLE_SMALL/hole-s-generic.mp3",
+      "loop": false,
+      "duration_s": 0.14
+    }
+  ],
+  "HOLE_BIG": [
+    {
+      "id": "hole-b-soft",
+      "file": "sounds/HOLE_BIG/hole-b-soft.mp3",
+      "loop": false,
+      "duration_s": 0.5
+    },
+    {
+      "id": "hole-b-punch",
+      "file": "sounds/HOLE_BIG/hole-b-punch.mp3",
+      "loop": false,
+      "duration_s": 0.65
+    },
+    {
+      "id": "hole-b-plate",
+      "file": "sounds/HOLE_BIG/hole-b-plate.mp3",
+      "loop": false,
+      "duration_s": 0.49
+    }
+  ],
+  "HUMP": [
+    {
+      "id": "hump-scrape",
+      "file": "sounds/HUMP/hump-scrape.mp3",
+      "loop": false,
+      "duration_s": 0.6
+    },
+    {
+      "id": "hump-metal",
+      "file": "sounds/HUMP/hump-metal.mp3",
+      "loop": false,
+      "duration_s": 0.16
+    },
+    {
+      "id": "hump-plate",
+      "file": "sounds/HUMP/hump-plate.mp3",
+      "loop": false,
+      "duration_s": 0.61
+    }
+  ],
+  "HEAVY": [
+    {
+      "id": "thump-deep",
+      "file": "sounds/HEAVY/thump-deep.mp3",
+      "loop": false,
+      "duration_s": 0.6
+    },
+    {
+      "id": "thump-body",
+      "file": "sounds/HEAVY/thump-body.mp3",
+      "loop": false,
+      "duration_s": 0.8
+    },
+    {
+      "id": "thump-clunk",
+      "file": "sounds/HEAVY/thump-clunk.mp3",
+      "loop": false,
+      "duration_s": 0.8
+    },
+    {
+      "id": "thump-hit-boost",
+      "file": "sounds/HEAVY/thump-hit-boost.mp3",
+      "loop": false,
+      "duration_s": 0.9
+    },
+    {
+      "id": "thump-wood-boost",
+      "file": "sounds/HEAVY/thump-wood-boost.mp3",
+      "loop": false,
+      "duration_s": 0.7
+    }
+  ],
+  "FLY": [
+    {
+      "id": "hole-fly",
+      "file": "sounds/FLY/hole-fly.mp3",
+      "loop": false,
+      "duration_s": 0.25
+    },
+    {
+      "id": "fly-double",
+      "file": "sounds/FLY/fly-double.mp3",
+      "loop": false,
+      "duration_s": 0.5
+    },
+    {
+      "id": "fly-whoosh",
+      "file": "sounds/FLY/fly-whoosh.mp3",
+      "loop": false,
+      "duration_s": 0.7
+    },
+    {
+      "id": "fly-soft",
+      "file": "sounds/FLY/fly-soft.mp3",
+      "loop": false,
+      "duration_s": 0.45
+    }
+  ],
+  "CRASH": [
+    {
+      "id": "crash-qubodup",
+      "file": "sounds/CRASH/crash-qubodup.mp3",
+      "loop": false,
+      "duration_s": 0.58
+    },
+    {
+      "id": "crash-metal",
+      "file": "sounds/CRASH/crash-metal.mp3",
+      "loop": false,
+      "duration_s": 0.11
+    }
+  ],
+  "CRASH_BIG": [
+    {
+      "id": "crash-big-1",
+      "file": "sounds/CRASH_BIG/crash-big-1.mp3",
+      "loop": false,
+      "duration_s": 2.2
+    },
+    {
+      "id": "crash-big-2",
+      "file": "sounds/CRASH_BIG/crash-big-2.mp3",
+      "loop": false,
+      "duration_s": 2.2
+    },
+    {
+      "id": "crash-big-3",
+      "file": "sounds/CRASH_BIG/crash-big-3.mp3",
+      "loop": false,
+      "duration_s": 2.2
+    }
+  ],
+  "SIGN": [
+    {
+      "id": "sign-metal-l",
+      "file": "sounds/SIGN/sign-metal-l.mp3",
+      "loop": false,
+      "duration_s": 0.35
+    },
+    {
+      "id": "sign-tin",
+      "file": "sounds/SIGN/sign-tin.mp3",
+      "loop": false,
+      "duration_s": 0.16
+    }
+  ],
+  "RUSTLE": [
+    {
+      "id": "rustle-bush",
+      "file": "sounds/RUSTLE/rustle-bush.mp3",
+      "loop": false,
+      "duration_s": 1.5
+    },
+    {
+      "id": "rustle-crop",
+      "file": "sounds/RUSTLE/rustle-crop.mp3",
+      "loop": false,
+      "duration_s": 1.6
+    },
+    {
+      "id": "rustle-crop-long",
+      "file": "sounds/RUSTLE/rustle-crop-long.mp3",
+      "loop": false,
+      "duration_s": 2.4
+    },
+    {
+      "id": "rustle-leaves-rec",
+      "file": "sounds/RUSTLE/rustle-leaves-rec.mp3",
+      "loop": false,
+      "duration_s": 1.8
+    }
+  ],
+  "GRAVEL": [
+    {
+      "id": "gravel",
+      "file": "sounds/GRAVEL/gravel.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "TRAFFIC": [
+    {
+      "id": "passby",
+      "file": "sounds/TRAFFIC/passby.mp3",
+      "loop": false,
+      "duration_s": 1.8
+    },
+    {
+      "id": "horn",
+      "file": "sounds/TRAFFIC/horn.mp3",
+      "loop": false,
+      "duration_s": 0.7
+    }
+  ],
+  "DOG": [
+    {
+      "id": "dog-mono",
+      "file": "sounds/DOG/dog-mono.mp3",
+      "loop": false,
+      "duration_s": 2.04
+    },
+    {
+      "id": "dog-pauliuw-1",
+      "file": "sounds/DOG/dog-pauliuw-1.mp3",
+      "loop": false,
+      "duration_s": 1.4
+    },
+    {
+      "id": "dog-pauliuw-2",
+      "file": "sounds/DOG/dog-pauliuw-2.mp3",
+      "loop": false,
+      "duration_s": 1.4
+    },
+    {
+      "id": "dog-pauliuw-3",
+      "file": "sounds/DOG/dog-pauliuw-3.mp3",
+      "loop": false,
+      "duration_s": 1.4
+    }
+  ],
+  "BRAKE": [
+    {
+      "id": "brake-scrub",
+      "file": "sounds/BRAKE/brake-scrub.mp3",
+      "loop": false,
+      "duration_s": 1
+    },
+    {
+      "id": "brake-skid-loop",
+      "file": "sounds/BRAKE/brake-skid-loop.wav",
+      "loop": true,
+      "duration_s": 2
+    }
+  ],
+  "UI": [
+    {
+      "id": "ui-click",
+      "file": "sounds/UI/ui-click.mp3",
+      "loop": false,
+      "duration_s": 0.1
+    },
+    {
+      "id": "ui-select",
+      "file": "sounds/UI/ui-select.mp3",
+      "loop": false,
+      "duration_s": 0.04
+    },
+    {
+      "id": "ui-confirm",
+      "file": "sounds/UI/ui-confirm.mp3",
+      "loop": false,
+      "duration_s": 0.29
+    },
+    {
+      "id": "ui-error",
+      "file": "sounds/UI/ui-error.mp3",
+      "loop": false,
+      "duration_s": 0.16
+    }
+  ]
+}

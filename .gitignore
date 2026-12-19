@@ -1,1 +1,10 @@
 .claude/*.local.md
+.worktrees/
+
+node_modules/
+dist/
+shots/
+*.log
+*.local
+art.config.local.json
+.DS_Store
