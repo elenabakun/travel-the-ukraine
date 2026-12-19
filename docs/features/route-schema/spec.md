@@ -17,7 +17,7 @@ The game draws one route from a data file: the bends and hills of the road, the 
 
 The picture of a route must be the same on every load: the best-run ring of the navigator, the player's memory of a stretch and the owner's check against the approved reference scenes all depend on it. A route is also the unit by which the game grows: a new route must be new data, with no change to the game's code.
 
-The committed approach is a two-level description of every route. The route author writes a short **route skeleton**: identity, names in Ukrainian and English, lanes, road stretches with their bends and climbs, damage-level zones that make holes and humps appear in random types, landscape zones with the densities of the scene rules, single objects at exact places, and one fixed seed. A repeatable tool turns the skeleton into the **route detail**, which lists every hazard, road-surface mark and object with its exact place; the game draws only from the detail. The detail carries a fingerprint of its skeleton, and the automated checks fail when the two disagree, so an author who edits the skeleton and forgets to regenerate is told before a player is. The first complete route, invented and about three minutes long, is delivered with the format to prove it.
+The committed approach is a two-level description of every route. The route author writes a short **route skeleton**: identity, names in Ukrainian and English, lanes, road stretches with their bends and climbs, damage-level zones that make holes and humps appear in random types, landscape zones with the densities of the scene rules, single objects at exact places, and one fixed seed. A repeatable tool turns the skeleton into the **route detail**, which lists every hazard, road-surface mark and object with its exact place; the game draws only from the detail. The detail carries two fingerprints, one of its skeleton and one of its own content, and it holds everything the game needs to draw (road shape, names, villages and lanes). The automated checks and the game at load fail when a fingerprint disagrees, so an author who edits the skeleton and forgets to regenerate, or who edits the detail by hand, is told before a player is. The first complete route, invented and about three minutes long, is delivered with the format to prove it.
 
 ## 2. Goals
 
@@ -105,15 +105,15 @@ The committed approach is a two-level description of every route. The route auth
 
 ### AC-03 (US-01) — domain invariant
 
-**Given** a skeleton that has a stretch with no bend, or a stretch with no climb or drop, or a stretch of length zero, or a route length of zero
+**Given** a skeleton that has a stretch with a bend of zero, or a stretch with a climb or drop of zero, or a stretch of length zero, or a route length of zero
 **When** the skeleton is checked
 **Then** the check rejects it and tells the Route author that every stretch must bend and climb or drop, because a long straight flat road never appears, and that the route must have a positive length
 
 ### AC-04 (US-02) — happy path
 
-**Given** a skeleton with a good zone, an average zone and a terrible zone, each given as a distance range, the ranges together covering the whole route without gaps or overlap, and a seed
+**Given** a skeleton with a good zone, an average zone and a terrible zone, each given as a distance range, the ranges together covering the whole route without gaps or overlap, and a seed (a gap, an overlap or a range beyond the route's end is rejected by the check, naming the zones, and nothing is extended or filled in on its own)
 **When** the detail is derived
-**Then** the detail lists holes and humps in each zone of random types and positions with the spacing of the scene rules for that damage level, a hole about every 25 to 50 metres and no humps in a good zone, a hole every 2.5 to 6 metres and a hump every 80 metres to 0.2 kilometres in an average zone, and a hole every 0.8 to 2 metres and a hump every 4 to 10 metres in a terrible zone; and repair patches and edge breaks at the spacings of the scene rules for that level; these values are default values that may be tuned
+**Then** the detail lists holes and humps in each zone of random types and positions, where every gap between two neighbouring holes, and every gap between two neighbouring humps, measured along the road, lies inside the spacing range of the scene rules for that damage level: a hole about every 25 to 50 metres and no humps in a good zone, a hole every 2.5 to 6 metres and a hump every 80 metres to 0.2 kilometres in an average zone, and a hole every 0.8 to 2 metres and a hump every 4 to 10 metres in a terrible zone; and repair patches and edge breaks at the spacings of the scene rules for that level; these values are default values that may be tuned
 
 ### AC-05 (US-02) — domain invariant
 
@@ -125,23 +125,23 @@ The committed approach is a two-level description of every route. The route auth
 
 **Given** a skeleton that also lists one hole at a chosen distance and offset across the road
 **When** the detail is derived
-**Then** the detail contains that hole at exactly that place, in addition to the random holes of its zone
+**Then** the detail contains that hole at exactly that place, in addition to the random holes of its zone, and the random holes are drawn as if that hole were absent
 
 ### AC-07 (US-03) — happy path
 
 **Given** a skeleton with landscape zones on the left and on the right of the road, each with a kind (field patchwork, forest, village, avenue of trees or roadside rows) and a distance range, and with a church placed as a single object at a chosen distance and offset
 **When** the detail is derived
-**Then** the detail lists every object of every zone with its kind, exact distance along the road and offset from the road centre, with the densities and distances of the scene rules for the zone's kind, and lists the church at exactly the chosen place
+**Then** the detail lists every object of every zone with its kind, exact distance along the road and offset from the road centre, with the densities and distances of the scene rules for the zone's kind, and lists the church at exactly the chosen place; the objects of a zone are drawn as if no single object existed, so a single object never clears or moves zone objects
 
 ### AC-08 (US-03) — domain invariant
 
-**Given** a skeleton whose zones on the same side overlap, or whose single object lies beyond the end of the route, or whose single object has its position on the asphalt
+**Given** a skeleton whose zones on the same side overlap, or whose single object lies beyond the end of the route, or whose single object has its position on the asphalt, or a village with a name that does not lie inside a village zone, or a village zone with no name
 **When** the skeleton is checked
-**Then** the check rejects it, names the overlapping zones or the object, and does not drop, move or shorten anything on its own
+**Then** the check rejects it, names the overlapping zones, the village or the object, and does not drop, move or shorten anything on its own
 
 ### AC-09 (US-03) — authorization
 
-**Given** a skeleton that names an object kind or a hazard picture the game does not list as available
+**Given** a skeleton that names an object kind or a hazard picture the game does not list as available (the game's object list, which is the one list also used in AC-17)
 **When** the skeleton is checked
 **Then** the check refuses the unknown kind, names it and the zone or single object that uses it, and the route is not accepted until only listed kinds remain
 
@@ -161,19 +161,19 @@ The committed approach is a two-level description of every route. The route auth
 
 **Given** two zones of the same kind and the same density, one at the start of the route and one at the fourth kilometre
 **When** the detail is derived
-**Then** both zones have the same number of objects per 100 metres within the spread of the scene rules, so that crop fields far along the route are as tight as near the start and never look like scattered single plants
+**Then** in both zones every gap between neighbouring objects of the same kind lies inside the spacing range of the scene rules for that kind, so that crop fields far along the route are as tight as near the start and never look like scattered single plants
 
 ### AC-13 (US-05) — error
 
 **Given** a skeleton with an invalid value, such as a negative stretch length, a seed that is not a whole number, or a lane count of zero
 **When** the skeleton is checked, or the game loads the detail it draws from and validates it
-**Then** it is rejected with a message that names the file, the field and what is wrong, nothing in the file is repaired, and the game shows the route-cannot-be-loaded message of the welcome screen
+**Then** it is rejected with a message that names the file, the field and what is wrong, nothing in the file is repaired; when the game is the checker, the player sees only the route-cannot-be-loaded message of the welcome screen, and the file and field go to the browser console
 
 ### AC-14 (US-05) — error
 
 **Given** the skeleton of a route was edited and the detail was not derived again, or the detail was changed by hand
 **When** the route is checked
-**Then** the check fails and the message says that the detail does not belong to its skeleton and names both files
+**Then** the check fails, by comparing the stored fingerprint of the skeleton with the skeleton's and the stored fingerprint of the detail's content with the detail's, and the message says that the detail does not belong to its skeleton and names both files; the game makes the same comparison at load and shows the route-cannot-be-loaded message
 
 ### AC-15 (US-05) — error
 
@@ -191,7 +191,7 @@ The committed approach is a two-level description of every route. The route auth
 
 **Given** a route with a derived detail and a version
 **When** the Route author moves a hole, changes a stretch's bend, or moves a bush, tree, house, church or sign, or any other object kind that the game's object list marks as one the car can touch, and derives again
-**Then** the route version changes, and it does not change when only a route name, a stubble plant, a grass tuft or any other kind the object list marks as decorative is changed
+**Then** the route version changes, and it does not change when only a route name, a village name, a repair patch, a broken edge, a marking, a stubble plant, a grass tuft or any other kind the object list marks as decorative is changed; the route version covers the stretches (length, bend, climb or drop), the lane count, the hazards and the objects the object list marks as touchable, and the object list gives every kind a plain touchable or decorative mark, which is not a collision class
 
 ### AC-18 (US-07) — cross-context
 
@@ -207,7 +207,7 @@ The committed approach is a two-level description of every route. The route auth
 
 ### AC-20 (US-08) — domain invariant
 
-**Given** a route whose skeleton and detail files do not carry the same name, or whose name is not in lower case words joined by hyphens, or a skeleton that states an identifier of its own
+**Given** a route whose skeleton and detail files do not carry the same name, or whose name is not in lower case ASCII letters and digits joined by single hyphens and starting with a letter, or a skeleton that states an identifier of its own
 **When** the route is checked
 **Then** the check rejects it, because the route's identifier is the one name shared by its two files and has no second source that can disagree
 
@@ -215,7 +215,7 @@ The committed approach is a two-level description of every route. The route auth
 
 **Given** the first route's files are committed
 **When** the checks run
-**Then** the route is between 3 and 5 kilometres long, has invented place names in both languages, and contains a good, an average and a terrible damage-level zone, field patchwork, forest, a village with a church, and open country with hills
+**Then** the route is between 3 and 5 kilometres long, has invented place names in both languages, and contains a good, an average and a terrible damage-level zone, field patchwork, forest, a named village whose village zone holds a church single object, and open country with hills
 
 ### AC-22 (US-09) — cross-context
 
@@ -256,6 +256,7 @@ The game has no analytics, so the measures are verified by tests and playtests.
 
 ## 8. Open questions
 
+- [ ] What are the smallest accepted bend, climb or drop and stretch length (AC-03 rejects only zero)? Default now: any value above zero is accepted and the scene-rules ranges are authoring guidance, not checked. — owner: Tech Lead, due: before `/sdd:design route-schema`
 - [ ] What are the size limit of the detail file (kilobytes) and the load-time target on a phone, given that forest at the scene-rules densities has more than 100,000 objects per kilometre by arithmetic (not measured)? Default now: none set; the detail is measured on the first route before a limit is chosen. — owner: Tech Lead, due: before `/sdd:design route-schema`
 - [ ] What is the largest number of objects a route may hold before the check rejects it (§6.1)? Default now: tied to the answer above. — owner: Tech Lead, due: before `/sdd:design route-schema`
 - [ ] The navigator scores a pothole 1, a big pothole 2 and a hump 2 (`docs/onboard-computer.md` §6.2), but this spec gives hazards no size. How is "big" stated: by a size class added to the format by the damage specification, or by a picture variant? Default now: every hazard is a pothole or a hump of a picture variant, and the navigator score is derived from the type alone until the damage specification adds a size. — owner: Product owner, due: before the damage specification
