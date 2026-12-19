@@ -16,7 +16,7 @@
 | T7 | Add the touch layout: pad and pedal shapes, hit test, 70 CSS px floor | domain | Product owner | S | T9 | todo | — |
 | T8 | Add the key-hint model: shown, then faded once gas and steering were both used | domain | Product owner | S | — | done | COMMIT |
 | T9 | Add the interior layout places and the gauge geometry | domain | Product owner | M | — | done | COMMIT |
-| T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | todo | — |
+| T10 | Add the control panel strings in Ukrainian and English | ui | Product owner | S | — | done | COMMIT |
 | T11 | Draw the interior: dashboard, wheel, key hint, pads and pedals | ui | Product owner | M | T8, T9, T10 | todo | — |
 | T12 | Draw the compact on-board computer content | ui | Product owner | S | T9, T10 | todo | — |
 | T13 | Draw the speed gauge and the temporary curvature readout | ui | Product owner | M | T9, T10 | todo | — |

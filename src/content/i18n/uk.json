@@ -1,6 +1,11 @@
 {
   "game.title": "Подорож Україною",
   "hud.best": "РЕКОРД",
+  "hud.speedUnit": "км/год",
+  "hud.condition": "СТАН",
+  "hud.routeFrom": "А",
+  "hud.routeTo": "Б",
+  "hud.turn": "поворот (тимчасово)",
   "keys.or": "або",
   "keys.gas": "газ",
   "keys.brake": "гальмо",
@@ -24,5 +29,6 @@
   "start.soundOff": "Звук вимкнено",
   "start.settings": "Налаштування",
   "start.routeError": "Не вдалося завантажити маршрут",
-  "common.back": "Назад"
+  "common.back": "Назад",
+  "pause.resume": "Продовжити"
 }

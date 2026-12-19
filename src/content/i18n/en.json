@@ -1,6 +1,11 @@
 {
   "game.title": "Travel the Ukraine",
   "hud.best": "BEST",
+  "hud.speedUnit": "km/h",
+  "hud.condition": "CONDITION",
+  "hud.routeFrom": "A",
+  "hud.routeTo": "B",
+  "hud.turn": "turn (temporary)",
   "keys.or": "or",
   "keys.gas": "gas",
   "keys.brake": "brake",
@@ -24,5 +29,6 @@
   "start.soundOff": "Sound off",
   "start.settings": "Settings",
   "start.routeError": "Could not load the route",
-  "common.back": "Back"
+  "common.back": "Back",
+  "pause.resume": "Resume"
 }
