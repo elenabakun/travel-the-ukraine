@@ -54,7 +54,7 @@
         "src/game/input/model/layout-profile.test.ts"
       ],
       "file": "docs/features/welcome-screen/tasks/t3-layout-profile.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

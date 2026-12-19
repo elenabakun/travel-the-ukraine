@@ -9,8 +9,8 @@ files_hint: ["src/game/input/model/layout-profile.ts", "src/game/input/model/lay
 owner: "<TBD lead>"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Add layoutProfile: desktop or phone from the primary pointer
