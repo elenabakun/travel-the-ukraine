@@ -541,7 +541,7 @@
         "scripts/e2e-start.mjs"
       ],
       "file": "docs/features/control-panel/tasks/scripted-run-pause-paths.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T27",

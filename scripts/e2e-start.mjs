@@ -44,10 +44,10 @@ async function waitPhase(p, phase, ms = 8000) {
   return false;
 }
 const noErrors = (p) => !p.errs.some((e) => e.startsWith('error') || e.startsWith('pageerror'));
-/** Reaction times (ms) of 20 presses: at least 19 within the spec's 100 ms and a median of 60 ms or less (a rare single browser hitch is allowed). */
+/** Reaction times (ms) of 20 presses: every one within the spec's 100 ms (spec §6; test-plan: each time), and a median of 60 ms or less. */
 const reactionOk = (times) => {
   const sorted = [...times].sort((a, b) => a - b);
-  return times.filter((t) => t <= 100).length >= times.length - 1 && sorted[Math.floor(sorted.length / 2)] <= 60;
+  return times.every((t) => t <= 100) && sorted[Math.floor(sorted.length / 2)] <= 60;
 };
 const summary = (times) => `worst ${Math.max(...times).toFixed(0)} ms, median ${[...times].sort((a, b) => a - b)[Math.floor(times.length / 2)].toFixed(0)} ms, over 100 ms: ${times.filter((t) => t > 100).length}`;
 /**
@@ -263,6 +263,81 @@ for (let i = 0; i < 20; i++) {
 }
 ok(phoneFps >= 30 && reactionOk(touchTimes), `touch: the pedal is drawn pressed within 100 ms, 20 times (${summary(touchTimes)}, page ${phoneFps} fps)`);
 ok(noErrors(p), 'phone: no console errors');
+await p.close();
+// 16b AC-11: a touch cancelled by the phone, and a hidden page with a thumb down, release the control at once
+p = await open('?layout=phone', { w: 844, h: 390, touch: true });
+await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
+// the touch goes through the DevTools protocol so that the same session can cancel it
+const cdp = await p.createCDPSession();
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 798, y: 305, id: 1 }] });
+await sleep(600);
+ok((await probe(p)).pedalDy.gas > 0, 'AC-11: the gas pedal is drawn pressed under a thumb');
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+await sleep(200);
+st = await probe(p);
+ok(st.pedalDy.gas === 0, 'AC-11: a touch cancelled by the phone releases the gas pedal at once (pedal drawn up)');
+const cancelSpeed = st.speed;
+await sleep(600);
+ok((await probe(p)).speed <= cancelSpeed + 0.01, 'AC-11: the car does not keep accelerating after the cancel');
+await p.close();
+p = await open('?layout=phone', { w: 844, h: 390, touch: true });
+await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
+await p.touchscreen.touchStart(798, 305);
+await sleep(600);
+await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+st = await probe(p);
+ok(st.phase === 'paused', `AC-09: a hidden page with a thumb down opens the pause window at once (phase ${st.phase})`);
+await sleep(150); // one frame, to draw the pedal
+ok((await probe(p)).pedalDy.gas === 0, 'AC-11: the pedal under the thumb is drawn up once the page is hidden');
+await p.close();
+// 16c AC-21, AC-22: a touch on the on-board computer pauses, a touch on «Продовжити» resumes (phone; canvas scale 0.5)
+p = await open('?layout=phone', { w: 844, h: 390, touch: true });
+await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
+await p.touchscreen.tap(592, 327);
+ok(await waitPhase(p, 'paused'), 'AC-21: a touch on the on-board computer opens the pause window');
+await p.touchscreen.tap(422, 195);
+ok(await waitPhase(p, 'driving'), 'AC-22: a touch on «Продовжити» resumes');
+ok(noErrors(p), 'phone: no console errors in the pause paths');
+await p.close();
+// 16d AC-21, AC-22: the other ways to pause and to resume (desktop)
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+await p.mouse.click(1340, 755);
+ok(await waitPhase(p, 'paused'), 'AC-21: a click on the on-board computer opens the pause window');
+await p.mouse.click(800, 450);
+ok(await waitPhase(p, 'driving'), 'AC-22: a click on «Продовжити» resumes');
+await p.mouse.click(1492, 843);
+ok(await waitPhase(p, 'paused'), 'AC-21: a click on the gear icon opens the pause window');
+await p.keyboard.press('Enter');
+ok(await waitPhase(p, 'driving'), 'AC-22: Enter resumes');
+await p.keyboard.press('KeyP');
+ok(await waitPhase(p, 'paused'), 'AC-21: P opens the pause window');
+await p.keyboard.press('Space');
+ok(await waitPhase(p, 'driving'), 'AC-22: Space resumes');
+await p.evaluate(() => window.dispatchEvent(new Event('blur')));
+ok(await waitPhase(p, 'paused'), 'AC-09, AC-21: losing focus alone opens the pause window');
+await p.keyboard.press('Escape');
+await waitPhase(p, 'driving');
+// a hidden page opens the window at once, with no animation (AC-09)
+st = await p.evaluate(() => {
+  Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+  return window.__travel();
+});
+ok(st.phase === 'paused', `AC-09: a hidden page opens the pause window at once, not after a move (phase ${st.phase})`);
+ok(noErrors(p), 'desktop: no console errors in the pause paths');
+await p.close();
+// 16e AC-09: losing focus during the shrink: the run never starts while the Player is away
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter');
+await p.evaluate(() => window.dispatchEvent(new Event('blur')));
+ok(await waitPhase(p, 'paused'), 'AC-09: a blur during the shrink ends in the pause window');
+await sleep(600);
+st = await probe(p);
+ok(st.phase === 'paused' && st.runSeconds === 0 && st.speed === 0, `AC-09: the run did not start while away (clock ${st.runSeconds}, speed ${st.speed})`);
+await p.keyboard.press('Escape');
+ok(await waitPhase(p, 'driving'), 'AC-22: the pause key resumes the held-back run');
+ok(noErrors(p), 'desktop: no console errors when the blur came during the shrink');
 await p.close();
 // 17 reaction time of a key: 20 times
 p = await open('?layout=desktop');

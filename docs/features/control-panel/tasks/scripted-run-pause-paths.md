@@ -8,8 +8,8 @@ acs: ["AC-11", "AC-21", "AC-22"]
 files_hint: ["scripts/e2e-start.mjs"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T26 — Cover the pause paths and the reaction time in the scripted run
