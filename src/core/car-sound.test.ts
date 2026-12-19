@@ -11,7 +11,10 @@ import {
   EFFECTS_LEVEL,
   ENGINE_BUS_GAS,
   ENGINE_BUS_NO_GAS,
+  SQUEAL_FADE_SECONDS,
+  SQUEAL_STOP_SPEED,
   brakingClass,
+  createBrakeSoundTracker,
   duckTarget,
   engineBusTarget,
   engineRate,
@@ -92,5 +95,58 @@ describe('pickWithoutRepeat', () => {
   });
   it('an empty set returns null', () => {
     expect(pickWithoutRepeat([], null, () => 0.5)).toBeNull();
+  });
+});
+
+describe('squeal limits (sound-design §7)', () => {
+  it('the squeal fades in and out over 0.2 s and stops below 40 km/h', () => {
+    expect(SQUEAL_FADE_SECONDS).toBe(0.2);
+    expect(SQUEAL_STOP_SPEED).toBe(40);
+  });
+});
+
+describe('brake sound tracker (AC-17)', () => {
+  const hold = (t: ReturnType<typeof createBrakeSoundTracker>, seconds: number, speed: number) => {
+    const events: string[] = [];
+    for (let i = 0; i < Math.round(seconds / 0.01); i++) {
+      const e = t.step(true, speed, 0.01);
+      if (e) events.push(e);
+    }
+    return events;
+  };
+
+  it('a light brake (held 0.4 s) makes no sound', () => {
+    expect(hold(createBrakeSoundTracker(), 0.4, 80)).toEqual([]);
+  });
+  it('below 30 km/h makes no sound however long it is held', () => {
+    expect(hold(createBrakeSoundTracker(), 3, 29)).toEqual([]);
+  });
+  it('a normal brake plays one scrub when 0.5 s is reached, and only once', () => {
+    expect(hold(createBrakeSoundTracker(), 2, 60)).toEqual(['scrub']);
+  });
+  it('an extreme brake starts the squeal, which stops when the brake is released', () => {
+    const t = createBrakeSoundTracker();
+    expect(hold(t, 1, 120)).toEqual(['skid-start']);
+    expect(t.step(false, 100, 0.01)).toBe('skid-stop');
+    expect(t.step(false, 100, 0.01)).toBeNull();
+  });
+  it('the squeal stops when the speed drops below 40 km/h while the brake is held', () => {
+    const t = createBrakeSoundTracker();
+    hold(t, 1, 120);
+    expect(t.step(true, 39, 0.01)).toBe('skid-stop');
+    expect(t.step(true, 39, 0.01)).toBeNull();
+  });
+  it('releasing and pressing again starts a new count', () => {
+    const t = createBrakeSoundTracker();
+    expect(hold(t, 1, 60)).toEqual(['scrub']);
+    t.step(false, 60, 0.01);
+    expect(hold(t, 0.4, 60)).toEqual([]);
+    expect(hold(t, 0.2, 60)).toEqual(['scrub']);
+  });
+  it('reset stops a running squeal', () => {
+    const t = createBrakeSoundTracker();
+    hold(t, 1, 120);
+    expect(t.reset()).toBe('skid-stop');
+    expect(t.reset()).toBeNull();
   });
 });

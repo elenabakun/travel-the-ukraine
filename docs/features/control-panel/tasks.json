@@ -298,7 +298,7 @@
         "src/game/audio/CarMixer.ts"
       ],
       "file": "docs/features/control-panel/tasks/car-mixer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

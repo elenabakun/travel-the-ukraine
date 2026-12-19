@@ -49,3 +49,53 @@ export function pickWithoutRepeat<T>(set: readonly T[], last: T | null, random: 
   const choices = set.length > 1 ? set.filter((f) => f !== last) : set;
   return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
 }
+
+/** The tyre squeal fades in and out over this long, and stops when the speed drops below the limit (sound-design §7). */
+export const SQUEAL_FADE_SECONDS = 0.2;
+export const SQUEAL_STOP_SPEED = 40;
+
+export type BrakeSoundEvent = 'scrub' | 'skid-start' | 'skid-stop';
+
+export interface BrakeSoundTracker {
+  /** One frame of `dt` seconds; returns the sound to start or stop now, if any. */
+  step(brakeHeld: boolean, speed: number, dt: number): BrakeSoundEvent | null;
+  /** The run was paused or ended: stops a running squeal. */
+  reset(): BrakeSoundEvent | null;
+}
+
+/** Decides when the braking sounds start and stop: the class is taken once, at the moment the brake has been held 0.5 s. */
+export function createBrakeSoundTracker(): BrakeSoundTracker {
+  let held = 0;
+  let decided = false;
+  let skidding = false;
+  const stopSkid = (): BrakeSoundEvent | null => {
+    if (!skidding) return null;
+    skidding = false;
+    return 'skid-stop';
+  };
+  return {
+    step(brakeHeld, speed, dt) {
+      if (!brakeHeld) {
+        held = 0;
+        decided = false;
+        return stopSkid();
+      }
+      held += dt;
+      if (skidding) return speed < SQUEAL_STOP_SPEED ? stopSkid() : null;
+      if (decided || held < BRAKE_HOLD_SECONDS) return null;
+      decided = true;
+      const cls = brakingClass(held, speed);
+      if (cls === 'normal') return 'scrub';
+      if (cls === 'extreme') {
+        skidding = true;
+        return 'skid-start';
+      }
+      return null;
+    },
+    reset() {
+      held = 0;
+      decided = false;
+      return stopSkid();
+    },
+  };
+}
