@@ -1,9 +1,9 @@
 ---
-id: T7
+id: T5
 title: "Add start.* strings to uk.json and en.json with a parity test"
 layer: "domain"
 deps: []
-blocks: ["T8", "T10"]
+blocks: ["T6", "T8"]
 acs: ["AC-01", "AC-04", "AC-05", "AC-07"]
 files_hint: ["src/content/i18n/uk.json", "src/content/i18n/en.json", "src/content/i18n/i18n.test.ts"]
 owner: "<TBD lead>"
@@ -13,11 +13,11 @@ status: "todo"
 step: ""
 ---
 
-# T7 — Add start.* strings to uk.json and en.json with a parity test
+# T5 — Add start.* strings to uk.json and en.json with a parity test
 
 ## Place in the sequence
 
-- **Blocked by:** nothing · **Blocks:** T8 — Add the preferences model: language, mute and the audio-unlock sound gate, T10 — Draw the start screen: window, title, route card, goal and controls (desktop and phone) · **Wave:** 1 (no dependencies).
+- **Blocked by:** nothing · **Blocks:** T6 — Add the preferences model: language, mute and the audio-unlock sound gate, T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone) · **Wave:** 1 (no dependencies).
 - **Lane:** own lane.
 
 ## Why (user story)

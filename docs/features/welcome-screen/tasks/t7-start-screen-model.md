@@ -1,9 +1,9 @@
 ---
-id: T9
+id: T7
 title: "Add the start-screen model: buttons, route state, intents and hit areas"
 layer: "app"
-deps: ["T2", "T3", "T4", "T5", "T6", "T8"]
-blocks: ["T10", "T12"]
+deps: ["T2", "T3", "T4", "T6"]
+blocks: ["T8", "T10"]
 acs: ["AC-01", "AC-03", "AC-06", "AC-07", "AC-09", "AC-13", "AC-14", "AC-15", "AC-16"]
 files_hint: ["src/game/onboard/model/start-screen.ts", "src/game/onboard/model/start-screen.test.ts"]
 owner: "<TBD lead>"
@@ -13,11 +13,11 @@ status: "todo"
 step: ""
 ---
 
-# T9 — Add the start-screen model: buttons, route state, intents and hit areas
+# T7 — Add the start-screen model: buttons, route state, intents and hit areas
 
 ## Place in the sequence
 
-- **Blocked by:** T2 — Add roadQualityWord to core from the terrible-zone length share, T3 — Add bestTimeFor to core: saved best time checked against route version, T4 — Add layoutProfile: desktop or phone from the primary pointer, T5 — Add the generic focus and press model for on-board computer windows, T6 — Add the collapse model: phase and progress advanced by update(dt), T8 — Add the preferences model: language, mute and the audio-unlock sound gate · **Blocks:** T10 — Draw the start screen: window, title, route card, goal and controls (desktop and phone), T12 — Create the game with the chosen layout and pass RouteLoad from Boot · **Wave:** 3.
+- **Blocked by:** T2 — Add roadQualityWord and bestTimeFor to core, T3 — Add layoutProfile: desktop or phone from the primary pointer, T4 — Add the focus/press model and the collapse model for on-board computer windows, T6 — Add the preferences model: language, mute and the audio-unlock sound gate · **Blocks:** T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone), T10 — Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse · **Wave:** 3.
 - **Lane:** own lane.
 
 ## Why (user story)

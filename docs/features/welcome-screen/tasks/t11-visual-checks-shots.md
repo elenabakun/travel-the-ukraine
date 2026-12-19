@@ -1,8 +1,8 @@
 ---
-id: T14
+id: T11
 title: "Extend npm run shots to photograph the start screen for checks V25, V27 and V29"
 layer: "tests"
-deps: ["T13"]
+deps: ["T10"]
 blocks: []
 acs: ["AC-01", "AC-04", "AC-05"]
 files_hint: ["scripts/shots.mjs", "docs/visual-acceptance.md"]
@@ -13,11 +13,11 @@ status: "todo"
 step: ""
 ---
 
-# T14 — Extend npm run shots to photograph the start screen for checks V25, V27 and V29
+# T11 — Extend npm run shots to photograph the start screen for checks V25, V27 and V29
 
 ## Place in the sequence
 
-- **Blocked by:** T13 — Open the start screen at load and after a drive, and begin the run when the collapse ends · **Blocks:** nothing (last in its chain) · **Wave:** 7.
+- **Blocked by:** T10 — Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse · **Blocks:** nothing (last in its chain) · **Wave:** 7.
 - **Lane:** own lane.
 
 ## Why (user story)

@@ -1,9 +1,9 @@
 ---
-id: T10
+id: T8
 title: "Draw the start screen: window, title, route card, goal and controls (desktop and phone)"
 layer: "ui"
-deps: ["T4", "T7", "T9"]
-blocks: ["T11"]
+deps: ["T3", "T5", "T7"]
+blocks: ["T9"]
 acs: ["AC-01", "AC-02", "AC-04", "AC-05"]
 files_hint: ["src/game/onboard/StartScreenView.ts", "src/game/ui/"]
 owner: "<TBD lead>"
@@ -13,12 +13,12 @@ status: "todo"
 step: ""
 ---
 
-# T10 — Draw the start screen: window, title, route card, goal and controls (desktop and phone)
+# T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone)
 
 ## Place in the sequence
 
-- **Blocked by:** T4 — Add layoutProfile: desktop or phone from the primary pointer, T7 — Add start.* strings to uk.json and en.json with a parity test, T9 — Add the start-screen model: buttons, route state, intents and hit areas · **Blocks:** T11 — Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view · **Wave:** 4.
-- **Lane:** shares `src/game/onboard/StartScreenView.ts` with T11 — serialized.
+- **Blocked by:** T3 — Add layoutProfile: desktop or phone from the primary pointer, T5 — Add start.* strings to uk.json and en.json with a parity test, T7 — Add the start-screen model: buttons, route state, intents and hit areas · **Blocks:** T9 — Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view · **Wave:** 4.
+- **Lane:** shares `src/game/onboard/StartScreenView.ts` with T9 — serialized.
 
 ## Why (user story)
 

@@ -20,38 +20,25 @@
     },
     {
       "id": "T2",
-      "title": "Add roadQualityWord to core from the terrible-zone length share",
+      "title": "Add roadQualityWord and bestTimeFor to core",
       "layer": "domain",
       "deps": [],
       "acs": [
-        "AC-02"
+        "AC-02",
+        "AC-03"
       ],
       "dod": "Unit test passes for the three words and both limits",
       "files_hint": [
         "src/core/road-quality.ts",
-        "src/core/road-quality.test.ts"
+        "src/core/road-quality.test.ts",
+        "src/core/best-time.ts",
+        "src/core/best-time.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t2-road-quality-word.md",
+      "file": "docs/features/welcome-screen/tasks/t2-core-road-word-and-best-time.md",
       "status": "todo"
     },
     {
       "id": "T3",
-      "title": "Add bestTimeFor to core: saved best time checked against route version",
-      "layer": "domain",
-      "deps": [],
-      "acs": [
-        "AC-03"
-      ],
-      "dod": "Unit tests pass for matching, differing, missing and invalid values",
-      "files_hint": [
-        "src/core/best-time.ts",
-        "src/core/best-time.test.ts"
-      ],
-      "file": "docs/features/welcome-screen/tasks/t3-best-time-for.md",
-      "status": "todo"
-    },
-    {
-      "id": "T4",
       "title": "Add layoutProfile: desktop or phone from the primary pointer",
       "layer": "domain",
       "deps": [
@@ -66,48 +53,33 @@
         "src/game/input/model/layout-profile.ts",
         "src/game/input/model/layout-profile.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t4-layout-profile.md",
+      "file": "docs/features/welcome-screen/tasks/t3-layout-profile.md",
       "status": "todo"
     },
     {
-      "id": "T5",
-      "title": "Add the generic focus and press model for on-board computer windows",
+      "id": "T4",
+      "title": "Add the focus/press model and the collapse model for on-board computer windows",
       "layer": "domain",
       "deps": [
         "T1"
       ],
       "acs": [
-        "AC-09"
+        "AC-09",
+        "AC-06",
+        "AC-16"
       ],
       "dod": "Unit tests pass for focus order, wrap, press and unavailable intents",
       "files_hint": [
         "src/game/onboard/model/focus.ts",
-        "src/game/onboard/model/focus.test.ts"
-      ],
-      "file": "docs/features/welcome-screen/tasks/t5-focus-model.md",
-      "status": "todo"
-    },
-    {
-      "id": "T6",
-      "title": "Add the collapse model: phase and progress advanced by update(dt)",
-      "layer": "domain",
-      "deps": [
-        "T1"
-      ],
-      "acs": [
-        "AC-06",
-        "AC-16"
-      ],
-      "dod": "Fake-clock tests pass for 0.3 s, 0.15 s and the input gate",
-      "files_hint": [
+        "src/game/onboard/model/focus.test.ts",
         "src/game/onboard/model/collapse.ts",
         "src/game/onboard/model/collapse.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t6-collapse-model.md",
+      "file": "docs/features/welcome-screen/tasks/t4-focus-and-collapse-models.md",
       "status": "todo"
     },
     {
-      "id": "T7",
+      "id": "T5",
       "title": "Add start.* strings to uk.json and en.json with a parity test",
       "layer": "domain",
       "deps": [],
@@ -123,16 +95,16 @@
         "src/content/i18n/en.json",
         "src/content/i18n/i18n.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t7-i18n-start-keys.md",
+      "file": "docs/features/welcome-screen/tasks/t5-i18n-start-keys.md",
       "status": "todo"
     },
     {
-      "id": "T8",
+      "id": "T6",
       "title": "Add the preferences model: language, mute and the audio-unlock sound gate",
       "layer": "app",
       "deps": [
         "T1",
-        "T7"
+        "T5"
       ],
       "acs": [
         "AC-08",
@@ -145,20 +117,18 @@
         "src/game/onboard/model/preferences.ts",
         "src/game/onboard/model/preferences.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t8-preferences-and-sound-gate.md",
+      "file": "docs/features/welcome-screen/tasks/t6-preferences-and-sound-gate.md",
       "status": "todo"
     },
     {
-      "id": "T9",
+      "id": "T7",
       "title": "Add the start-screen model: buttons, route state, intents and hit areas",
       "layer": "app",
       "deps": [
         "T2",
         "T3",
         "T4",
-        "T5",
-        "T6",
-        "T8"
+        "T6"
       ],
       "acs": [
         "AC-01",
@@ -176,17 +146,17 @@
         "src/game/onboard/model/start-screen.ts",
         "src/game/onboard/model/start-screen.test.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t9-start-screen-model.md",
+      "file": "docs/features/welcome-screen/tasks/t7-start-screen-model.md",
       "status": "todo"
     },
     {
-      "id": "T10",
+      "id": "T8",
       "title": "Draw the start screen: window, title, route card, goal and controls (desktop and phone)",
       "layer": "ui",
       "deps": [
-        "T4",
-        "T7",
-        "T9"
+        "T3",
+        "T5",
+        "T7"
       ],
       "acs": [
         "AC-01",
@@ -199,15 +169,15 @@
         "src/game/onboard/StartScreenView.ts",
         "src/game/ui/"
       ],
-      "file": "docs/features/welcome-screen/tasks/t10-start-screen-view-static.md",
+      "file": "docs/features/welcome-screen/tasks/t8-start-screen-view-static.md",
       "status": "todo"
     },
     {
-      "id": "T11",
+      "id": "T9",
       "title": "Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view",
       "layer": "ui",
       "deps": [
-        "T10"
+        "T8"
       ],
       "acs": [
         "AC-06",
@@ -222,58 +192,43 @@
         "src/game/onboard/StartScreenView.ts",
         "src/game/input/"
       ],
-      "file": "docs/features/welcome-screen/tasks/t11-start-screen-view-interaction.md",
+      "file": "docs/features/welcome-screen/tasks/t9-start-screen-view-interaction.md",
       "status": "todo"
     },
     {
-      "id": "T12",
-      "title": "Create the game with the chosen layout and pass RouteLoad from Boot",
+      "id": "T10",
+      "title": "Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse",
       "layer": "wiring",
       "deps": [
-        "T4",
-        "T9"
-      ],
-      "acs": [
-        "AC-04",
-        "AC-05",
-        "AC-07"
-      ],
-      "dod": "Build runs at both `?layout=` values with no console error on a valid route",
-      "files_hint": [
-        "src/main.ts",
-        "src/game/scenes/Boot.ts"
-      ],
-      "file": "docs/features/welcome-screen/tasks/t12-boot-layout-and-route-load.md",
-      "status": "todo"
-    },
-    {
-      "id": "T13",
-      "title": "Open the start screen at load and after a drive, and begin the run when the collapse ends",
-      "layer": "wiring",
-      "deps": [
-        "T11",
-        "T12"
+        "T9",
+        "T3",
+        "T7"
       ],
       "acs": [
         "AC-06",
         "AC-08",
         "AC-15",
-        "AC-16"
+        "AC-16",
+        "AC-04",
+        "AC-05",
+        "AC-07"
       ],
       "dod": "Manual run: open → press «ПОЇХАЛИ!» → 0.3 s collapse → run begins with sound",
       "files_hint": [
         "src/game/onboard/OnBoardComputer.ts",
-        "src/game/scenes/"
+        "src/game/scenes/",
+        "src/main.ts",
+        "src/game/scenes/Boot.ts"
       ],
-      "file": "docs/features/welcome-screen/tasks/t13-onboard-computer-start-wiring.md",
+      "file": "docs/features/welcome-screen/tasks/t10-boot-and-onboard-wiring.md",
       "status": "todo"
     },
     {
-      "id": "T14",
+      "id": "T11",
       "title": "Extend npm run shots to photograph the start screen for checks V25, V27 and V29",
       "layer": "tests",
       "deps": [
-        "T13"
+        "T10"
       ],
       "acs": [
         "AC-01",
@@ -285,7 +240,7 @@
         "scripts/shots.mjs",
         "docs/visual-acceptance.md"
       ],
-      "file": "docs/features/welcome-screen/tasks/t14-visual-checks-shots.md",
+      "file": "docs/features/welcome-screen/tasks/t11-visual-checks-shots.md",
       "status": "todo"
     }
   ]

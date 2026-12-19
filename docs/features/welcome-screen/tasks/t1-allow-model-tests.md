@@ -3,7 +3,7 @@ id: T1
 title: "Allow Phaser-free model tests under src/game/**/model/"
 layer: "docs"
 deps: []
-blocks: ["T4", "T5", "T6", "T8"]
+blocks: ["T3", "T4", "T6"]
 acs: []
 files_hint: ["CLAUDE.md", "docs/architecture-map.md", "vitest.config.ts", "eslint.config.js", "src/core/smoke.test.ts"]
 owner: "<TBD lead>"
@@ -17,7 +17,7 @@ step: ""
 
 ## Place in the sequence
 
-- **Blocked by:** nothing · **Blocks:** T4 — Add layoutProfile: desktop or phone from the primary pointer, T5 — Add the generic focus and press model for on-board computer windows, T6 — Add the collapse model: phase and progress advanced by update(dt), T8 — Add the preferences model: language, mute and the audio-unlock sound gate · **Wave:** 1 (no dependencies).
+- **Blocked by:** nothing · **Blocks:** T3 — Add layoutProfile: desktop or phone from the primary pointer, T4 — Add the focus/press model and the collapse model for on-board computer windows, T6 — Add the preferences model: language, mute and the audio-unlock sound gate · **Wave:** 1 (no dependencies).
 - **Lane:** own lane.
 
 ## Why (user story)

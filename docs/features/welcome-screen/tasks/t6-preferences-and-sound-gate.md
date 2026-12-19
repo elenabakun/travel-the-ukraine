@@ -1,9 +1,9 @@
 ---
-id: T8
+id: T6
 title: "Add the preferences model: language, mute and the audio-unlock sound gate"
 layer: "app"
-deps: ["T1", "T7"]
-blocks: ["T9"]
+deps: ["T1", "T5"]
+blocks: ["T7"]
 acs: ["AC-08", "AC-10", "AC-11", "AC-12"]
 files_hint: ["src/game/onboard/model/preferences.ts", "src/game/onboard/model/preferences.test.ts"]
 owner: "<TBD lead>"
@@ -13,11 +13,11 @@ status: "todo"
 step: ""
 ---
 
-# T8 — Add the preferences model: language, mute and the audio-unlock sound gate
+# T6 — Add the preferences model: language, mute and the audio-unlock sound gate
 
 ## Place in the sequence
 
-- **Blocked by:** T1 — Allow Phaser-free model tests under src/game/**/model/, T7 — Add start.* strings to uk.json and en.json with a parity test · **Blocks:** T9 — Add the start-screen model: buttons, route state, intents and hit areas · **Wave:** 2.
+- **Blocked by:** T1 — Allow Phaser-free model tests under src/game/**/model/, T5 — Add start.* strings to uk.json and en.json with a parity test · **Blocks:** T7 — Add the start-screen model: buttons, route state, intents and hit areas · **Wave:** 2.
 - **Lane:** own lane.
 
 ## Why (user story)

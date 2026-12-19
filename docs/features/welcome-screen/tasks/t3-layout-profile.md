@@ -1,9 +1,9 @@
 ---
-id: T4
+id: T3
 title: "Add layoutProfile: desktop or phone from the primary pointer"
 layer: "domain"
 deps: ["T1"]
-blocks: ["T9", "T10", "T12"]
+blocks: ["T7", "T8", "T10"]
 acs: ["AC-04", "AC-05"]
 files_hint: ["src/game/input/model/layout-profile.ts", "src/game/input/model/layout-profile.test.ts"]
 owner: "<TBD lead>"
@@ -13,11 +13,11 @@ status: "todo"
 step: ""
 ---
 
-# T4 — Add layoutProfile: desktop or phone from the primary pointer
+# T3 — Add layoutProfile: desktop or phone from the primary pointer
 
 ## Place in the sequence
 
-- **Blocked by:** T1 — Allow Phaser-free model tests under src/game/**/model/ · **Blocks:** T9 — Add the start-screen model: buttons, route state, intents and hit areas, T10 — Draw the start screen: window, title, route card, goal and controls (desktop and phone), T12 — Create the game with the chosen layout and pass RouteLoad from Boot · **Wave:** 2.
+- **Blocked by:** T1 — Allow Phaser-free model tests under src/game/**/model/ · **Blocks:** T7 — Add the start-screen model: buttons, route state, intents and hit areas, T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone), T10 — Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse · **Wave:** 2.
 - **Lane:** own lane.
 
 ## Why (user story)

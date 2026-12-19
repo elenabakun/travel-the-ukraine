@@ -1,9 +1,9 @@
 ---
-id: T11
+id: T9
 title: "Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view"
 layer: "ui"
-deps: ["T10"]
-blocks: ["T13"]
+deps: ["T8"]
+blocks: ["T10"]
 acs: ["AC-06", "AC-09", "AC-10", "AC-12", "AC-13", "AC-14"]
 files_hint: ["src/game/onboard/StartScreenView.ts", "src/game/input/"]
 owner: "<TBD lead>"
@@ -13,12 +13,12 @@ status: "todo"
 step: ""
 ---
 
-# T11 — Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view
+# T9 — Wire pointer, touch and key input, focus outline and collapse drawing in the start screen view
 
 ## Place in the sequence
 
-- **Blocked by:** T10 — Draw the start screen: window, title, route card, goal and controls (desktop and phone) · **Blocks:** T13 — Open the start screen at load and after a drive, and begin the run when the collapse ends · **Wave:** 5.
-- **Lane:** shares `src/game/onboard/StartScreenView.ts` with T10 — serialized.
+- **Blocked by:** T8 — Draw the start screen: window, title, route card, goal and controls (desktop and phone) · **Blocks:** T10 — Wire layout, RouteLoad and the start screen: open at load and after a drive, begin the run after the collapse · **Wave:** 5.
+- **Lane:** shares `src/game/onboard/StartScreenView.ts` with T8 — serialized.
 
 ## Why (user story)
 
