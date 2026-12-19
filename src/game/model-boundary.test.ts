@@ -14,6 +14,16 @@ describe('phaser import boundary', () => {
     expect(ids).toContain('no-restricted-imports');
   });
 
+  it('rejects a literal player-facing string in a scene or view', async () => {
+    const code = "export const f = (scene: { add: { text: (x: number, y: number, s: string) => void } }) => scene.add.text(0, 0, 'Hello');\n";
+    expect(await ruleIds('src/game/onboard/View.ts', code)).toContain('no-restricted-syntax');
+  });
+
+  it('allows text taken from the string tables', async () => {
+    const code = "export const f = (scene: { add: { text: (x: number, y: number, s: string) => void } }, s: string) => scene.add.text(0, 0, s);\n";
+    expect(await ruleIds('src/game/onboard/View.ts', code)).not.toContain('no-restricted-syntax');
+  });
+
   it('allows phaser in a view file outside model/', async () => {
     const ids = await ruleIds('src/game/onboard/View.ts', "import { Scene } from 'phaser';\nexport const s = Scene;\n");
     expect(ids).not.toContain('no-restricted-imports');

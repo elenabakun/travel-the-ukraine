@@ -12,7 +12,20 @@ export default tseslint.config(
   },
   {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}'],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }, // page.evaluate callbacks run in the browser
+  },
+  {
+    // every player-facing string comes from the string tables (spec §6, Languages): no literal passed to a text call in the shell
+    files: ['src/game/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: "CallExpression[callee.property.name='label'][arguments.1.type='Literal']", message: 'Player-facing text comes from t(), not a literal.' },
+        { selector: "CallExpression[callee.property.name='text'][arguments.2.type='Literal'][arguments.2.value!='']", message: 'Player-facing text comes from t(), not a literal.' },
+        { selector: "CallExpression[callee.property.name='setText'][arguments.0.type='Literal']", message: 'Player-facing text comes from t(), not a literal.' },
+      ],
+    },
   },
   {
     // core stays framework-free (ADR-0003); so do the start-screen models (welcome-screen ADR-0002)

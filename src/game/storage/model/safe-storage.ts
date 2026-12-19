@@ -30,6 +30,6 @@ export function createSafeStorage(backend: StorageLike | undefined) {
     readSettings: (): unknown => read(SETTINGS_KEY),
     saveSettings: (settings: Record<string, unknown>): void => write(SETTINGS_KEY, settings),
     readBest: (routeId: string): unknown => read(bestKey(routeId)),
-    saveBest: (routeId: string, record: { seconds: number; version: string }): void => write(bestKey(routeId), record),
+    saveBest: (routeId: string, record: { time: number; routeVersion: string }): void => write(bestKey(routeId), record),
   };
 }

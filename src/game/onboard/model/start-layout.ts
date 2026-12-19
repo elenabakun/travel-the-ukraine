@@ -21,6 +21,10 @@ export const COMPACT: Record<LayoutProfile, Rect> = {
   desktop: { x: 1150, y: 650, w: 380, h: 210 },
   phone: { x: 1025, y: 560, w: 320, h: 190 },
 };
+/** Opacity of the dimming over the scene while the window is open (docs/onboard-computer.md §2; default value). */
+export const DIM_ALPHA = 0.5;
+/** Scale of the driving screen's key hint on the start screen (AC-04: 82% of its size; default value). */
+export const KEY_HINT_SCALE = 0.82;
 /** Smallest touch zone on its shorter side: 70 CSS px at 0.5 CSS px per reference px (spec §6). */
 export const MIN_HIT_REF_PX = 140;
 

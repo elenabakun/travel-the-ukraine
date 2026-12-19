@@ -23,11 +23,13 @@ describe('safe storage (spec 6.1, AC-11)', () => {
     expect(bestKey('r1')).toBe('travel.best.r1');
   });
   it('round-trips settings and best time', () => {
-    const s = createSafeStorage(memory());
+    const m = memory();
+    const s = createSafeStorage(m);
     s.saveSettings({ lang: 'en', muted: true });
     expect(s.readSettings()).toEqual({ lang: 'en', muted: true });
-    s.saveBest('r1', { seconds: 120, version: 'v1' });
-    expect(s.readBest('r1')).toEqual({ seconds: 120, version: 'v1' });
+    s.saveBest('r1', { time: 120, routeVersion: 'v1' });
+    expect(JSON.parse(m.data.get('travel.best.r1')!)).toEqual({ time: 120, routeVersion: 'v1' });
+    expect(s.readBest('r1')).toEqual({ time: 120, routeVersion: 'v1' });
   });
   it('returns undefined for missing or hand-broken JSON', () => {
     const m = memory();
@@ -41,7 +43,7 @@ describe('safe storage (spec 6.1, AC-11)', () => {
       const s = createSafeStorage(backend);
       expect(s.readSettings()).toBeUndefined();
       expect(() => s.saveSettings({ lang: 'en' })).not.toThrow();
-      expect(() => s.saveBest('r1', { seconds: 1, version: 'v' })).not.toThrow();
+      expect(() => s.saveBest('r1', { time: 1, routeVersion: 'v' })).not.toThrow();
       expect(s.readBest('r1')).toBeUndefined();
     }
   });

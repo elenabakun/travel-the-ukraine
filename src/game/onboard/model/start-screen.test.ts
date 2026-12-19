@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createPreferences } from './preferences';
 import { createStartScreen, type RouteLoad, type StartScreenDeps } from './start-screen';
-import { contains, MIN_HIT_REF_PX, startButtons, type ButtonId } from './start-layout';
+import { contains, DIM_ALPHA, KEY_HINT_SCALE, MIN_HIT_REF_PX, startButtons, type ButtonId } from './start-layout';
 import { COLLAPSE_SECONDS } from './collapse';
 
 const route: RouteLoad = {
@@ -88,12 +88,12 @@ describe('AC-02 / AC-03 card lines', () => {
   });
   it('shows the saved best time, or the empty line, per language', () => {
     const a = setup();
-    a.store.best = { seconds: 187, version: 'v1' };
+    a.store.best = { time: 187, routeVersion: 'v1' };
     a.screen.open();
-    expect(a.screen.view().bestLine).toBe('РЕКОРД 3:07');
+    expect(a.screen.view().bestLine).toBe('РЕКОРД 03:07');
     const b = setup({ browser: 'en-US' });
     expect(b.screen.view().bestLine).toBe('BEST —:—');
-    b.store.best = { seconds: 187, version: 'old' };
+    b.store.best = { time: 187, routeVersion: 'old' };
     b.screen.open();
     expect(b.screen.view().bestLine).toBe('BEST —:—');
   });
@@ -266,13 +266,20 @@ describe('AC-16 return from a drive', () => {
     screen.key('Enter');
     screen.update(1);
     expect(screen.phase()).toBe('running');
-    store.best = { seconds: 150, version: 'v1' };
+    store.best = { time: 150, routeVersion: 'v1' };
     screen.open();
     expect(screen.phase()).toBe('open');
     expect(screen.view().progress).toBe(0);
-    expect(screen.view().bestLine).toBe('РЕКОРД 2:30');
+    expect(screen.view().bestLine).toBe('РЕКОРД 02:30');
     expect(screen.view().focused).toBe('start');
     expect(startRun).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('named default values (spec AC-04, onboard-computer §2)', () => {
+  it('has the dimming and the key hint scale', () => {
+    expect(DIM_ALPHA).toBe(0.5);
+    expect(KEY_HINT_SCALE).toBe(0.82);
   });
 });
 

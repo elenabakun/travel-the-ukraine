@@ -42,6 +42,10 @@ export class OnBoardComputer {
       profile,
     );
     this.view = new StartScreenView(scene, screen, profile);
+    // The pause exists only while a run goes on; on the start screen these events change nothing (AC-15).
+    window.addEventListener('blur', () => screen.windowBlur());
+    window.addEventListener('focus', () => screen.windowFocus());
+    document.addEventListener('visibilitychange', () => (document.hidden ? screen.pageHidden() : screen.pageVisible()));
   }
 
   /** Shows the start screen already open, with no animation, and refreshes the best time (AC-16). */

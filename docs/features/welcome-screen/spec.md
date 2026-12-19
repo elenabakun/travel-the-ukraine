@@ -94,7 +94,7 @@ The welcome screen is the start screen of the on-board computer: the expanded wi
 
 **Given** the Player has finished the route before and a best time is saved for it
 **When** the start screen is shown
-**Then** the route card shows «РЕКОРД» followed by that time as minutes and seconds («BEST» in English), and when no best time is saved it shows «РЕКОРД —:—» («BEST —:—»)
+**Then** the route card shows «РЕКОРД» followed by that time as minutes and seconds in the form mm:ss («BEST» in English), and when no best time is saved it shows «РЕКОРД —:—» («BEST —:—»)
 
 ### AC-04 (US-02) — happy path
 
@@ -272,7 +272,7 @@ Every acceptance criterion of §5 maps to named tests below. Levels were confirm
 - AC-14 settings content unavailable → gear drawn inactive, unavailable-action sound requested, screen stays (component; e2e-through-UI pressing it).
 - §6.1 saved values edited by hand to invalid ones → ignored, defaults used, no error (unit + integration).
 - §6.1 saved best time for another route version → «РЕКОРД —:—» (unit).
-- AC-03 best time of 0 or a very long drive → still shown as minutes and seconds without overflow of its place (unit + visual-regression).
+- AC-03 best time of 0 or less is not a valid record and shows «РЕКОРД —:—»; a very long drive (over 59:59) is shown as minutes and seconds (mm:ss, minutes not capped) without overflow of its place (unit + visual-regression).
 - Text fit: every text fits its place in both languages at both sizes (visual-regression V29).
 
 ### Non-functional checks

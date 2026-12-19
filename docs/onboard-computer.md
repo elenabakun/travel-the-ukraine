@@ -176,7 +176,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 ### 7.4 Storage
 
 - `localStorage` key `travel.settings`: `{ master, effects, music, muted, steering, reduceMotion, lang }`.
-- `localStorage` key `travel.best.<routeId>`: `{ time, routeVersion, positions[] }` (positions per second, §6.4).
+- `localStorage` key `travel.best.<routeId>`: `{ time, routeVersion, positions[] }`: `time` in seconds, a finite number above 0; a record with any other value, or for another route version, counts as no best time (positions per second, §6.4).
 - Storage may be missing or throw: the game then runs with defaults and does not save.
 
 ### 7.5 Keyboard and focus
