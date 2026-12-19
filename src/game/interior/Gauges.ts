@@ -1,29 +1,25 @@
 // The instrument screen's content: the lit speed arc and the rounded number on the left, the condition on the right
-// (docs/interior-ui.md §5.1, §5.2). The lit arc is drawn in coloured segments along the sweep, green to 96, yellow to 128, red above.
+// (docs/interior-ui.md §5.1, §5.2). The lit arc is the painted `gauge-arc-speed` sprite (green, yellow, red along the sweep),
+// shown up to the speed through an angular mask.
 // Condition is fixed at 100% in this step (the car cannot be hurt yet).
 
-import type { GameObjects, Scene } from 'phaser';
+import { Math as PMath, type GameObjects, type Scene } from 'phaser';
 import { t, type Lang } from '../../content/i18n';
 import { hex, UI } from '../ui/palette';
 import { DEPTH } from './InteriorView';
-import {
-  ARC_START_DEGREES,
-  GREEN_LIMIT,
-  YELLOW_LIMIT,
-  arcAngle,
-  displaySpeed,
-} from './model/gauge-geometry';
+import { displaySpeed, litWedge } from './model/gauge-geometry';
 import type { Rect } from './model/interior-layout';
 
 /** The car's condition in this step: it cannot be hurt yet. */
 const CONDITION_PERCENT = 100;
-const rad = (deg: number): number => (deg * Math.PI) / 180;
-/** The painted arc sprite is 150×150 with its stroke centre at radius 62 and about 14 px thick. */
-const ARC_RADIUS = 62;
-const ARC_THICKNESS = 14;
+/** The painted arc sprite is 150×150; the mask wedge reaches past its stroke (centre at radius 62, about 14 px thick). */
+const WEDGE_RADIUS = 80;
+/** The mask is drawn in the sprite's own pixels: its centre. */
+const SPRITE_CENTRE = 75;
 
 export class Gauges {
-  private readonly arc: GameObjects.Graphics;
+  private readonly lit: GameObjects.Image;
+  private readonly wedge: GameObjects.Graphics;
   private readonly speedText: GameObjects.Text;
   private readonly speedLabel: GameObjects.Text;
   private readonly condText: GameObjects.Text;
@@ -48,7 +44,11 @@ export class Gauges {
 
     scene.add.image(this.cx, this.cy, 'gauge-arc-track').setScale(sc).setDepth(d);
     scene.add.image(condX, this.cy, 'gauge-arc-green').setScale(sc).setDepth(d);
-    this.arc = scene.add.graphics().setDepth(d);
+    this.lit = scene.add.image(this.cx, this.cy, 'gauge-arc-speed').setScale(sc).setDepth(d).setVisible(false);
+    // Phaser 4 masks through a filter: the wedge is drawn in the sprite's own pixels and is not itself shown.
+    this.wedge = scene.add.graphics().setVisible(false);
+    this.lit.enableFilters();
+    this.lit.filters?.internal.addMask(this.wedge, false, undefined, 'local');
     this.speedText = text(this.cx, this.cy - 6 * sc, 46, UI.paper, true);
     this.speedLabel = text(this.cx, this.cy + 44 * sc, 14, UI.paper, false);
     this.condText = text(condX, this.cy - 6 * sc, 32, UI.paper, true);
@@ -71,21 +71,10 @@ export class Gauges {
   }
 
   private drawArc(shown: number): void {
-    const g = this.arc.clear();
-    if (shown <= 0) return;
-    const end = arcAngle(shown);
-    const bands: Array<[number, number, number]> = [
-      [ARC_START_DEGREES, arcAngle(GREEN_LIMIT), UI.ok],
-      [arcAngle(GREEN_LIMIT), arcAngle(YELLOW_LIMIT), UI.accent],
-      [arcAngle(YELLOW_LIMIT), arcAngle(160), UI.danger],
-    ];
-    for (const [from, to, colour] of bands) {
-      const stop = Math.min(to, end);
-      if (stop <= from) continue;
-      g.lineStyle(ARC_THICKNESS * this.sc, colour, 1);
-      g.beginPath();
-      g.arc(this.cx, this.cy, ARC_RADIUS * this.sc, rad(from), rad(stop), false);
-      g.strokePath();
-    }
+    const points = litWedge(SPRITE_CENTRE, SPRITE_CENTRE, WEDGE_RADIUS, shown);
+    this.wedge.clear();
+    this.lit.setVisible(points.length > 0);
+    if (points.length === 0) return;
+    this.wedge.fillStyle(0xffffff, 1).fillPoints(points.map((p) => new PMath.Vector2(p.x, p.y)), true);
   }
 }

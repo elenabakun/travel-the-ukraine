@@ -438,7 +438,7 @@
         "src/game/interior/model/gauge-geometry.ts"
       ],
       "file": "docs/features/control-panel/tasks/speed-arc-sprite.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

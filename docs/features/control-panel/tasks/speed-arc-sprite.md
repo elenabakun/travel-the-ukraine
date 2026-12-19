@@ -8,8 +8,8 @@ acs: ["AC-12"]
 files_hint: ["src/game/interior/Gauges.ts", "src/game/interior/InteriorView.ts", "src/game/interior/model/gauge-geometry.ts"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Show the painted speed arc behind an angular mask

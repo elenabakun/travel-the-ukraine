@@ -3,20 +3,17 @@ import {
   ARC_END_DEGREES,
   ARC_START_DEGREES,
   GAUGE_MAX_SPEED,
-  GREEN_LIMIT,
-  YELLOW_LIMIT,
+  WEDGE_STEP_DEGREES,
   arcAngle,
   displaySpeed,
-  speedColour,
+  litWedge,
 } from './gauge-geometry';
 
 describe('default values', () => {
-  it('sweep 144° to 396° for 0…160, colour limits 96 and 128', () => {
+  it('sweep 144° to 396° for 0…160', () => {
     expect(ARC_START_DEGREES).toBe(144);
     expect(ARC_END_DEGREES).toBe(396);
     expect(GAUGE_MAX_SPEED).toBe(160);
-    expect(GREEN_LIMIT).toBe(96);
-    expect(YELLOW_LIMIT).toBe(128);
   });
 });
 
@@ -44,16 +41,31 @@ describe('displaySpeed (AC-12)', () => {
   });
 });
 
-describe('speedColour (AC-12): by the number shown, green to and including 96, yellow to and including 128', () => {
-  it.each([
-    [0, 'green'],
-    [96, 'green'],
-    [96.4, 'green'],
-    [97, 'yellow'],
-    [128, 'yellow'],
-    [128.4, 'yellow'],
-    [128.5, 'red'],
-    [129, 'red'],
-    [160, 'red'],
-  ] as const)('speed %s is %s', (speed, colour) => expect(speedColour(speed)).toBe(colour));
+describe('litWedge (AC-12): the angular mask that reveals the painted arc up to the speed', () => {
+  const at = (p: { x: number; y: number }, cx: number, cy: number) => Math.round(((Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI + 360) % 360);
+
+  it('is empty at speed 0', () => expect(litWedge(0, 0, 100, 0)).toEqual([]));
+
+  it('starts at the centre, then follows the sweep from 144° to the speed angle at the given radius', () => {
+    const w = litWedge(10, 20, 100, 80);
+    expect(w[0]).toEqual({ x: 10, y: 20 });
+    expect(at(w[1], 10, 20)).toBe(144);
+    expect(at(w[w.length - 1], 10, 20)).toBe(270);
+    for (const p of w.slice(1)) expect(Math.hypot(p.x - 10, p.y - 20)).toBeCloseTo(100, 6);
+  });
+
+  it('covers the whole sweep at 160 and no more at 200', () => {
+    const w = litWedge(0, 0, 100, 200);
+    expect(at(w[w.length - 1], 0, 0)).toBe(36);
+  });
+
+  it('steps are at most the step angle apart', () => {
+    const w = litWedge(0, 0, 100, 160).slice(1);
+    for (let i = 1; i < w.length; i++) {
+      const a = Math.atan2(w[i - 1].y, w[i - 1].x);
+      const b = Math.atan2(w[i].y, w[i].x);
+      const d = Math.abs(((b - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      expect((d * 180) / Math.PI).toBeLessThanOrEqual(WEDGE_STEP_DEGREES + 1e-6);
+    }
+  });
 });

@@ -29,6 +29,7 @@ export const INTERIOR_SPRITES = [
   'centre-screen-frame',
   'centre-screen-map',
   'gauge-arc-track',
+  'gauge-arc-speed',
   'gauge-arc-green',
   'touch-steer-left',
   'touch-steer-right',
