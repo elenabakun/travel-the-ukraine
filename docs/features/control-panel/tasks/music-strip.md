@@ -8,8 +8,8 @@ acs: ["AC-03"]
 files_hint: ["src/game/onboard/CompactScreenView.ts", "src/content/i18n/uk.json", "src/content/i18n/en.json"]
 owner: "Product owner"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — Draw the music strip of the compact screen

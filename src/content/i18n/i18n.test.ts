@@ -33,6 +33,7 @@ describe('control panel strings (AC-04, interior-ui.md §6)', () => {
     'hud.routeTo': ['Б', 'B'],
     'hud.turn': ['поворот (тимчасово)', 'turn (temporary)'],
     'pause.resume': ['Продовжити', 'Resume'],
+    'music.slot': ['місце під магнітолу', 'room for the radio'],
   } as const;
   it.each(Object.entries(expected))('%s in both languages', (key, [ukText, enText]) => {
     expect((uk as Record<string, string>)[key]).toBe(ukText);

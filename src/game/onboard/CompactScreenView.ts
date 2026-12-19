@@ -9,6 +9,7 @@ import type { Rect } from '../interior/model/interior-layout';
 import { formatRunTime } from '../interior/model/readouts';
 import { drawIcon } from '../ui/icons';
 import { hex, UI } from '../ui/palette';
+import { dashedRect, musicStripLayout } from './model/music-strip';
 
 export interface CompactFrame {
   lang: Lang;
@@ -20,7 +21,9 @@ export interface CompactFrame {
 export class CompactScreenView {
   private readonly time: GameObjects.Text;
   private readonly best: GameObjects.Text;
+  private readonly slot: GameObjects.Text;
   private lastKey = '';
+  private lastLang: Lang | null = null;
 
   /** `onTap` is called when the computer or its gear is pressed; the phase machine decides whether that pauses. */
   constructor(scene: Scene, place: Rect, onTap: () => void) {
@@ -41,12 +44,14 @@ export class CompactScreenView {
     const mapY = y + h * 0.5;
     scene.add.image(x + w / 2, mapY, 'centre-screen-map').setScale(mapScale).setDepth(DEPTH.content);
 
-    // The bottom row: the place of the music strip (a thin outlined slot) and the gear.
+    // The bottom row: the music strip (a dashed frame, a note and a muted line; it does nothing) and the gear.
     const g = scene.add.graphics().setDepth(DEPTH.content);
-    const rowY = y + h * 0.88;
-    const stripW = w - 2 * pad - h * 0.2;
-    g.lineStyle(2, UI.paper, 0.35).strokeRoundedRect(x + pad, rowY - h * 0.05, stripW, h * 0.1, h * 0.05);
-    drawIcon(g, 'gear', x + w - pad - h * 0.07, rowY, h * 0.16, UI.paper, 0.9);
+    const music = musicStripLayout(place);
+    g.lineStyle(2, UI.paper, 0.4);
+    for (const [x1, y1, x2, y2] of dashedRect(music.frame, music.frame.h * 0.35, music.frame.h * 0.25)) g.lineBetween(x1, y1, x2, y2);
+    drawIcon(g, 'note', music.icon.cx, music.icon.cy, music.icon.size, UI.paper, 0.55);
+    this.slot = scene.add.text(music.textX, music.textY, '', font(music.fontSize, UI.paper)).setOrigin(0, 0.5).setAlpha(0.55).setDepth(DEPTH.content);
+    drawIcon(g, 'gear', x + w - pad - h * 0.07, music.frame.y + music.frame.h / 2, h * 0.16, UI.paper, 0.9);
 
     scene.add
       .zone(x, y, w, h)
@@ -57,6 +62,10 @@ export class CompactScreenView {
   }
 
   update(f: CompactFrame): void {
+    if (f.lang !== this.lastLang) {
+      this.lastLang = f.lang;
+      this.slot.setText(t(f.lang, 'music.slot'));
+    }
     const time = formatRunTime(f.runSeconds);
     const best = `${t(f.lang, 'hud.best')} ${formatBestTime(f.bestSeconds)}`;
     const key = `${time}|${best}`;
