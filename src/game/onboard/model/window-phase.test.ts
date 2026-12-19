@@ -149,6 +149,43 @@ describe('pause (AC-21, AC-23, R5)', () => {
     expect(onRunBegin).toHaveBeenCalledTimes(1);
   });
 
+  it('a blur and then a hidden page during the shrink: the window is already open on return (AC-09)', () => {
+    const onRunBegin = vi.fn();
+    const w = createWindowPhase({ onRunBegin });
+    w.start(full);
+    w.update(0.1);
+    expect(w.requestPause(full)).toBe(true);
+    expect(w.phase()).toBe('collapsing');
+    expect(w.requestPause({ ...full, immediate: true })).toBe(true);
+    expect(w.phase()).toBe('paused');
+    expect(w.pausePending()).toBe(false);
+    expect(onRunBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('a blur and then a hidden page during the roll-back: the window is already open on return (AC-09)', () => {
+    const seen: boolean[] = [];
+    const w: ReturnType<typeof createWindowPhase> = createWindowPhase({ onResumed: () => seen.push(w.pausePending()) });
+    w.start(full);
+    w.update(0.3);
+    w.requestPause({ ...full, immediate: true });
+    w.requestResume(full);
+    w.update(0.1);
+    expect(w.requestPause(full)).toBe(true);
+    expect(w.requestPause({ ...full, immediate: true })).toBe(true);
+    expect(w.phase()).toBe('paused');
+    expect(w.acceptsCarInput()).toBe(false);
+    expect(seen).toEqual([true]); // the shell sees the pause as pending, so the engine stays off
+  });
+
+  it('two blurs during one move still change nothing the second time', () => {
+    const w = createWindowPhase();
+    w.start(full);
+    w.update(0.1);
+    expect(w.requestPause(full)).toBe(true);
+    expect(w.requestPause(full)).toBe(false);
+    expect(w.phase()).toBe('collapsing');
+  });
+
   it('a hidden page while the window is already expanding opens it at once', () => {
     const w = createWindowPhase();
     w.start(full);

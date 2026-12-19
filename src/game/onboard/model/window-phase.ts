@@ -94,7 +94,8 @@ export function createWindowPhase(hooks: WindowPhaseHooks = {}): WindowPhaseMach
         return true;
       }
       if (phase === 'collapsing' || phase === 'resuming') {
-        if (pending) return false;
+        // A hidden page after a blur (the usual order of a tab switch) upgrades the kept pause: the move ends now.
+        if (pending && !(opts.immediate && !pending.immediate)) return false;
         pending = opts;
         if (opts.immediate) finishMove();
         return true;

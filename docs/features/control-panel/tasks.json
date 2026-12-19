@@ -599,7 +599,7 @@
         "src/game/onboard/model/window-phase.ts"
       ],
       "file": "docs/features/control-panel/tasks/blur-then-hidden.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T30",

@@ -339,6 +339,22 @@ await p.keyboard.press('Escape');
 ok(await waitPhase(p, 'driving'), 'AC-22: the pause key resumes the held-back run');
 ok(noErrors(p), 'desktop: no console errors when the blur came during the shrink');
 await p.close();
+// 16g AC-09: a blur and then a hidden page during the shrink (the order of a tab switch): the pause window is open at once
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter');
+await p.evaluate(() => {
+  window.dispatchEvent(new Event('blur'));
+  Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+});
+await sleep(40);
+st = await probe(p);
+ok(st.phase === 'paused' && st.runSeconds === 0, `AC-09: blur then hidden during the shrink opens the pause window at once (phase ${st.phase}, clock ${st.runSeconds})`);
+await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+await p.keyboard.press('Escape');
+ok(await waitPhase(p, 'driving'), 'AC-22: the pause key resumes after blur then hidden');
+ok(noErrors(p), 'desktop: no console errors for blur then hidden');
+await p.close();
 // 16f AC-12, AC-05: the lit speed arc follows the speed and its colours change at 96 and 128 (a browser is the only thing that sees the pixels)
 for (const layout of ['desktop', 'phone']) {
   const phone = layout === 'phone';
