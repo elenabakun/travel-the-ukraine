@@ -144,7 +144,7 @@
         "src/game/input/model/touch-layout.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/touch-layout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
