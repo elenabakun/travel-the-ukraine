@@ -25,6 +25,27 @@ describe('string tables (spec §6: Languages)', () => {
   });
 });
 
+describe('control panel strings (AC-04, interior-ui.md §6)', () => {
+  const expected = {
+    'hud.speedUnit': ['км/год', 'km/h'],
+    'hud.condition': ['СТАН', 'CONDITION'],
+    'hud.routeFrom': ['А', 'A'],
+    'hud.routeTo': ['Б', 'B'],
+    'pause.go': ['ПОЇХАЛИ ДАЛІ!', 'KEEP GOING!'],
+    'pause.restart': ['Почати знову', 'Start over'],
+    'music.slot': ['місце під магнітолу', 'room for the radio'],
+  } as const;
+  it.each(Object.entries(expected))('%s in both languages', (key, [ukText, enText]) => {
+    expect((uk as Record<string, string>)[key]).toBe(ukText);
+    expect((en as Record<string, string>)[key]).toBe(enText);
+  });
+  it('keep the key hint words in both languages', () => {
+    for (const k of ['keys.or', 'keys.gas', 'keys.brake', 'keys.steer'] as const) {
+      expect(uk[k]).not.toBe(en[k]);
+    }
+  });
+});
+
 describe('t()', () => {
   it('substitutes placeholders', () => {
     expect(t('uk', 'start.greeting', { from: 'Київ', to: 'Львів' })).toBe('Привіт! Сьогодні їдемо з Київ до Львів.');

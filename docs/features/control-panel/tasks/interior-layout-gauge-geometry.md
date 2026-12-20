@@ -9,8 +9,8 @@ files_hint: ["src/game/interior/model/interior-layout.ts", "src/game/interior/mo
 owner: "Product owner"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous, or contradicts the code in front of you, open the named file for the full text and follow that. Do not invent the missing part. -->

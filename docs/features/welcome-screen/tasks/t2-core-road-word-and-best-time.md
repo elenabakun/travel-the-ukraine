@@ -54,7 +54,7 @@ This task delivers the road quality word of the route card as one pure function 
 >
 > — `spec.md §6.1, abuse cases, abridged` · full text: [spec.md](../spec.md)
 
-The route skeleton and its damage-level zones come from the route-schema feature ([route-schema/spec.md](../../route-schema/spec.md)); if that code is not in `src/core/route/` yet, type the function against a minimal local zone type (`{ from, to, level }` in metres) and swap it for the real type when it lands.
+The route skeleton and its damage-level zones come from the route-schema-draft feature ([route-schema-draft/spec.md](../../route-schema-draft/spec.md)); if that code is not in `src/core/route/` yet, type the function against a minimal local zone type (`{ from, to, level }` in metres) and swap it for the real type when it lands.
 
 Storage access is `src/game/storage/` (roadmap step 8); this function is pure and takes the already-read saved value. The saved record is `travel.best.<routeId>`; it carries the time in seconds and the route version it was set on.
 

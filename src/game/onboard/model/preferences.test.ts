@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPreferences, initialLanguage, type PreferencesDeps } from './preferences';
+import { createPreferences, initialLanguage, UI_SOUND_VOLUME, type PreferencesDeps } from './preferences';
 
 function fake(over: Partial<PreferencesDeps> & { saved?: unknown } = {}) {
   const store: { value: unknown } = { value: over.saved };
@@ -136,5 +136,11 @@ describe('sound gate (AC-08)', () => {
     p.requestSound('ui-switch', 'focus');
     p.requestSound('ui-press', 'press');
     expect(f.played).toEqual(['ui-switch', 'ui-press']);
+  });
+});
+
+describe('menu sound level (default value)', () => {
+  it('is 30 % of the file level', () => {
+    expect(UI_SOUND_VOLUME).toBe(0.3);
   });
 });

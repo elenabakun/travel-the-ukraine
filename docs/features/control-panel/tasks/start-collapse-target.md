@@ -9,8 +9,8 @@ files_hint: ["src/game/onboard/model/start-layout.ts", "src/game/onboard/model/s
 owner: "Product owner"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous, or contradicts the code in front of you, open the named file for the full text and follow that. Do not invent the missing part. -->

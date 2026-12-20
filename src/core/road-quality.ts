@@ -6,7 +6,7 @@ export const TERRIBLE_SHARE_GOOD = 0.15;
 export const TERRIBLE_SHARE_SOSO = 0.4;
 
 export type DamageLevel = 'good' | 'average' | 'terrible';
-/** A damage-level zone in metres along the route (minimal local type until route-schema lands in core). */
+/** A damage-level zone in metres along the route (minimal local type until route-schema-draft lands in core). */
 export interface DamageZone {
   from: number;
   to: number;

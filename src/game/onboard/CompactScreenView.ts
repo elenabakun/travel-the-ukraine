@@ -1,0 +1,77 @@
+// The on-board computer in its dashboard place: run time, best time, an empty map panel, the music strip place and the gear
+// (docs/interior-ui.md §5.3, screens.md SCR-02). It only reads what it is given.
+
+import type { GameObjects, Scene } from 'phaser';
+import { formatBestTime } from '../../core/best-time';
+import { t, type Lang } from '../../content/i18n';
+import { DEPTH } from '../interior/InteriorView';
+import type { Rect } from '../interior/model/interior-layout';
+import { formatRunTime } from '../interior/model/readouts';
+import { drawIcon } from '../ui/icons';
+import { hex, UI } from '../ui/palette';
+import { dashedRect, musicStripLayout } from './model/music-strip';
+
+export interface CompactFrame {
+  lang: Lang;
+  runSeconds: number;
+  /** Saved best time in seconds, null before a first finish. */
+  bestSeconds: number | null;
+}
+
+export class CompactScreenView {
+  private readonly time: GameObjects.Text;
+  private readonly best: GameObjects.Text;
+  private readonly slot: GameObjects.Text;
+  private lastKey = '';
+  private lastLang: Lang | null = null;
+
+  /** `onTap` is called when the computer or its gear is pressed; the phase machine decides whether that pauses. */
+  constructor(scene: Scene, place: Rect, onTap: () => void) {
+    const { x, y, w, h } = place;
+    const pad = Math.round(w * 0.06);
+    const font = (size: number, color: number, bold = false) => ({
+      fontFamily: 'sans-serif',
+      fontStyle: bold ? 'bold' : 'normal',
+      fontSize: `${size}px`,
+      color: hex(color),
+    });
+    const size = Math.round(h * 0.12);
+    this.time = scene.add.text(x + pad, y + h * 0.1, '', font(size, UI.paper, true)).setOrigin(0, 0).setDepth(DEPTH.content);
+    this.best = scene.add.text(x + w - pad, y + h * 0.1, '', font(size, UI.accent, true)).setOrigin(1, 0).setDepth(DEPTH.content);
+
+    // The map panel is empty: the painted green panel without a route (the route is drawn by a later step).
+    const mapScale = Math.min(1, (w - 2 * pad) / 340);
+    const mapY = y + h * 0.5;
+    scene.add.image(x + w / 2, mapY, 'centre-screen-map').setScale(mapScale).setDepth(DEPTH.content);
+
+    // The bottom row: the music strip (a dashed frame, a note and a muted line; it does nothing) and the gear.
+    const g = scene.add.graphics().setDepth(DEPTH.content);
+    const music = musicStripLayout(place);
+    g.lineStyle(2, UI.paper, 0.4);
+    for (const [x1, y1, x2, y2] of dashedRect(music.frame, music.frame.h * 0.35, music.frame.h * 0.25)) g.lineBetween(x1, y1, x2, y2);
+    drawIcon(g, 'note', music.icon.cx, music.icon.cy, music.icon.size, UI.paper, 0.55);
+    this.slot = scene.add.text(music.textX, music.textY, '', font(music.fontSize, UI.paper)).setOrigin(0, 0.5).setAlpha(0.55).setDepth(DEPTH.content);
+    drawIcon(g, 'gear', x + w - pad - h * 0.07, music.frame.y + music.frame.h / 2, h * 0.16, UI.paper, 0.9);
+
+    scene.add
+      .zone(x, y, w, h)
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.content + 1)
+      .setInteractive()
+      .on('pointerdown', () => onTap());
+  }
+
+  update(f: CompactFrame): void {
+    if (f.lang !== this.lastLang) {
+      this.lastLang = f.lang;
+      this.slot.setText(t(f.lang, 'music.slot'));
+    }
+    const time = formatRunTime(f.runSeconds);
+    const best = `${t(f.lang, 'hud.best')} ${formatBestTime(f.bestSeconds)}`;
+    const key = `${time}|${best}`;
+    if (key === this.lastKey) return;
+    this.lastKey = key;
+    this.time.setText(time);
+    this.best.setText(best);
+  }
+}

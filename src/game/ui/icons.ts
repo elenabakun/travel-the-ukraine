@@ -8,7 +8,7 @@ function fillPolygon(g: GameObjects.Graphics, pts: ReadonlyArray<readonly [numbe
   g.fillPath();
 }
 
-export type IconKind = 'play' | 'speaker' | 'speakerMuted' | 'gear';
+export type IconKind = 'play' | 'speaker' | 'speakerMuted' | 'gear' | 'note';
 
 /** Draws an icon centred on (cx, cy) with the given size, filled and stroked in `color`. */
 export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy: number, size: number, color: number, alpha = 1): void {
@@ -42,6 +42,15 @@ export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy
       }
       break;
     }
+    case 'note':
+      // a quaver: a head, a stem and a flag
+      g.fillEllipse(cx - s * 0.18, cy + s * 0.3, s * 0.42, s * 0.3);
+      g.lineBetween(cx + s * 0.02, cy + s * 0.3, cx + s * 0.02, cy - s * 0.42);
+      g.beginPath();
+      g.moveTo(cx + s * 0.02, cy - s * 0.42);
+      g.lineTo(cx + s * 0.38, cy - s * 0.12);
+      g.strokePath();
+      break;
     case 'gear': {
       const pts: Array<[number, number]> = [];
       const teeth = 8;

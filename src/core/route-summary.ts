@@ -1,4 +1,4 @@
-// What the start screen needs to know about a route, and its validation (AC-07). Stand-in for the route-schema
+// What the start screen needs to know about a route, and its validation (AC-07). Stand-in for the route-schema-draft
 // validator (roadmap step 11): when that lands, the summary is derived from the validated route instead.
 
 import type { DamageLevel, DamageZone } from './road-quality';

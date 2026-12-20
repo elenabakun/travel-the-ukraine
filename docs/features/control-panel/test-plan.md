@@ -19,7 +19,7 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | Contract | N/A: no backend and no event schema. The one agreed boundary, `Controls`, is covered by the unit tests of the resolver and the model | |
 | E2E | one full run in the built game: load, press start, shrink, 30 s of scripted driving, pause, resume | the project's scripted-browser run against the built game, failing on a console or page error |
 | Load | the numeric NFRs of spec §6: frame rate and press-to-reaction time | a scripted run in the built game plus one reading on a real phone |
-| Component | the views drawn from state: `InteriorView`, `Gauges`, `CurvatureReadout`, `CompactScreenView`, the pause window | the view is drawn from a fixed state in the built game and its drawn values and positions are asserted. States come from `screens.md` |
+| Component | the views drawn from state: `InteriorView`, `Gauges`, `CompactScreenView`, the pause window | the view is drawn from a fixed state in the built game and its drawn values and positions are asserted. States come from `screens.md` |
 | Visual-regression | desktop and phone screenshots of the panel | screenshots from the scripted run, compared by the owner with `visual-acceptance.md` V18–V24 and the interior reference images. There is no automatic baseline in this step |
 | E2E-through-UI | the flows of `ux-flows.md` driven with real key presses and scripted touches | the same scripted-browser run, desktop and phone layout |
 
@@ -29,7 +29,7 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 |---|---|---|---|
 | AC-01 | window ends exactly on the centre-screen place after 0.3 s | unit + e2e-through-UI | the end rectangle equals the place and the size of the compact screen. The panel is visible during the motion and the car reacts only after the end |
 | AC-01 | whole panel is drawn behind the shrinking window | visual-regression | a screenshot mid-shrink shows the full panel |
-| AC-01b | reduce motion fades in place in 0.15 s | unit + e2e-through-UI | no growth, the computer is in its place, controls and engine start only after the fade |
+| AC-01b | reduce motion fades in place in 0.15 s | unit + e2e-through-UI | no growth, the computer is in its place, controls work only after the fade |
 | AC-02 | controls and a second start press during the shrink are ignored | unit | the car does not react, the shrink is not restarted or doubled and the run begins once |
 | AC-03 | desktop panel shows every part in its place | component + visual-regression | the dark space, dashboard, instrument screen (speed, condition 100%), wheel, computer content, key hint, and no road, hole or touch control |
 | AC-03 | best time shows a dash before a first finish | unit | `РЕКОРД —:—` or `BEST —:—` |
@@ -37,7 +37,9 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-05 | gas raises the speed, release lets it fall to exactly zero | unit | the speed rises while held and then falls at the fixed rate to exactly 0 |
 | AC-05 | key hint fades after gas and steering were both used | unit + component | the hint is shown first and faded once both were used |
 | AC-06 | brake slows faster than coasting and stops at zero | unit | the speed falls faster than by coasting and never goes below 0 |
-| AC-07 | wheel ramps to the steering input in 0.15 s ± 0.05 s | unit | linear ramp with no jump. The curvature follows the smoothed value, and the saved sensitivity is not applied |
+| AC-06b | a long brake grows and stops the car when the 1 s sound ends | unit | from 100 and from 160 the speed is 0 exactly 1.5 s after the press and only falls, faster and faster, after 0.5 s; a short press and a start below 30 km/h keep the normal rate; a release ends the growth and the count starts again |
+| AC-07 | the wheel turns faster the longer the key is held | unit | a tap of 0.15 s gives 7 % of the lock, 0.5 s gives 35 %, 1 s the lock; the rate is 40 % lower at the top speed; the curvature follows the wheel, and the saved sensitivity is not applied |
+| AC-07b | release and counter-steering | unit | the wheel is back at the centre 0.5 s after the lock; the opposite key passes the centre and the hold counts from zero |
 | AC-07 | wheel turns right then left on key press | component + e2e-through-UI | the wheel rotation follows the steering |
 | AC-08 | brake wins over gas held together | unit | the speed falls |
 | AC-08 | opposite steering keys cancel | unit | steering is 0, the wheel returns to the centre and the curvature shows no turn |
@@ -51,7 +53,8 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-14 | curvature follows steering and speed | unit | zero when still or centred, grows in the steered direction with speed and never beyond ±1 |
 | AC-15 | same controls give the same result at 30 and 144 frames per second | unit | after 10 s the speed differs by at most 0.1 km/h and the curvature by at most 0.001 |
 | AC-15 | harder braking cannot break the bound | unit | the largest rate × step is at most 0.1 km/h |
-| AC-16 | engine start sound then idle at run begin | unit + e2e | the start sound is requested once at the end of the shrink, then the idle loop |
+| AC-16 | engine start sound then idle at the first gas press | unit + e2e | after the run begins there is no engine sound; the first gas press requests the start sound once, then the idle loop; later presses do not repeat it |
+| AC-16b | braking to a full stop silences the engine, the next gas press restarts it | unit | `engine-start.test.ts`: a braked stop resets the start; coasting, standing still and a silent car do not |
 | AC-16 | engine pitch rises with speed and is louder with gas held | unit | the engine rate increases with speed and the bus level is higher with gas than after release |
 | AC-17 | braking sound class follows the braking strength | unit | at 30 km/h or more and a brake held 0.5 s or longer: none for light, scrub for normal, quiet squeal for extreme |
 | AC-18 | muted game plays nothing | unit + e2e | no car sound is requested and the panel and car work as usual |
@@ -59,7 +62,9 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-19 | controls do nothing while a window is open or moving | unit | the phase machine blocks the car input in every phase except driving. No speed, wheel or sound changes |
 | AC-20 | a control held through the shrink counts only after release and re-press | unit | the run begins at zero speed with the wheel centred, and the held control counts only after the latch has seen it released |
 | AC-21 | pause triggers freeze the run and the sounds | unit + e2e-through-UI | the clock, speed and curvature stop, car sounds stop, driving controls do nothing and the window rolls out |
+| AC-21 | the pause window is the start screen with a main and a smaller restart button | unit + e2e-through-UI | the pause mode of the start-screen model has the buttons `start`, `restart`, `lang`, `sound`, `settings`; the restart button has the top and height of the small buttons of its row and is narrower than the main one; the built game shows both on desktop and phone |
 | AC-22 | resume rolls back and continues from the same values | unit + e2e-through-UI | the run continues only after the window has moved back, from the same values with controls released, and the engine restarts at the current speed |
+| AC-24 | «Почати знову» shows the start screen at once and drops the run | unit + e2e-through-UI | the phase becomes `start-open` with no move, the mode is `start`, the restart button is gone; «ПОЇХАЛИ!» then begins a run with speed 0 and a clock near 0, by mouse, touch and keys |
 | AC-23 | pause on the start screen does nothing | unit | no phase change and no pause window |
 
 ## Edge cases / error paths

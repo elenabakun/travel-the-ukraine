@@ -93,7 +93,7 @@ C4Context
 
 **Top strategic choices (the seeds for ADRs):**
 
-1. **Work out speed and curvature in `core` at a fixed step** — a pure `update(state, controls, dt)` in `src/core/drive.ts`, driven by a pure stepper at 0.004 s (a design-derived value, see R2), with the wheel smoothing inside it and the curvature computed from the smoothed wheel. Serves quality goal 1 and the road steps that will read the same values. → [ADR-0001](adr/0001-run-the-driving-model-in-core-at-a-fixed-step.md)
+1. **Work out speed and curvature in `core` at a fixed step** — a pure `update(state, controls, dt)` in `src/core/drive.ts`, driven by a pure stepper at 0.004 s (a design-derived value, see R2), with the growing wheel turn inside it and the curvature computed from the wheel. Serves quality goal 1 and the road steps that will read the same values. → [ADR-0001](adr/0001-run-the-driving-model-in-core-at-a-fixed-step.md)
 2. **Gate the car with one window-phase machine in the shell** — start-open, collapsing, driving, expanding, paused; the step loop, the input adapter and the sound mixer all read it; `core` never learns what a pause is. Serves quality goal 2. → [ADR-0002](adr/0002-gate-the-car-with-one-window-phase-machine-in-the-shell.md)
 3. **Play the car sounds through two buses and a limiter inside Phaser's audio graph** — pure sound rules in `core`, a thin mixer in the shell. Serves quality goal 3 and every later sound step. → [ADR-0003](adr/0003-route-car-sounds-through-engine-and-effects-buses-and-a-limiter-inside-phaser.md)
 4. **Draw the panel with a view that only reads state, in one `Race` scene** — the interior, the on-board computer and the input adapter live in one scene from game load, because the dashboard must already be visible behind the start window; `Boot` only preloads. Fixed by `docs/architecture-map.md` and `interior-ui.md` §7, so no ADR.
@@ -113,7 +113,7 @@ src/
 │   ├── drive.ts            new      Controls, DriveState, update(state, controls, dt), named constants
 │   ├── stepper.ts          new      fixed-step accumulator, SIM_STEP, frame cap
 │   └── car-sound.ts        new      engine rate, bus targets, braking class, pick-without-repeat
-├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.resume, the temporary-readout label
+├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.go, pause.restart
 └── game/
     ├── scenes/
     │   ├── Boot.ts         changed  preload only, then starts Race
@@ -121,7 +121,7 @@ src/
     │   └── Race.ts         new      the one scene: loop, interior, on-board computer, input, mixer
     ├── onboard/
     │   ├── model/window-phase.ts  new      grows out of collapse.ts (and collapse.test.ts): phases, triggers, car-input gate
-    │   ├── model/pause-window.ts  new      the pause window's one button and its keys
+    │   ├── model/pause-window.ts  new      the pause keys (Esc, P) and the press tracker; the pause window itself is the start screen in its pause mode
     │   ├── OnBoardComputer.ts     changed  owns the phase machine; no page-lifecycle listeners (Race.ts registers them once)
     │   ├── CompactScreenView.ts   new      run time, best-time dash, empty map, gear, music strip
     │   └── model/start-screen.ts, StartScreenView.ts, model/start-layout.ts   changed  use the phase machine; collapse target is the centre-screen place
@@ -131,7 +131,6 @@ src/
     │   ├── model/gauge-geometry.ts  new    arc angle, colour limits 96 and 128, rounding, 0–160 clamp
     │   ├── InteriorView.ts          new    layers back to front, wheel rotation, pressed pedals
     │   ├── Gauges.ts                new    the lit speed arc and the speed number
-    │   └── CurvatureReadout.ts      new    the temporary readout; deleted when the scene shows curvature
     ├── input/
     │   ├── model/resolve-controls.ts new   opposite steering cancels, held-control latch (brake over gas is `core`'s, ADR-0001)
     │   ├── model/touch-layout.ts     new   pad and pedal shapes, hit test, 70 CSS px floor
@@ -187,8 +186,9 @@ sequenceDiagram
     Shell-->>Player: ignored, and the press is remembered as held
     Shell->>Core: creates a fresh run state at zero speed, wheel centred
     Note over Shell: the window has finished shrinking and the car now accepts controls
-    Shell-->>Player: plays the engine start sound, then the idle engine
+    Note over Shell: the car stands in silence: the engine is not started (docs/engine-and-braking.md E1)
     Player->>Shell: releases gas and presses it again
+    Shell-->>Player: the first gas press plays the engine start sound, then the idle engine (E2)
     Shell->>Core: steps the model with gas held
     Core-->>Shell: speed, wheel, curvature and run time
     Shell-->>Player: redraws the panel and the engine rises in pitch
@@ -205,14 +205,14 @@ sequenceDiagram
     Shell->>Shell: resolves the raw state to one Controls value (steering cancel, latch)
     loop once for every fixed step that fits the frame time
         Shell->>Core: steps the driving model with the Controls
-        Core-->>Shell: the next state: speed, smoothed wheel, curvature, run time
+        Core-->>Shell: the next state: speed, wheel, curvature, run time
     end
     Shell->>Core: asks for the sound targets of that state
     Core-->>Shell: engine rate, engine bus level, braking class
-    Shell-->>Player: redraws the arc, the number, the wheel and the readout, and sets the engine pitch and level
+    Shell-->>Player: redraws the arc, the number and the wheel, and sets the engine pitch and level
 ```
 
-**Critical flow 3: pause and resume** (spec AC-09, AC-21, AC-22)
+**Critical flow 3: pause and resume** (spec AC-09, AC-21, AC-22, AC-24)
 
 ```mermaid
 sequenceDiagram
@@ -223,11 +223,14 @@ sequenceDiagram
     Shell->>Shell: switches the window phase to expanding, then paused
     Note over Shell: no more steps are taken, all car sounds stop, held controls count as released
     Shell-->>Player: the on-board computer rolls out into the pause window
-    Player->>Shell: presses Продовжити or the pause key
+    Note over Shell,Player: the pause window is the start screen with «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову»
+    Player->>Shell: presses «ПОЇХАЛИ ДАЛІ!» or the pause key
     Shell-->>Player: the window rolls back into its dashboard place
     Note over Shell: the phase becomes driving only when the window has finished moving
     Shell->>Core: continues from the same state with controls released
-    Shell-->>Player: the engine sound restarts at the current speed
+    Shell-->>Player: a running engine plays the idle sound again at the current speed; a silent engine stays silent until the first gas press (E8)
+    Player->>Shell: instead presses «Почати знову»
+    Shell->>Core: drops the run; the start screen is open at once with no animation, the engine is silent (AC-24, E9)
 ```
 
 **Critical flow 4: the panel behind the collapsing window, in the chosen language** (spec AC-01, AC-03, AC-04, AC-10)
@@ -290,7 +293,7 @@ sequenceDiagram
     Note over Shell,Core: persists nothing
 ```
 
-**Critical flow 6: keyboard driving, braking and steering rules** (spec AC-05 to AC-08)
+**Critical flow 6: keyboard driving, braking and steering rules** (spec AC-05 to AC-08, including AC-06b and AC-07b)
 
 ```mermaid
 sequenceDiagram
@@ -304,10 +307,15 @@ sequenceDiagram
         Shell->>Shell: the two steering values cancel and steering is centred
     end
     Shell->>Core: steps the model with the Controls at each fixed step
+    alt a steering key held
+        Core-->>Shell: the wheel turns the longer the key is held, slower at speed, up to the lock of 0.75 turns (AC-07, W2 to W4)
+    else the key released, or the opposite key pressed
+        Core-->>Shell: the wheel returns to the centre at a fixed rate; with the opposite key it then turns the other way, the hold counted from zero (AC-07b, W5, W6)
+    end
     alt gas held and brake not held
-        Core-->>Shell: speed rises, wheel ramps toward the key over 0.15 seconds
+        Core-->>Shell: speed rises
     else brake held, with or without gas
-        Core-->>Shell: the brake wins and speed falls faster, held at zero and never below
+        Core-->>Shell: the brake wins and speed falls faster, held at zero and never below; held 0.5 s above 30 km/h, the full brake grows the braking and stops the car 1 s later (AC-06b, B2 to B5)
     else neither gas nor brake held
         Core-->>Shell: speed falls slowly by itself until it is exactly zero
     end
@@ -353,7 +361,7 @@ sequenceDiagram
     participant Core as core
     Note over Shell,Core: precondition, the phase is driving
     Shell->>Core: steps with the frame time cut into whole fixed steps
-    Core-->>Shell: speed, smoothed wheel and curvature
+    Core-->>Shell: speed, wheel and curvature
     alt speed would pass 160
         Core-->>Shell: speed stays at 160 while gas is held
     else speed would pass below zero
@@ -364,7 +372,7 @@ sequenceDiagram
     else steering and speed above zero
         Core-->>Shell: curvature in the steered direction, within the hardest turn on both sides
     end
-    Shell-->>Player: shows the rounded whole-number speed, the arc lit up to it (green to 96, yellow to 128, red above) and the temporary turn readout
+    Shell-->>Player: shows the rounded whole-number speed, the arc lit up to it (green to 96, yellow to 128, red above)
     Note over Shell,Core: the same controls for the same time give the same values on a slow and a fast device
 ```
 
@@ -384,8 +392,10 @@ sequenceDiagram
     alt muted
         Note over Shell: no sound is played at any point and the car and panel work as usual
     else sound on
-        Note over Shell: the window has finished shrinking
-        Shell-->>Player: plays the engine start sound, then the idle engine
+        Note over Shell: the window has finished shrinking: the car stands in silence
+        Player->>Shell: presses the gas for the first time
+        Shell-->>Player: plays the engine start sound, then the idle engine (E2)
+        Note over Shell: when braking brings the car to a full stop the engine falls silent; the next gas press starts it again (E5)
         loop each frame while driving
             Shell->>Core: asks for the sound targets
             Core-->>Shell: engine rate, engine level, braking class
@@ -417,15 +427,22 @@ sequenceDiagram
     Player->>Browser: holds gas, then leaves the tab or the page loses focus
     Browser-->>Shell: blur or page hidden
     alt the phase is driving
-        Shell->>Shell: clears every held key and finger and starts the pause
+        Shell->>Shell: clears every held key and finger and starts the pause (a hidden page opens the window with no animation)
         Note over Shell,Core: no step is taken while away and all car sounds stop
         Player->>Shell: comes back
         Shell-->>Player: the pause window is already open
-        Player->>Shell: presses Продовжити
+        Player->>Shell: presses «ПОЇХАЛИ ДАЛІ!»
         Shell->>Core: continues from the same state with controls released
         Note over Shell: the held gas does not count and must be released and pressed again
-    else the phase is start-open, collapsing, expanding or paused
-        Shell->>Shell: changes nothing and opens no pause window
+    else the phase is collapsing or resuming
+        Shell->>Shell: clears every held key and finger and keeps the pause until the move ends
+        Note over Shell,Core: the car never gets control; the window rolls on into the pause window. A hidden page, also one that follows a blur (the usual order of a tab switch), ends the move at once and opens it
+        Player->>Shell: comes back
+        Shell-->>Player: the pause window is already open
+    else the phase is expanding
+        Shell->>Shell: clears every held key and finger; a blur changes nothing, a hidden page opens the pause window at once
+    else the phase is start-open or paused
+        Shell->>Shell: clears every held key and finger, changes no phase and opens no pause window
     end
     Note over Shell,Core: persists nothing
 ```
@@ -449,14 +466,15 @@ sequenceDiagram
 | AC-01b | flow 5, the reduce motion branch |
 | AC-02 | flows 1, 5, the start-button-again branch |
 | AC-03, AC-04 | flow 4 |
-| AC-05, AC-06, AC-07, AC-08 | flow 6 (the key-hint fade is its last step) |
+| AC-05, AC-06, AC-06b, AC-07, AC-07b, AC-08 | flow 6 (the key-hint fade is its last step) |
 | AC-09 | flow 10 (and flow 3) |
 | AC-10, AC-11 | flow 7 (layout in flow 4) |
 | AC-12, AC-13, AC-14, AC-15 | flow 8 (and flow 2) |
-| AC-16, AC-17, AC-18, AC-18b | flow 9 |
+| AC-16, AC-16b, AC-17, AC-18, AC-18b | flow 9 (AC-16b: the braked-to-stop note) |
 | AC-19, AC-20 | flow 5 (and flow 1) |
 | AC-21, AC-22 | flow 3 (AC-21 also flow 10) |
 | AC-23 | flow 10, the second branch |
+| AC-24 | flow 3 (the restart branch; the engine is silent, E9) |
 
 **Flagged for design (not changed here):**
 - Flows 7, 9 and 10 use a `web browser` participant (events, touches, audio gesture). §5 shows the browser only as an external system in the container view, so the participant is declared in those diagrams and not in a building block.
@@ -524,16 +542,15 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | R1. The bus routing sets `scene.sound.destination` before each sound is created, a Phaser internal that may change in an upgrade, and falls back to flat sound if the browser has no Web Audio | Medium | one function `createBuses(scene)` in `CarMixer.ts` holds all of it; re-test after any Phaser upgrade; log once if the manager is not the Web Audio one | Tech Lead |
-| R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound | Tech Lead |
-| R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, two masked arcs and a few texts (`interior-ui.md` §7) | Product owner |
-| R4. The tuning numbers (about 12 s to 100 km/h, about 4 s to brake 100 to 0, coasting, curvature = steering × speed ÷ 160) are proposals not yet played (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
-| R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts only in the `driving` phase, so the second request changes nothing | Tech Lead |
+| R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound. The long brake (AC-06b) peaks above this bound (up to about 295 km/h per second, 1.2 km/h per step from 160 km/h): during that one second two frame rates may show speeds up to one step apart, and the speed is 0 on both when it ends, so the 10 s frame-rate test (gas and steering) is unaffected | Tech Lead |
+| R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
+| R4. The tuning numbers (5 s to 100 km/h, 4 s to brake 100 to 0, the 1 s full brake, coasting, curvature = steering × speed ÷ 160, all in `docs/engine-and-braking.md` §5) may still need tuning in play (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
+| R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts in `driving` and is kept during the shrink and the roll-back; a second one changes nothing, except that a hidden page after a blur ends the move at once and opens the window; the window-phase tests cover each order | Tech Lead |
 | R6. Audio on iOS Safari starts only after a gesture and may suspend the context again after a page is hidden | Medium | the start press resumes the context (AC-18b); resume also resumes it; check on a real iPhone | Tech Lead |
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
-- The curvature readout is temporary: `CurvatureReadout.ts` is deleted when the scene reflects the curvature; its place is a spec §8 open question for `/sdd:screens control-panel`.
-- The pause window holds only «Продовжити»; settings, navigator tabs and the result are other roadmap steps.
+- The pause window is the start screen in its pause mode (main button «ПОЇХАЛИ ДАЛІ!», smaller «Почати знову»); settings, navigator tabs and the result are other roadmap steps.
 - The saved steering-sensitivity setting is not applied to the keyboard ramp (spec §8).
 - The map panel, warning line, road quality and best-run ring of the compact screen are drawn empty or as placeholders.
 - `docs/architecture-map.md` still lists «pause» among `core`'s duties; amend it when this feature ships.
@@ -544,8 +561,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 |---|---|
 | Control panel | the whole driving screen seen from the driver's seat: dark outside, dashboard with indicators, the on-board computer in its place, the wheel, and the key hint or touch controls (CONTEXT) |
 | Controls | the player's input at one moment as one value: steering −1 to +1, gas 0 to 1, brake 0 to 1, the same for keyboard and touch (CONTEXT) |
-| Curvature | how sharply the car turns, −1 to +1, worked out from the smoothed steering and the speed (CONTEXT) |
-| Curvature indicator | the temporary readout of the curvature, not part of the painted dashboard (CONTEXT) |
+| Curvature | how sharply the car turns, −1 to +1, worked out from the wheel and the speed (CONTEXT) |
 | Speed | kilometres per hour from 0 to 160, worked out from gas and brake over time (CONTEXT) |
 | On-board computer | the centre screen of the dashboard; it grows into the window for every menu (CONTEXT) |
 | Window | the on-board computer in the expanded state; while it is open the game is paused (CONTEXT) |

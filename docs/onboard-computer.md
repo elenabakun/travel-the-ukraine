@@ -18,7 +18,7 @@ All menus of the game live in this window. There are no separate menu scenes.
 - **Window** — the on-board computer in the expanded state.
 - **Tab** — one of the window's three pages shown during a run: Navigator, Music, Settings.
 - **Run** — one drive from the start (A) to the finish (B) or to a wrecked car (0%).
-- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema AC-22).
+- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema-draft AC-22).
 - **Default value** — a number to start with; it may be tuned without changing this spec.
 
 ## 1. Requirements
@@ -84,13 +84,15 @@ Everything drawn on the scene (dashboard, wheel, key hint, touch controls) stays
 - all game sounds stop (engine, noise, rattle, gravel, skid); only menu sounds play ([`sound-design.md`](sound-design.md) §10);
 - driving keys and touch controls do nothing.
 
-**Resume:** the button «Продовжити», `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues and the engine sound restarts at the current speed. Returning to a hidden page shows the paused window and never resumes by itself (B6).
+**Pause screen:** the pause window shows the start screen (§5): the same title, route card, goal, controls, language switch, sound button and settings button. Its main button reads «ПОЇХАЛИ ДАЛІ!» and resumes; next to it a smaller button «Почати знову» ends the run and returns to the start screen already open. Pause has no other content of its own until the tabs above exist.
+
+**Resume:** the button «ПОЇХАЛИ ДАЛІ!» (also `Enter` or `Space` while it is focused), `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues; a running engine plays again at the current speed and a silent one stays silent until the first gas press ([`engine-and-braking.md`](engine-and-braking.md) E8). Returning to a hidden page shows the paused window and never resumes by itself (B6).
 
 Pause is not available on the start and result screens (no run is going on there); `Esc` on them does nothing.
 
 ## 5. Start screen
 
-Shown at game load and after «Меню» on the result screen or «Вийти в меню» in the pause.
+Shown at game load, after «Меню» on the result screen and after «Почати знову» in the pause window (§4).
 
 | Area (desktop) | Content |
 |---|---|
@@ -99,7 +101,7 @@ Shown at game load and after «Меню» on the result screen or «Вийти �
 | Right | «Мета» and the goal sentence. «Керування»: the desktop key table ([`interior-ui.md`](interior-ui.md) §5.6, scaled to 82%); on the phone, two lines: «ліворуч — кермо, праворуч — педалі». |
 | Bottom | «ПОЇХАЛИ!» — the largest button, primary (accent yellow), with the play icon. Then the language switch УКР / ENG, the sound button (mute / unmute, §7.2) and the settings button. |
 
-- **«ПОЇХАЛИ!»** (also `Enter`): plays `ui-confirm`, collapses the window, then starts the run: the engine starts as specified in [`sound-design.md`](sound-design.md) §3 when the collapse ends. This press is the user gesture that lets the browser start audio; the audio context is resumed in its handler.
+- **«ПОЇХАЛИ!»** (also `Enter`): plays `ui-confirm`, collapses the window, then starts the run: the car stays silent and the engine starts at the first gas press ([`engine-and-braking.md`](engine-and-braking.md) E1, E2). This press is the user gesture that lets the browser start audio; the audio context is resumed in its handler.
 - **Settings button** opens the settings content (§7) in the window, with «Назад» in place of the left column; «Назад» or `Esc` returns to the start screen.
 - The route data gives the route names in both languages, the length and the hazards.
 - When more than one route exists, the route card becomes a choice of cards; that is outside this spec.
@@ -119,7 +121,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 ### 6.2 Road quality
 
-- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). It does not depend on the holes and humps of the route detail.
+- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). The word is drawn in bold `paper` text with a small dot before it in the colour above (`ROAD_WORD_DOT`); there is no coloured plate behind the word; only colours of the ui group of the palette are used. It does not depend on the holes and humps of the route detail.
 - The overall road word of the route is set by the share of the route's length in terrible zones: < 15% good, < 40% so-so, otherwise very bad (default values).
 - The map draws the part of the route **ahead of the player** with these colours over the marking colour; the driven part stays accent yellow.
 - The quality is computed once when the route is loaded (pure function in `core`).
@@ -149,11 +151,10 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 | Column | Desktop | Phone |
 |---|---|---|
-| Left | «Продовжити» (primary, play icon), «Почати заново» (restart icon), «Вийти в меню» (home icon); under them «Esc або P — пауза» in muted text | the same three buttons |
+| Left | «ПОЇХАЛИ ДАЛІ!» (primary, play icon), «Почати знову» (smaller); under them «Esc або P — пауза» in muted text | the same two buttons |
 | Right | «Звук»: master volume, «Двигун і удари» volume, «Музика» volume (inactive, marked «скоро»). «Керування»: steering sensitivity. «Менше руху на екрані» switch. «Мова» УКР / ENG | master volume, steering sensitivity, «Менше руху» switch, language |
 
-- **«Почати заново»:** the run restarts from A with 100% condition; the window collapses, and the run starts when the collapse ends.
-- **«Вийти в меню»:** the run is dropped (no result, no best time), and the window shows the start screen without collapsing.
+- **«ПОЇХАЛИ ДАЛІ!»** and **«Почати знову»** are the two buttons of the pause window (§4) with the same strings, look and behaviour: the first resumes the run; the second drops the run (no result, no best time) and shows the start screen at once, with no collapse. There is no third button: leaving to the start screen and restarting are the same action.
 - Every change takes effect at once and is saved (§7.4).
 
 ### 7.2 Sound
@@ -182,7 +183,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 ### 7.5 Keyboard and focus
 
 - `Tab` / `Shift+Tab` and the arrow keys move focus between controls; `Enter` or `Space` presses a button or toggles a switch; `←` / `→` change a focused slider by one step.
-- When the window opens, focus is on its primary button: «ПОЇХАЛИ!», «Продовжити» or «Ще раз». On the Navigator tab focus is on the tab itself.
+- When the window opens, focus is on its primary button: «ПОЇХАЛИ!» (start screen), «ПОЇХАЛИ ДАЛІ!» (the pause window and the Settings tab) or «Ще раз». On the Navigator tab focus is on the tab itself.
 - The focused control has a visible accent-yellow outline.
 - Menu sounds as in [`sound-design.md`](sound-design.md) §10: `ui-select` on focus move, `ui-click` on press, `ui-error` on an inactive control.
 
@@ -226,10 +227,8 @@ New keys, added to the string table of [`interior-ui.md`](interior-ui.md) §6.
 | `start.touchHint` | ліворуч — кермо, праворуч — педалі | left thumb: steer, right thumb: pedals |
 | `start.go` | ПОЇХАЛИ! | LET'S GO! |
 | `common.back` | Назад | Back |
-| `pause.title` | ПАУЗА | PAUSED |
-| `pause.resume` | Продовжити | Resume |
-| `pause.restart` | Почати заново | Restart |
-| `pause.quit` | Вийти в меню | Quit to menu |
+| `pause.go` | ПОЇХАЛИ ДАЛІ! | KEEP GOING! |
+| `pause.restart` | Почати знову | Start over |
 | `pause.keys` | Esc або P — пауза | Esc or P — pause |
 | `tab.nav` / `tab.music` / `tab.settings` | Навігатор / Музика / Налаштування | Navigator / Music / Settings |
 | `common.soon` | скоро | soon |

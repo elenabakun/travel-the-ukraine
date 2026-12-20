@@ -5,10 +5,11 @@ import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
-import { hex, UI } from '../ui/palette';
-import { COMPACT, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
-import { easeOutCubic } from './model/collapse';
-import type { KeyName, StartScreen, StartView, Tone } from './model/start-screen';
+import { hex, ROAD_WORD_DOT, ROAD_WORD_TEXT, UI } from '../ui/palette';
+import { collapseTarget, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
+import { easeOutCubic } from './model/window-phase';
+import { createPressTracker } from './model/pause-window';
+import type { KeyName, StartScreen, StartView } from './model/start-screen';
 
 const CAPTURED_KEYS = 'TAB,UP,DOWN,LEFT,RIGHT,SPACE,ENTER';
 const KEY_NAMES: Record<string, KeyName> = {
@@ -23,7 +24,6 @@ const KEY_NAMES: Record<string, KeyName> = {
   P: 'P',
 };
 
-const TONE_COLOR: Record<Tone, number> = { good: UI.ok, warn: UI.accent, bad: UI.danger };
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const shade = (c: number, f: number): number => {
   const ch = (v: number): number => Math.max(0, Math.min(255, Math.round(v * f)));
@@ -52,6 +52,8 @@ export class StartScreenView {
     private readonly scene: Scene,
     private readonly screen: StartScreen,
     private readonly profile: LayoutProfile,
+    /** A press on the main button of the pause mode has been released: the gesture that starts a suspended audio context again (AC-22, R6). */
+    private readonly onRelease: () => void = () => undefined,
   ) {
     this.win = WINDOW[profile];
     this.dim = scene.add.rectangle(0, 0, scene.scale.width, scene.scale.height, UI.dim, DIM_ALPHA).setOrigin(0, 0).setDepth(100);
@@ -68,7 +70,15 @@ export class StartScreenView {
     this.redraw();
   }
 
-  private readonly onPointer = (p: Input.Pointer): void => this.screen.pointerDown(p.x, p.y);
+  private readonly presses = createPressTracker();
+  private readonly onPointer = (p: Input.Pointer): void => {
+    const pause = this.screen.view().mode === 'pause';
+    const pressed = this.screen.pointerDown(p.x, p.y);
+    this.presses.press(pause && pressed === 'start');
+  };
+  private readonly onPointerUp = (): void => {
+    if (this.presses.release()) this.onRelease();
+  };
   private readonly onKey = (e: KeyboardEvent): void => {
     const name: KeyName | undefined = e.key === 'Tab' ? (e.shiftKey ? 'ShiftTab' : 'Tab') : KEY_NAMES[e.key];
     if (!name) return;
@@ -86,6 +96,8 @@ export class StartScreenView {
     if (this.inputOn) return;
     this.inputOn = true;
     this.scene.input.on('pointerdown', this.onPointer);
+    this.scene.input.on('pointerup', this.onPointerUp);
+    this.scene.input.on('pointerupoutside', this.onPointerUp);
     const kb = this.scene.input.keyboard;
     kb?.on('keydown', this.onKey);
     kb?.addCapture(CAPTURED_KEYS);
@@ -97,6 +109,8 @@ export class StartScreenView {
     if (!this.inputOn) return;
     this.inputOn = false;
     this.scene.input.off('pointerdown', this.onPointer);
+    this.scene.input.off('pointerup', this.onPointerUp);
+    this.scene.input.off('pointerupoutside', this.onPointerUp);
     const kb = this.scene.input.keyboard;
     kb?.off('keydown', this.onKey);
     kb?.removeCapture(CAPTURED_KEYS);
@@ -106,16 +120,24 @@ export class StartScreenView {
   /** Advances the collapse and redraws. */
   update(dtSeconds: number): void {
     this.screen.update(dtSeconds);
-    if (this.screen.phase() !== 'open') this.disableInput();
-    const shown = this.screen.phase() !== 'running';
+    const phase = this.screen.phase();
+    // The window takes keys and presses when it is open over the start or over a paused run, and at no other time.
+    if (phase === 'start-open' || phase === 'paused') this.enableInput();
+    else this.disableInput();
+    const moving = phase === 'collapsing' || phase === 'expanding' || phase === 'resuming';
+    const shown = phase === 'start-open' || phase === 'paused' || moving;
     this.dim.setVisible(shown);
     this.root.setVisible(shown);
     if (!shown) return;
     // Redraw only when something visible changed (language, mute, focus, page, best time); the collapse only moves the window.
     const key = JSON.stringify(this.screen.view(), (k, val: unknown) => (k === 'progress' ? undefined : val));
     if (key !== this.lastKey) this.redraw();
-    if (this.screen.phase() === 'collapsing') this.place(this.screen.view());
+    // While it moves the window is placed every frame; when a move ends it is placed once more at its resting size.
+    if (moving || phase !== this.lastPhase) this.place(this.screen.view());
+    this.lastPhase = phase;
   }
+
+  private lastPhase = '';
 
   private lastKey = '';
   private redraw(): void {
@@ -201,9 +223,16 @@ export class StartScreenView {
     this.label('route', v.routeLine ?? '', cx + cw * 0.05, cy + ch * 0.79, { size: ch * 0.09, color: UI.paper, bold: true, align: 'left', maxWidth: cw * 0.9 });
     this.label('best', v.bestLine ?? '', cx + cw * 0.05, cy + ch * 0.92, { size: ch * 0.075, color: UI.accent, bold: true, align: 'left', maxWidth: cw * 0.45 });
     if (v.roadWord) {
-      this.label('road', v.roadWord.text, cx + cw * 0.95, cy + ch * 0.92, { size: ch * 0.07, color: TONE_COLOR[v.roadWord.tone], align: 'left', maxWidth: cw * 0.4 });
+      const size = ch * 0.075;
+      const x = cx + cw * 0.95;
+      const y = cy + ch * 0.92;
+      this.label('road', v.roadWord.text, x, y, { size, color: ROAD_WORD_TEXT, bold: true, align: 'left', maxWidth: cw * 0.38 });
       const txt = this.texts.get('road')!;
       txt.setOrigin(1, 0.5);
+      // a small dot before the word, in the colour of the road quality
+      const rad = size * 0.28;
+      const dot = L({ x: x - txt.displayWidth - rad * 2.2 - rad, y: y - rad, w: rad * 2, h: rad * 2 });
+      g.fillStyle(ROAD_WORD_DOT[v.roadWord.tone], 1).fillCircle(dot.x + dot.w / 2, dot.y + dot.h / 2, dot.w / 2);
     }
   }
 
@@ -225,8 +254,7 @@ export class StartScreenView {
 
   private drawButtons(v: StartView, L: (r: Rect) => Rect): void {
     const g = this.g;
-    const lang = v.lang;
-    const label: Record<string, string> = { start: t(lang, 'start.go') };
+    const label: Record<string, string> = { start: v.labels.start, restart: v.labels.restart };
     for (const b of v.buttons) {
       const p = L(b.painted);
       const primary = b.id === 'start';
@@ -241,6 +269,8 @@ export class StartScreenView {
       else if (b.id === 'start') {
         drawIcon(g, 'play', p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.5, UI.ink, alpha);
         this.label('btn-start', label.start, p.x + p.h * 0.95 + this.win.x, p.y + p.h / 2 + this.win.y, { size: p.h * 0.42, color: UI.ink, bold: true, align: 'left', maxWidth: p.w - p.h * 1.2 });
+      } else if (b.id === 'restart') {
+        this.label('btn-restart', label.restart, p.x + p.w / 2 + this.win.x, p.y + p.h / 2 + this.win.y, { size: p.h * 0.4, color: UI.paper, bold: true, maxWidth: p.w * 0.88 });
       } else {
         const kind: IconKind = b.id === 'sound' ? (v.muted ? 'speakerMuted' : 'speaker') : 'gear';
         drawIcon(g, kind, p.x + p.w / 2, p.y + p.h / 2, p.h * 0.5, UI.paper, alpha);
@@ -263,7 +293,7 @@ export class StartScreenView {
 
   /** Moves the whole window from its rectangle toward the compact screen and fades the dimming (wireframe D). */
   private place(v: StartView): void {
-    const c = COMPACT[this.profile];
+    const c = collapseTarget(this.profile);
     const w = this.win;
     if (v.collapseMode === 'fade') {
       this.root.setScale(1).setPosition(w.x, w.y).setAlpha(1 - v.progress);

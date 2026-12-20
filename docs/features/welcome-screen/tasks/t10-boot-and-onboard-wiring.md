@@ -131,7 +131,7 @@ This task opens the window at game load and on return from a drive, begins the r
 
 `OnBoardComputer.ts` (roadmap step 8) and the race scene (steps 2–3) may not exist yet. If they do not, create a minimal `OnBoardComputer` with `openStart(animated)` and `onRunBegin` and a `startRun` stand-in that logs; do not invent the pause, result or settings content (other features).
 
-Today `src/main.ts` exports `WIDTH = 1600`, `HEIGHT = 900` and creates the game with them; `Boot.ts` is a placeholder that draws the title. Route loading and validation come from route-schema (`src/core/route/`, step 11); until it exists `Boot` passes a stand-in `ready` route from a small fixture.
+Today `src/main.ts` exports `WIDTH = 1600`, `HEIGHT = 900` and creates the game with them; `Boot.ts` is a placeholder that draws the title. Route loading and validation come from route-schema-draft (`src/core/route/`, step 11); until it exists `Boot` passes a stand-in `ready` route from a small fixture.
 
 **Fallback:** insufficient or contradicted by the code → read the named file in full ([spec.md](../spec.md) · [sad.md](../sad.md) · [screens.md](../screens.md) · [adr/](../adr/)) and follow it. Do not guess.
 

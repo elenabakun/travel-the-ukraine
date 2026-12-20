@@ -20,7 +20,7 @@
         "src/core/drive.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/drive-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
@@ -38,7 +38,7 @@
         "src/core/stepper.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/fixed-stepper.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
@@ -55,7 +55,7 @@
         "src/core/car-sound.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/car-sound-rules.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
@@ -81,7 +81,7 @@
         "src/game/onboard/model/collapse.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/window-phase-machine.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
@@ -104,7 +104,7 @@
         "src/game/onboard/model/collapse.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/start-collapse-target.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
@@ -125,7 +125,7 @@
         "src/game/input/model/resolve-controls.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/resolve-controls.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
@@ -144,7 +144,7 @@
         "src/game/input/model/touch-layout.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/touch-layout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
@@ -160,7 +160,7 @@
         "src/game/input/model/key-hint.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/key-hint-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
@@ -180,7 +180,7 @@
         "src/game/interior/model/gauge-geometry.test.ts"
       ],
       "file": "docs/features/control-panel/tasks/interior-layout-gauge-geometry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
@@ -196,7 +196,7 @@
         "src/content/i18n/en.json"
       ],
       "file": "docs/features/control-panel/tasks/panel-strings.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
@@ -218,7 +218,7 @@
         "src/game/interior/InteriorView.ts"
       ],
       "file": "docs/features/control-panel/tasks/interior-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
@@ -236,7 +236,7 @@
         "src/game/onboard/CompactScreenView.ts"
       ],
       "file": "docs/features/control-panel/tasks/compact-screen-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
@@ -257,7 +257,7 @@
         "src/game/interior/CurvatureReadout.ts"
       ],
       "file": "docs/features/control-panel/tasks/gauges-curvature-readout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
@@ -278,7 +278,7 @@
         "src/game/input/TouchInput.ts"
       ],
       "file": "docs/features/control-panel/tasks/keyboard-touch-input.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
@@ -298,7 +298,7 @@
         "src/game/audio/CarMixer.ts"
       ],
       "file": "docs/features/control-panel/tasks/car-mixer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",
@@ -327,7 +327,7 @@
         "src/main.ts"
       ],
       "file": "docs/features/control-panel/tasks/race-scene-wiring.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",
@@ -352,7 +352,7 @@
         "docs/architecture-map.md"
       ],
       "file": "docs/features/control-panel/tasks/pause-window-lifecycle.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",
@@ -376,7 +376,7 @@
         "src/game/scenes/Race.ts"
       ],
       "file": "docs/features/control-panel/tasks/sound-wiring.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",
@@ -398,7 +398,545 @@
         "scripts/e2e-start.mjs"
       ],
       "file": "docs/features/control-panel/tasks/scripted-run-checks.md",
-      "status": "todo"
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Scale the interior sprites to the layout places and fill the desktop band",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-10"
+      ],
+      "dod": "phone frames, pads and pedals are drawn at the layout size; the desktop dashboard reaches y 900; a pure test pins the display sizes",
+      "files_hint": [
+        "src/game/interior/InteriorView.ts",
+        "src/game/interior/model/interior-layout.ts",
+        "src/game/interior/model/interior-layout.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/interior-sprite-sizes.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Show the painted speed arc behind an angular mask",
+      "layer": "ui",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "gauge-arc-speed is loaded and revealed up to arcAngle(displaySpeed); speedColour is used or removed",
+      "files_hint": [
+        "src/game/interior/Gauges.ts",
+        "src/game/interior/InteriorView.ts",
+        "src/game/interior/model/gauge-geometry.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/speed-arc-sprite.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Keep a pause trigger that arrives during a window move",
+      "layer": "domain",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-21"
+      ],
+      "dod": "a blur or hidden page during the shrink or the roll-back pauses the run on entering driving; a hidden page opens the pause window with no animation; held inputs are always cleared",
+      "files_hint": [
+        "src/game/onboard/model/window-phase.ts",
+        "src/game/onboard/model/window-phase.test.ts",
+        "src/game/scenes/Race.ts",
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-during-move.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Sequence the car sounds in a pure model and fix the start timing",
+      "layer": "domain",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "the idle loop starts at most 1 s after a healthy start sound; start, mute, pause and resume sequencing are unit-tested; pause also stops the start sound and the scrub; G3 and limiter numbers are named constants with tests",
+      "files_hint": [
+        "src/core/car-sound.ts",
+        "src/core/car-sound.test.ts",
+        "src/game/audio/CarMixer.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/car-sound-sequence.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Resume the audio in the press, cap frames with FRAME_CAP and read the best time once",
+      "layer": "wiring",
+      "deps": [
+        "T22",
+        "T23"
+      ],
+      "acs": [
+        "AC-19",
+        "AC-22"
+      ],
+      "dod": "the audio context resumes inside the resume press; no literal 0.1 frame caps; no localStorage read per frame; pads and pedals are drawn from the resolved controls",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/audio/CarMixer.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/race-scene-cleanup.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Draw the music strip of the compact screen",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "the music strip has a dashed frame, a note icon and the text «місце під магнітолу» in muted text, from i18n in both languages",
+      "files_hint": [
+        "src/game/onboard/CompactScreenView.ts",
+        "src/content/i18n/uk.json",
+        "src/content/i18n/en.json"
+      ],
+      "file": "docs/features/control-panel/tasks/music-strip.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "Cover the pause paths and the reaction time in the scripted run",
+      "layer": "tests",
+      "deps": [
+        "T22",
+        "T24"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "the scripted run passes: compact-screen click, Continue click, Enter, blur alone, touch cancel, and 20 of 20 presses within 100 ms",
+      "files_hint": [
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/scripted-run-pause-paths.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Remove the leftovers and align the architecture map",
+      "layer": "domain",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-09"
+      ],
+      "dod": "no dangling comment, no unused held / onPaused / 'p' key; architecture-map.md says what Race registers",
+      "files_hint": [
+        "src/game/onboard/model/start-screen.ts",
+        "src/game/input/model/resolve-controls.ts",
+        "src/game/onboard/model/pause-window.ts",
+        "docs/architecture-map.md"
+      ],
+      "file": "docs/features/control-panel/tasks/review-leftovers.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Restore the speed arc: working mask and exact colour bands",
+      "layer": "ui",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-05"
+      ],
+      "dod": "the lit arc follows the speed in the browser (pixel check in the scripted run); colour bands via arcBands(speed) with GREEN_LIMIT=96 and YELLOW_LIMIT=128 as named constants with unit tests; the gauge-geometry.ts:10 comment is correct",
+      "files_hint": [
+        "src/game/interior/Gauges.ts",
+        "src/game/interior/model/gauge-geometry.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/speed-arc-bands.md",
+      "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Open the pause window at once when a hidden page follows a blur during a move",
+      "layer": "domain",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "an immediate pause trigger upgrades a pending pause and finishes the move; unit test: blur then hidden during collapsing ends in paused",
+      "files_hint": [
+        "src/game/onboard/model/window-phase.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/blur-then-hidden.md",
+      "status": "done"
+    },
+    {
+      "id": "T30",
+      "title": "Unlock the audio from a pointerup on the resume button",
+      "layer": "wiring",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-22"
+      ],
+      "dod": "unlockAudio() also runs from a pointerup (touchend) on the resume button; Esc path keeps working",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/onboard/PauseWindowView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/audio-unlock-pointerup.md",
+      "status": "done"
+    },
+    {
+      "id": "T31",
+      "title": "Scale the phone frame per axis and the pedals uniformly",
+      "layer": "ui",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-10"
+      ],
+      "dod": "the frame opening equals its place on both axes on the phone and desktop; pedals keep their painted proportions; the comment at interior-layout.ts:75 is correct; tests assert both",
+      "files_hint": [
+        "src/game/interior/model/interior-layout.ts",
+        "src/game/interior/InteriorView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/phone-frame-and-pedals.md",
+      "status": "done"
+    },
+    {
+      "id": "T32",
+      "title": "Align sad.md with the arc limits and the kept pause",
+      "layer": "domain",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "sad.md lines about the colour-limit constants, R5 and flow 10 match the code",
+      "files_hint": [
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/sad-drift.md",
+      "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "Speed up the gas: about 5 s to 100 km/h",
+      "layer": "domain",
+      "deps": [
+        "T32"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "GAS_RATE is 100/5 with a unit test; SAD R4 and spec §8 say so",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/faster-gas.md",
+      "status": "done"
+    },
+    {
+      "id": "T34",
+      "title": "Remove the temporary curvature readout",
+      "layer": "ui",
+      "deps": [
+        "T33"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-08"
+      ],
+      "dod": "no readout is drawn, no string, layout place or test is left for it; the curvature is still computed in core; spec, screens, flows, SAD and CONTEXT no longer describe it",
+      "files_hint": [
+        "src/game/interior/",
+        "src/game/scenes/Race.ts",
+        "src/content/i18n/"
+      ],
+      "file": "docs/features/control-panel/tasks/remove-curvature-readout.md",
+      "status": "done"
+    },
+    {
+      "id": "T35",
+      "title": "Make a long brake grow and stop the car when the brake sound ends",
+      "layer": "domain",
+      "deps": [
+        "T34"
+      ],
+      "acs": [
+        "AC-06b",
+        "AC-06"
+      ],
+      "dod": "holding the brake 0.5 s at 30 km/h or more grows the braking and the speed is 0 exactly 1 s later; shorter or slower presses keep the normal rate; unit tests; spec, sound design, test plan and SAD say so",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/brake-rules.ts",
+        "src/core/car-sound.ts",
+        "docs/sound-design.md"
+      ],
+      "file": "docs/features/control-panel/tasks/long-brake.md",
+      "status": "done"
+    },
+    {
+      "id": "T36",
+      "title": "Add the pause mode to the start-screen model: resume and restart buttons",
+      "layer": "domain",
+      "deps": [
+        "T35"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the start-screen model has a pause mode shown while the window is expanding, paused or resuming, with the main button resuming, a smaller restart button returning to the start screen, and the layout for both; unit tests",
+      "files_hint": [
+        "src/game/onboard/model/start-screen.ts",
+        "src/game/onboard/model/start-layout.ts",
+        "src/game/onboard/model/window-phase.ts",
+        "src/content/i18n/"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-model.md",
+      "status": "done"
+    },
+    {
+      "id": "T37",
+      "title": "Show the pause window with the start screen view and remove the one-button window",
+      "layer": "ui",
+      "deps": [
+        "T36"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the start screen view draws the pause mode and its expand and roll-back; the race scene wires resume and restart; the old pause window view and its button model are removed; unit tests green",
+      "files_hint": [
+        "src/game/onboard/StartScreenView.ts",
+        "src/game/onboard/OnBoardComputer.ts",
+        "src/game/scenes/Race.ts",
+        "src/game/onboard/PauseWindowView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-view.md",
+      "status": "done"
+    },
+    {
+      "id": "T38",
+      "title": "Cover the new pause screen in the scripted run and align the documents",
+      "layer": "tests",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the scripted run presses the new buttons by touch, mouse and keys and checks restart; screens, flows, test plan, SAD and architecture map describe the new pause screen",
+      "files_hint": [
+        "scripts/e2e-start.mjs",
+        "docs/features/control-panel/screens.md",
+        "docs/features/control-panel/test-plan.md",
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-run-and-docs.md",
+      "status": "done"
+    },
+    {
+      "id": "T40",
+      "title": "Replace the four menu sounds with generated soft ones",
+      "layer": "infra",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the menu sounds start from silence, are 110-450 ms long and end at exact zero; the Kenney interface-sounds credit is gone; the art build output is committed",
+      "files_hint": [
+        "prototypes/sound/synth_ui.py",
+        "public/assets/sounds/UI/",
+        "public/assets/sounds.json",
+        "public/assets/sounds/CREDITS.md"
+      ],
+      "file": "docs/features/control-panel/tasks/menu-sounds.md",
+      "status": "done"
+    },
+    {
+      "id": "T39",
+      "title": "Start the engine at the first gas press and silence it after a braked stop",
+      "layer": "shell",
+      "deps": [
+        "T35",
+        "T37"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-16b",
+        "AC-18b",
+        "AC-22"
+      ],
+      "dod": "a run begins in silence; the first gas press starts the engine; braking to a full stop silences it and the next gas press restarts it",
+      "files_hint": [
+        "src/game/audio/model/engine-start.ts",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/engine-start.md",
+      "status": "done"
+    },
+    {
+      "id": "T41",
+      "title": "Make the road word on the route card readable",
+      "layer": "ui",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-21"
+      ],
+      "dod": "the road word is bold, larger and has a contrast of at least 4.5 against the route card",
+      "files_hint": [
+        "src/game/ui/palette.ts",
+        "src/game/onboard/StartScreenView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/road-word-contrast.md",
+      "status": "done"
+    },
+    {
+      "id": "T42",
+      "title": "Make the wheel turn faster the longer the steering is held",
+      "layer": "domain",
+      "deps": [
+        "T35"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-07b",
+        "AC-08",
+        "AC-14"
+      ],
+      "dod": "the wheel turns up to 0.75 turns, faster with the hold, slower with the speed, returns at a fixed rate; the curvature stays within -1..1; the painted wheel turns by the same angle",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/game/interior/model/readouts.ts",
+        "docs/engine-and-braking.md"
+      ],
+      "file": "docs/features/control-panel/tasks/wheel-turns.md",
+      "status": "done"
+    },
+    {
+      "id": "T43",
+      "title": "Cover the engine start and silence in the scripted browser run",
+      "layer": "tests",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-16b",
+        "AC-18",
+        "AC-22"
+      ],
+      "dod": "the probe shows whether the engine was started and whether its idle loop plays; the scripted run checks silence after the shrink, the start at the first gas press, silence after a braked stop, silence after a resume before any gas and silence after «Почати знову»",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/audio/CarMixer.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/engine-e2e.md",
+      "status": "done"
+    },
+    {
+      "id": "T44",
+      "title": "Align AC-07 and the documents with the engine start and the wheel",
+      "layer": "domain",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-06b",
+        "AC-07",
+        "AC-07b",
+        "AC-16",
+        "AC-16b",
+        "AC-24"
+      ],
+      "dod": "AC-07 says the lock is reached after a 1 s hold at a standstill and slower at speed (W4); every document names the engine start at the first gas press and the hold-to-accelerate wheel; the SAD flows and the AC table, and ux-flows, carry AC-06b, AC-07b, AC-16b and AC-24",
+      "files_hint": [
+        "docs/features/control-panel/spec.md",
+        "docs/features/control-panel/sad.md",
+        "docs/features/control-panel/ux-flows.md",
+        "docs/features/control-panel/adr/",
+        "docs/onboard-computer.md",
+        "docs/engine-and-braking.md",
+        "docs/game-design.md",
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/review-docs-pass.md",
+      "status": "done"
+    },
+    {
+      "id": "T45",
+      "title": "Remove the unused wedge helper and the duplicate cancel test",
+      "layer": "domain",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-12"
+      ],
+      "dod": "litWedge and its tests are gone; the duplicate cancel test is removed or renamed to what it checks; the e2e comment no longer names «Продовжити»",
+      "files_hint": [
+        "src/game/interior/model/gauge-geometry.ts",
+        "src/game/interior/model/gauge-geometry.test.ts",
+        "src/core/drive.test.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/dead-code-pass.md",
+      "status": "done"
     }
   ]
 }
