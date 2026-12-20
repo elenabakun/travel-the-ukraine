@@ -31,6 +31,9 @@ export interface Preferences {
   subscribe(listener: () => void): void;
 }
 
+/** The level of the menu sounds, a share of the file's own level (owner, 2026-12-20: 30 % of what it was). */
+export const UI_SOUND_VOLUME = 0.3;
+
 export function createPreferences(deps: PreferencesDeps): Preferences {
   let record: Record<string, unknown> = {};
   try {

@@ -145,7 +145,7 @@ Sets: `START_HEALTHY` = `start-healthy-1`, `start-healthy-2`; `START_DAMAGED` = 
 
 | Action | Sound (defaults) |
 |---|---|
-| button press | `ui-click` |
+| button press | `ui-click` (all menu sounds play at 30 % of the file level: `UI_SOUND_VOLUME`) |
 | switching between items | `ui-select` |
 | starting a run | `ui-confirm` |
 | unavailable action | `ui-error` |

@@ -6,7 +6,7 @@ import type { Scene } from 'phaser';
 import type { RouteLoad } from './model/start-screen';
 import { createStartScreen, type StartScreen } from './model/start-screen';
 import { createWindowPhase, type WindowPhaseMachine } from './model/window-phase';
-import { createPreferences, type Preferences } from './model/preferences';
+import { createPreferences, UI_SOUND_VOLUME, type Preferences } from './model/preferences';
 import type { Lang } from '../../content/i18n';
 import { StartScreenView } from './StartScreenView';
 import type { LayoutProfile } from '../input/model/layout-profile';
@@ -39,7 +39,7 @@ export class OnBoardComputer {
       browserLanguage: () => navigator.language ?? '',
       audioUnlocked: () => !scene.sound.locked,
       onceUnlocked: (cb) => void scene.sound.once('unlocked', cb),
-      play: (name) => void scene.sound.play(name),
+      play: (name) => void scene.sound.play(name, { volume: UI_SOUND_VOLUME }),
     }));
     const applyMute = (): void => void (scene.sound.mute = preferences.muted());
     preferences.subscribe(applyMute);
