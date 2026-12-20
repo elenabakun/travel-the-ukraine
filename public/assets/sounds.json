@@ -396,25 +396,25 @@
       "id": "ui-click",
       "file": "sounds/UI/ui-click.mp3",
       "loop": false,
-      "duration_s": 0.1
+      "duration_s": 0.16
     },
     {
       "id": "ui-select",
       "file": "sounds/UI/ui-select.mp3",
       "loop": false,
-      "duration_s": 0.04
+      "duration_s": 0.11
     },
     {
       "id": "ui-confirm",
       "file": "sounds/UI/ui-confirm.mp3",
       "loop": false,
-      "duration_s": 0.29
+      "duration_s": 0.45
     },
     {
       "id": "ui-error",
       "file": "sounds/UI/ui-error.mp3",
       "loop": false,
-      "duration_s": 0.16
+      "duration_s": 0.34
     }
   ]
 }

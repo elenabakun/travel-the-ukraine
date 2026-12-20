@@ -13,3 +13,7 @@ The converted candidates are kept in `travel-art-prepared/sounds/candidates/`; s
 - `picks2.json`: the round-2 list for `conv.cjs` (change its input and output names). `ana.py`: duration, active time, share of energy below 150 Hz and spectral centroid, used to find dull "бух" sounds.
 - `spec/index.html` + `spec/sounds.js`: the interactive draft spec (owner's private artifact https://claude.ai/artifact/VbXdQQmqT2NTN8hDXQks55). Needs `spec/a/*.wav`: the round-1 files from `travel-art-prepared/sounds/candidates/a/` and the round-2 files converted to 22 050 Hz.
 - `synth3.py` + `picks3.json` (round 3): light-damage noises (exhaust hiss, valve ticks, belt whine) and loud clatter loops (engine knock, loose parts banging) for 10–20% condition; 2 s seamless loops.
+
+## Round 4 (2026-12-20): menu sounds
+
+- `synth_ui.py`: the four menu sounds (`ui-click`, `ui-select`, `ui-confirm`, `ui-error`), generated for this game. They replace the Kenney interface-sound picks of round 1, which began at full level in the first sample (a pop) and were only 40–100 ms long. Each new sound fades in over 4–6 ms like a soft marimba or wooden tap and fades out to exact zero. Run: `python3 synth_ui.py`; copy the four WAVs to `travel-art-prepared/sounds/final/UI/`, set their rows in its `manifest.json` (source `synth`) and run `npm run art`. They were checked by numbers only (start, end, length); the owner decides by ear.

@@ -781,6 +781,27 @@
       ],
       "file": "docs/features/control-panel/tasks/pause-mode-run-and-docs.md",
       "status": "todo"
+    },
+    {
+      "id": "T40",
+      "title": "Replace the four menu sounds with generated soft ones",
+      "layer": "infra",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the menu sounds start from silence, are 110-450 ms long and end at exact zero; the Kenney interface-sounds credit is gone; the art build output is committed",
+      "files_hint": [
+        "prototypes/sound/synth_ui.py",
+        "public/assets/sounds/UI/",
+        "public/assets/sounds.json",
+        "public/assets/sounds/CREDITS.md"
+      ],
+      "file": "docs/features/control-panel/tasks/menu-sounds.md",
+      "status": "done"
     }
   ]
 }

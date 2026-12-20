@@ -7,7 +7,6 @@ Recorded sounds used in the game (all CC0: attribution not required, given anywa
 | EZduzziteh | https://opengameart.org/content/motor-sound-effect | CC0 |
 | HaelDB | https://opengameart.org/content/dog-barking-mono | CC0 / OGA-BY 3.0 |
 | Kenney | https://kenney.nl/assets/impact-sounds | CC0 |
-| Kenney | https://kenney.nl/assets/interface-sounds | CC0 |
 | Ziph | https://opengameart.org/node/166538 | CC0 |
 | domasx2 | https://opengameart.org/content/racing-car-engine-sound-loops | CC0 |
 | looneybits | https://opengameart.org/node/93658 | CC0 |
