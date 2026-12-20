@@ -9,8 +9,7 @@ import { advance, FRAME_CAP } from '../../core/stepper';
 import { storage } from '../storage/browser-storage';
 import { CompactScreenView } from '../onboard/CompactScreenView';
 import { OnBoardComputer } from '../onboard/OnBoardComputer';
-import { PauseWindowView } from '../onboard/PauseWindowView';
-import { isPauseKey, PAUSE_BUTTON } from '../onboard/model/pause-window';
+import { isPauseKey } from '../onboard/model/pause-window';
 import type { RouteLoad } from '../onboard/model/start-screen';
 import { Gauges } from '../interior/Gauges';
 import { InteriorView } from '../interior/InteriorView';
@@ -37,7 +36,6 @@ export class Race extends Scene {
   private interior!: InteriorView;
   private gauges!: Gauges;
   private compact!: CompactScreenView;
-  private pauseView!: PauseWindowView;
   private mixer!: CarMixer;
   private keyboard!: KeyboardInput;
   private touch: TouchInput | null = null;
@@ -72,8 +70,10 @@ export class Race extends Scene {
     this.computer = new OnBoardComputer(this, this.route, this.profile, {
       onRunBegin: () => this.beginRun(),
       onResumed: () => this.onResumed(),
+      onResume: () => this.resume(),
+      onRestart: () => this.restart(),
+      onRelease: () => this.mixer.unlockAudio(),
     });
-    this.pauseView = new PauseWindowView(this, this.computer.window, this.profile, () => this.resume(), () => this.mixer.unlockAudio());
     // The page-lifecycle listeners are registered once, here, and feed the phase machine (ADR-0002). Returning to the page
     // never resumes the run (B6); only a player action does.
     window.addEventListener('blur', this.onLeave);
@@ -81,7 +81,6 @@ export class Race extends Scene {
     window.addEventListener('keydown', this.onPauseKey);
     this.events.once('shutdown', () => {
       this.keyboard.destroy();
-      this.pauseView.destroy();
       window.removeEventListener('blur', this.onLeave);
       document.removeEventListener('visibilitychange', this.onVisibility);
       window.removeEventListener('keydown', this.onPauseKey);
@@ -97,6 +96,8 @@ export class Race extends Scene {
         ...this.interior.probe(),
         ...this.gauges.probe(),
         audioState: this.mixer.contextState(),
+        ...this.computer.probe(),
+        canvasW: this.scale.width,
       });
     }
     this.game.events.emit('ready');
@@ -115,7 +116,6 @@ export class Race extends Scene {
   private readonly onPauseKey = (e: KeyboardEvent): void => {
     if (e.repeat) return;
     const name = e.code === 'Escape' ? 'Esc' : e.code === 'KeyP' ? 'P' : e.code;
-    if (this.computer.window.phase() === 'paused' && PAUSE_BUTTON.keys.includes(name)) return this.resume();
     if (!isPauseKey(name)) return;
     if (this.computer.window.phase() === 'paused') this.resume();
     else this.pause();
@@ -137,6 +137,17 @@ export class Race extends Scene {
     // This runs inside the resume key or press, the gesture a browser needs to start a suspended audio context again (AC-22, R6).
     this.mixer.unlockAudio();
     this.computer.window.requestResume({ reduceMotion: this.computer.reduceMotion() });
+  }
+
+  /** «Почати знову»: the run is gone and the start screen is open already; «ПОЇХАЛИ!» there begins a new run (AC-24). */
+  private restart(): void {
+    this.keyboard.clear();
+    this.touch?.clear();
+    this.resolver.release();
+    this.mixer.stopAll();
+    this.engineStarted = false;
+    this.state = initialDriveState();
+    this.rest = 0;
   }
 
   /** The shrink ended: a fresh state at zero speed with the wheel centred (AC-20). */
@@ -175,7 +186,6 @@ export class Race extends Scene {
     }
     this.keyHint.update(Math.min(dt, FRAME_CAP));
     this.render(pressedFrom(controls));
-    this.pauseView.update(this.computer.language());
   }
 
   private readBest(): number | null {

@@ -1,10 +1,10 @@
 // The on-board computer in its expanded start state: owns the start-screen model and view, binds the model's inputs
 // to the browser (storage, audio) and tells the game when the run begins (docs/onboard-computer.md §5).
-// Pause, settings, navigator and result are other features; only the start screen is here.
+// The pause window is the same screen in its pause mode. Settings, navigator and result are other features.
 
 import type { Scene } from 'phaser';
 import type { RouteLoad } from './model/start-screen';
-import { createStartScreen } from './model/start-screen';
+import { createStartScreen, type StartScreen } from './model/start-screen';
 import { createWindowPhase, type WindowPhaseMachine } from './model/window-phase';
 import { createPreferences, type Preferences } from './model/preferences';
 import type { Lang } from '../../content/i18n';
@@ -17,10 +17,17 @@ export interface OnBoardHooks {
   onRunBegin(): void;
   /** The window finished rolling back into its place after a pause: the run continues. */
   onResumed?(): void;
+  /** The main button of the pause window was pressed (the shell unlocks the audio and asks the machine to roll the window back). */
+  onResume(): void;
+  /** «Почати знову» was pressed: the run is gone and the start screen is open. */
+  onRestart(): void;
+  /** The press on the pause window's main button has been released. */
+  onRelease(): void;
 }
 
 export class OnBoardComputer {
   private readonly view: StartScreenView;
+  private readonly screen: StartScreen;
   /** The one window phase machine (ADR-0002); the race scene reads it and feeds it the pause triggers. */
   readonly window: WindowPhaseMachine;
   private readonly preferences: Preferences;
@@ -46,11 +53,20 @@ export class OnBoardComputer {
         preferences,
         settingsAvailable: false, // the settings content is another feature (AC-14: the gear is drawn inactive)
         window: this.window,
+        onResume: hooks.onResume,
+        onRestart: hooks.onRestart,
       },
       profile,
     );
-    this.view = new StartScreenView(scene, screen, profile);
+    this.screen = screen;
+    this.view = new StartScreenView(scene, screen, profile, hooks.onRelease);
     // No page-lifecycle listeners here: the race scene registers them once and feeds the machine (ADR-0002).
+  }
+
+  /** What the window shows now, for the scripted browser run (`?probe=1`); read-only. Rectangles are in game pixels. */
+  probe(): { screenMode: string; screenButtons: Record<string, { x: number; y: number; w: number; h: number }> } {
+    const v = this.screen.view();
+    return { screenMode: v.mode, screenButtons: Object.fromEntries(v.buttons.map((b) => [b.id, b.hit])) };
   }
 
   /** The interface language chosen on the start screen. */

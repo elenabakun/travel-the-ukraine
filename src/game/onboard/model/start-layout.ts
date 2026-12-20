@@ -49,7 +49,8 @@ export function startButtons(profile: LayoutProfile, mode: ScreenMode = 'start')
   const sq = bh * 0.84;
   // In the pause mode the main button gives room to the smaller «Почати знову» beside it.
   const start: Rect = { x: c.x + c.w * 0.04, y: by, w: c.w * (mode === 'pause' ? 0.34 : ph ? 0.5 : 0.48), h: bh };
-  const restart: Rect = { x: c.x + c.w * 0.4, y: by + bh * 0.2, w: c.w * 0.16, h: bh * 0.6 };
+  // The small button stands in the row of the language, sound and settings buttons: the same top and height.
+  const restart: Rect = { x: c.x + c.w * 0.4, y: by + bh * 0.08, w: c.w * 0.16, h: sq };
   const lang: Rect = { x: c.x + c.w * 0.58, y: by + bh * 0.08, w: c.w * 0.17, h: sq };
   const sound: Rect = { x: c.x + c.w * 0.77, y: by + bh * 0.08, w: sq, h: sq };
   const settings: Rect = { x: sound.x + bh * 0.98, y: sound.y, w: sq, h: sq };

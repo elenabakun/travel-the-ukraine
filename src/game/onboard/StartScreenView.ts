@@ -8,6 +8,7 @@ import { drawIcon, type IconKind } from '../ui/icons';
 import { hex, UI } from '../ui/palette';
 import { collapseTarget, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
 import { easeOutCubic } from './model/window-phase';
+import { createPressTracker } from './model/pause-window';
 import type { KeyName, StartScreen, StartView, Tone } from './model/start-screen';
 
 const CAPTURED_KEYS = 'TAB,UP,DOWN,LEFT,RIGHT,SPACE,ENTER';
@@ -52,6 +53,8 @@ export class StartScreenView {
     private readonly scene: Scene,
     private readonly screen: StartScreen,
     private readonly profile: LayoutProfile,
+    /** A press on the main button of the pause mode has been released: the gesture that starts a suspended audio context again (AC-22, R6). */
+    private readonly onRelease: () => void = () => undefined,
   ) {
     this.win = WINDOW[profile];
     this.dim = scene.add.rectangle(0, 0, scene.scale.width, scene.scale.height, UI.dim, DIM_ALPHA).setOrigin(0, 0).setDepth(100);
@@ -68,8 +71,14 @@ export class StartScreenView {
     this.redraw();
   }
 
+  private readonly presses = createPressTracker();
   private readonly onPointer = (p: Input.Pointer): void => {
-    this.screen.pointerDown(p.x, p.y);
+    const pause = this.screen.view().mode === 'pause';
+    const pressed = this.screen.pointerDown(p.x, p.y);
+    this.presses.press(pause && pressed === 'start');
+  };
+  private readonly onPointerUp = (): void => {
+    if (this.presses.release()) this.onRelease();
   };
   private readonly onKey = (e: KeyboardEvent): void => {
     const name: KeyName | undefined = e.key === 'Tab' ? (e.shiftKey ? 'ShiftTab' : 'Tab') : KEY_NAMES[e.key];
@@ -88,6 +97,8 @@ export class StartScreenView {
     if (this.inputOn) return;
     this.inputOn = true;
     this.scene.input.on('pointerdown', this.onPointer);
+    this.scene.input.on('pointerup', this.onPointerUp);
+    this.scene.input.on('pointerupoutside', this.onPointerUp);
     const kb = this.scene.input.keyboard;
     kb?.on('keydown', this.onKey);
     kb?.addCapture(CAPTURED_KEYS);
@@ -99,6 +110,8 @@ export class StartScreenView {
     if (!this.inputOn) return;
     this.inputOn = false;
     this.scene.input.off('pointerdown', this.onPointer);
+    this.scene.input.off('pointerup', this.onPointerUp);
+    this.scene.input.off('pointerupoutside', this.onPointerUp);
     const kb = this.scene.input.keyboard;
     kb?.off('keydown', this.onKey);
     kb?.removeCapture(CAPTURED_KEYS);
@@ -108,16 +121,24 @@ export class StartScreenView {
   /** Advances the collapse and redraws. */
   update(dtSeconds: number): void {
     this.screen.update(dtSeconds);
-    if (this.screen.phase() !== 'start-open') this.disableInput();
-    const shown = this.screen.phase() === 'start-open' || this.screen.phase() === 'collapsing';
+    const phase = this.screen.phase();
+    // The window takes keys and presses when it is open over the start or over a paused run, and at no other time.
+    if (phase === 'start-open' || phase === 'paused') this.enableInput();
+    else this.disableInput();
+    const moving = phase === 'collapsing' || phase === 'expanding' || phase === 'resuming';
+    const shown = phase === 'start-open' || phase === 'paused' || moving;
     this.dim.setVisible(shown);
     this.root.setVisible(shown);
     if (!shown) return;
     // Redraw only when something visible changed (language, mute, focus, page, best time); the collapse only moves the window.
     const key = JSON.stringify(this.screen.view(), (k, val: unknown) => (k === 'progress' ? undefined : val));
     if (key !== this.lastKey) this.redraw();
-    if (this.screen.phase() === 'collapsing') this.place(this.screen.view());
+    // While it moves the window is placed every frame; when a move ends it is placed once more at its resting size.
+    if (moving || phase !== this.lastPhase) this.place(this.screen.view());
+    this.lastPhase = phase;
   }
+
+  private lastPhase = '';
 
   private lastKey = '';
   private redraw(): void {
@@ -227,8 +248,7 @@ export class StartScreenView {
 
   private drawButtons(v: StartView, L: (r: Rect) => Rect): void {
     const g = this.g;
-    const lang = v.lang;
-    const label: Record<string, string> = { start: t(lang, 'start.go') };
+    const label: Record<string, string> = { start: v.labels.start, restart: v.labels.restart };
     for (const b of v.buttons) {
       const p = L(b.painted);
       const primary = b.id === 'start';
@@ -243,6 +263,8 @@ export class StartScreenView {
       else if (b.id === 'start') {
         drawIcon(g, 'play', p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.5, UI.ink, alpha);
         this.label('btn-start', label.start, p.x + p.h * 0.95 + this.win.x, p.y + p.h / 2 + this.win.y, { size: p.h * 0.42, color: UI.ink, bold: true, align: 'left', maxWidth: p.w - p.h * 1.2 });
+      } else if (b.id === 'restart') {
+        this.label('btn-restart', label.restart, p.x + p.w / 2 + this.win.x, p.y + p.h / 2 + this.win.y, { size: p.h * 0.4, color: UI.paper, bold: true, maxWidth: p.w * 0.88 });
       } else {
         const kind: IconKind = b.id === 'sound' ? (v.muted ? 'speakerMuted' : 'speaker') : 'gear';
         drawIcon(g, kind, p.x + p.w / 2, p.y + p.h / 2, p.h * 0.5, UI.paper, alpha);

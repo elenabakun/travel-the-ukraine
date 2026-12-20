@@ -43,7 +43,7 @@
 | T34 | Remove the temporary curvature readout | ui | Product owner | S | T33 | done | COMMIT |
 | T35 | Make a long brake grow and stop the car when the brake sound ends | domain | Product owner | S | T34 | done | COMMIT |
 | T36 | Add the pause mode to the start-screen model: resume and restart buttons | domain | Product owner | M | T35 | done | COMMIT |
-| T37 | Show the pause window with the start screen view and remove the one-button window | ui | Product owner | M | T36 | todo | — |
+| T37 | Show the pause window with the start screen view and remove the one-button window | ui | Product owner | M | T36 | done | COMMIT |
 | T38 | Cover the new pause screen in the scripted run and align the documents | tests | Product owner | M | T37 | todo | — |
 
 **Total:** 38 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).

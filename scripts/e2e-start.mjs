@@ -69,6 +69,16 @@ const reactionMs = (p, ready) =>
   );
 const fps = (p) => p.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => (performance.now() - t0 < 1000 ? (n++, requestAnimationFrame(f)) : res(n)); f(); }));
 const px = (p, x, y) => p.mouse.click(x, y);
+/** The page position of the centre of a button of the on-board computer's window, from the probe (game pixels → page pixels). */
+const btnPos = (p, id) =>
+  p.evaluate((id) => {
+    const s = window.__travel();
+    const b = s.screenButtons[id];
+    if (!b) return null;
+    const r = document.querySelector('canvas').getBoundingClientRect();
+    const k = r.width / s.canvasW;
+    return { x: r.left + (b.x + b.w / 2) * k, y: r.top + (b.y + b.h / 2) * k };
+  }, id);
 // 1 keyboard start
 let p = await open('?layout=desktop');
 await p.keyboard.press('Enter');
@@ -297,10 +307,11 @@ await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
 await p.touchscreen.tap(592, 327);
 ok(await waitPhase(p, 'paused'), 'AC-21: a touch on the on-board computer opens the pause window');
 await p.evaluate(() => (window.__travelAudio ? window.__travelAudio.suspend() : null)); // the browser suspended the audio while the window was open
-await p.touchscreen.tap(422, 195);
-ok(await waitPhase(p, 'driving'), 'AC-22: a touch on «Продовжити» resumes');
+const goTouch = await btnPos(p, 'start');
+await p.touchscreen.tap(goTouch.x, goTouch.y);
+ok(await waitPhase(p, 'driving'), 'AC-22: a touch on «ПОЇХАЛИ ДАЛІ!» resumes');
 await sleep(300);
-ok((await probe(p)).audioState === 'running', `AC-22: the audio runs again after the touch on «Продовжити» (${(await probe(p)).audioState}; the iPhone itself is checked by hand, R6)`);
+ok((await probe(p)).audioState === 'running', `AC-22: the audio runs again after the touch on «ПОЇХАЛИ ДАЛІ!» (${(await probe(p)).audioState}; the iPhone itself is checked by hand, R6)`);
 ok(noErrors(p), 'phone: no console errors in the pause paths');
 await p.close();
 // 16d AC-21, AC-22: the other ways to pause and to resume (desktop)
@@ -308,8 +319,9 @@ p = await open('?layout=desktop');
 await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
 await p.mouse.click(1340, 755);
 ok(await waitPhase(p, 'paused'), 'AC-21: a click on the on-board computer opens the pause window');
-await p.mouse.click(800, 450);
-ok(await waitPhase(p, 'driving'), 'AC-22: a click on «Продовжити» resumes');
+const goClick = await btnPos(p, 'start');
+await p.mouse.click(goClick.x, goClick.y);
+ok(await waitPhase(p, 'driving'), 'AC-22: a click on «ПОЇХАЛИ ДАЛІ!» resumes');
 await p.mouse.click(1492, 843);
 ok(await waitPhase(p, 'paused'), 'AC-21: a click on the gear icon opens the pause window');
 await p.keyboard.press('Enter');
@@ -331,6 +343,34 @@ st = await p.evaluate(() => {
 ok(st.phase === 'paused', `AC-09: a hidden page opens the pause window at once, not after a move (phase ${st.phase})`);
 ok(noErrors(p), 'desktop: no console errors in the pause paths');
 await p.close();
+// 16h AC-21, AC-22, AC-24: the pause window is the start screen with «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову»
+for (const layout of ['desktop', 'phone']) {
+  const phone = layout === 'phone';
+  p = await open(`?layout=${layout}`, phone ? { w: 844, h: 390, touch: true } : {});
+  const press = async (id) => { const b = await btnPos(p, id); if (phone) await p.touchscreen.tap(b.x, b.y); else await p.mouse.click(b.x, b.y); };
+  if (phone) await p.touchscreen.tap(200, 335); else await p.keyboard.press('Enter');
+  await waitPhase(p, 'driving');
+  await p.keyboard.down('KeyW'); await sleep(900); await p.keyboard.up('KeyW');
+  await p.keyboard.press('Escape');
+  await waitPhase(p, 'paused');
+  await sleep(200);
+  st = await probe(p);
+  ok(st.screenMode === 'pause' && !!st.screenButtons.start && !!st.screenButtons.restart && !!st.screenButtons.lang, `AC-21 ${layout}: the pause window is the start screen with a main and a restart button (${Object.keys(st.screenButtons)})`);
+  ok(st.screenButtons.restart.w < st.screenButtons.start.w, `AC-21 ${layout}: the restart button is smaller than the main one`);
+  await p.screenshot({ path: `shots/e2e-paused-${layout}.png` });
+  await press('restart');
+  ok(await waitPhase(p, 'start-open', 3000), `AC-24 ${layout}: «Почати знову» shows the start screen at once`);
+  st = await probe(p);
+  ok(st.screenMode === 'start' && !st.screenButtons.restart, `AC-24 ${layout}: it is the start screen again (mode ${st.screenMode})`);
+  await sleep(300);
+  await press('start');
+  ok(await waitPhase(p, 'driving'), `AC-24 ${layout}: «ПОЇХАЛИ!» begins a new run`);
+  await sleep(300);
+  st = await probe(p);
+  ok(st.speed === 0 && st.runSeconds < 1.5, `AC-24 ${layout}: the new run starts from zero (speed ${st.speed}, clock ${st.runSeconds.toFixed(2)})`);
+  ok(noErrors(p), `${layout}: no console errors on restart`);
+  await p.close();
+}
 // 16e AC-09: losing focus during the shrink: the run never starts while the Player is away
 p = await open('?layout=desktop');
 await p.keyboard.press('Enter');

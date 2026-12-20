@@ -44,6 +44,15 @@ describe('button layout in the pause mode (AC-21, AC-24)', () => {
     expect(contains(r.hit, r.painted.x + r.painted.w / 2, r.painted.y + r.painted.h / 2)).toBe(true);
   });
 
+  it.each(['desktop', 'phone'] as const)('%s: the restart button has the same top and height as the language, sound and settings buttons of its row', (profile) => {
+    const b = startButtons(profile, 'pause');
+    for (const id of ['lang', 'sound', 'settings'] as const) {
+      expect(b.restart.painted.y).toBeCloseTo(b[id].painted.y, 6);
+      expect(b.restart.painted.h).toBeCloseTo(b[id].painted.h, 6);
+    }
+    expect(b.restart.painted.h).toBeLessThan(b.start.painted.h);
+  });
+
   it('the start mode is unchanged', () => {
     expect(startButtons('desktop', 'start')).toEqual(startButtons('desktop'));
   });

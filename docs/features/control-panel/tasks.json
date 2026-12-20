@@ -758,7 +758,7 @@
         "src/game/onboard/PauseWindowView.ts"
       ],
       "file": "docs/features/control-panel/tasks/pause-mode-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T38",
