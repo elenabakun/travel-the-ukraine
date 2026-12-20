@@ -113,7 +113,7 @@ src/
 │   ├── drive.ts            new      Controls, DriveState, update(state, controls, dt), named constants
 │   ├── stepper.ts          new      fixed-step accumulator, SIM_STEP, frame cap
 │   └── car-sound.ts        new      engine rate, bus targets, braking class, pick-without-repeat
-├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.resume
+├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.go, pause.restart
 └── game/
     ├── scenes/
     │   ├── Boot.ts         changed  preload only, then starts Race
@@ -121,7 +121,7 @@ src/
     │   └── Race.ts         new      the one scene: loop, interior, on-board computer, input, mixer
     ├── onboard/
     │   ├── model/window-phase.ts  new      grows out of collapse.ts (and collapse.test.ts): phases, triggers, car-input gate
-    │   ├── model/pause-window.ts  new      the pause window's one button and its keys
+    │   ├── model/pause-window.ts  new      the pause keys (Esc, P) and the press tracker; the pause window itself is the start screen in its pause mode
     │   ├── OnBoardComputer.ts     changed  owns the phase machine; no page-lifecycle listeners (Race.ts registers them once)
     │   ├── CompactScreenView.ts   new      run time, best-time dash, empty map, gear, music strip
     │   └── model/start-screen.ts, StartScreenView.ts, model/start-layout.ts   changed  use the phase machine; collapse target is the centre-screen place
@@ -186,8 +186,9 @@ sequenceDiagram
     Shell-->>Player: ignored, and the press is remembered as held
     Shell->>Core: creates a fresh run state at zero speed, wheel centred
     Note over Shell: the window has finished shrinking and the car now accepts controls
-    Shell-->>Player: plays the engine start sound, then the idle engine
+    Note over Shell: the car stands in silence: the engine is not started (docs/engine-and-braking.md E1)
     Player->>Shell: releases gas and presses it again
+    Shell-->>Player: the first gas press plays the engine start sound, then the idle engine (E2)
     Shell->>Core: steps the model with gas held
     Core-->>Shell: speed, wheel, curvature and run time
     Shell-->>Player: redraws the panel and the engine rises in pitch
@@ -222,11 +223,14 @@ sequenceDiagram
     Shell->>Shell: switches the window phase to expanding, then paused
     Note over Shell: no more steps are taken, all car sounds stop, held controls count as released
     Shell-->>Player: the on-board computer rolls out into the pause window
-    Player->>Shell: presses Продовжити or the pause key
+    Note over Shell,Player: the pause window is the start screen with «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову»
+    Player->>Shell: presses «ПОЇХАЛИ ДАЛІ!» or the pause key
     Shell-->>Player: the window rolls back into its dashboard place
     Note over Shell: the phase becomes driving only when the window has finished moving
     Shell->>Core: continues from the same state with controls released
-    Shell-->>Player: the engine sound restarts at the current speed
+    Shell-->>Player: a running engine plays the idle sound again at the current speed; a silent engine stays silent until the first gas press (E8)
+    Player->>Shell: instead presses «Почати знову»
+    Shell->>Core: drops the run; the start screen is open at once with no animation, the engine is silent (AC-24, E9)
 ```
 
 **Critical flow 4: the panel behind the collapsing window, in the chosen language** (spec AC-01, AC-03, AC-04, AC-10)
@@ -383,8 +387,10 @@ sequenceDiagram
     alt muted
         Note over Shell: no sound is played at any point and the car and panel work as usual
     else sound on
-        Note over Shell: the window has finished shrinking
-        Shell-->>Player: plays the engine start sound, then the idle engine
+        Note over Shell: the window has finished shrinking: the car stands in silence
+        Player->>Shell: presses the gas for the first time
+        Shell-->>Player: plays the engine start sound, then the idle engine (E2)
+        Note over Shell: when braking brings the car to a full stop the engine falls silent; the next gas press starts it again (E5)
         loop each frame while driving
             Shell->>Core: asks for the sound targets
             Core-->>Shell: engine rate, engine level, braking class
@@ -420,7 +426,7 @@ sequenceDiagram
         Note over Shell,Core: no step is taken while away and all car sounds stop
         Player->>Shell: comes back
         Shell-->>Player: the pause window is already open
-        Player->>Shell: presses Продовжити
+        Player->>Shell: presses «ПОЇХАЛИ ДАЛІ!»
         Shell->>Core: continues from the same state with controls released
         Note over Shell: the held gas does not count and must be released and pressed again
     else the phase is collapsing or resuming
@@ -532,13 +538,13 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | R1. The bus routing sets `scene.sound.destination` before each sound is created, a Phaser internal that may change in an upgrade, and falls back to flat sound if the browser has no Web Audio | Medium | one function `createBuses(scene)` in `CarMixer.ts` holds all of it; re-test after any Phaser upgrade; log once if the manager is not the Web Audio one | Tech Lead |
 | R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound. The long brake (AC-06b) peaks above this bound (up to about 295 km/h per second, 1.2 km/h per step from 160 km/h): during that one second two frame rates may show speeds up to one step apart, and the speed is 0 on both when it ends, so the 10 s frame-rate test (gas and steering) is unaffected | Tech Lead |
 | R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
-| R4. The tuning numbers (about 5 s to 100 km/h, about 4 s to brake 100 to 0, coasting, curvature = steering × speed ÷ 160) are proposals not yet played (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
+| R4. The tuning numbers (5 s to 100 km/h, 4 s to brake 100 to 0, the 1 s full brake, coasting, curvature = steering × speed ÷ 160, all in `docs/engine-and-braking.md` §4) may still need tuning in play (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
 | R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts in `driving` and is kept during the shrink and the roll-back; a second one changes nothing, except that a hidden page after a blur ends the move at once and opens the window; the window-phase tests cover each order | Tech Lead |
 | R6. Audio on iOS Safari starts only after a gesture and may suspend the context again after a page is hidden | Medium | the start press resumes the context (AC-18b); resume also resumes it; check on a real iPhone | Tech Lead |
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
-- The pause window holds only «Продовжити»; settings, navigator tabs and the result are other roadmap steps.
+- The pause window is the start screen in its pause mode (main button «ПОЇХАЛИ ДАЛІ!», smaller «Почати знову»); settings, navigator tabs and the result are other roadmap steps.
 - The saved steering-sensitivity setting is not applied to the keyboard ramp (spec §8).
 - The map panel, warning line, road quality and best-run ring of the compact screen are drawn empty or as placeholders.
 - `docs/architecture-map.md` still lists «pause» among `core`'s duties; amend it when this feature ships.

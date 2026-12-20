@@ -5,11 +5,11 @@ import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
-import { hex, ROAD_WORD_COLOR, UI } from '../ui/palette';
+import { hex, ROAD_WORD_DOT, ROAD_WORD_TEXT, UI } from '../ui/palette';
 import { collapseTarget, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
 import { easeOutCubic } from './model/window-phase';
 import { createPressTracker } from './model/pause-window';
-import type { KeyName, StartScreen, StartView, Tone } from './model/start-screen';
+import type { KeyName, StartScreen, StartView } from './model/start-screen';
 
 const CAPTURED_KEYS = 'TAB,UP,DOWN,LEFT,RIGHT,SPACE,ENTER';
 const KEY_NAMES: Record<string, KeyName> = {
@@ -24,7 +24,6 @@ const KEY_NAMES: Record<string, KeyName> = {
   P: 'P',
 };
 
-const TONE_COLOR: Record<Tone, number> = ROAD_WORD_COLOR;
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const shade = (c: number, f: number): number => {
   const ch = (v: number): number => Math.max(0, Math.min(255, Math.round(v * f)));
@@ -224,9 +223,16 @@ export class StartScreenView {
     this.label('route', v.routeLine ?? '', cx + cw * 0.05, cy + ch * 0.79, { size: ch * 0.09, color: UI.paper, bold: true, align: 'left', maxWidth: cw * 0.9 });
     this.label('best', v.bestLine ?? '', cx + cw * 0.05, cy + ch * 0.92, { size: ch * 0.075, color: UI.accent, bold: true, align: 'left', maxWidth: cw * 0.45 });
     if (v.roadWord) {
-      this.label('road', v.roadWord.text, cx + cw * 0.95, cy + ch * 0.92, { size: ch * 0.085, color: TONE_COLOR[v.roadWord.tone], bold: true, align: 'left', maxWidth: cw * 0.4 });
+      const size = ch * 0.075;
+      const x = cx + cw * 0.95;
+      const y = cy + ch * 0.92;
+      this.label('road', v.roadWord.text, x, y, { size, color: ROAD_WORD_TEXT, bold: true, align: 'left', maxWidth: cw * 0.38 });
       const txt = this.texts.get('road')!;
       txt.setOrigin(1, 0.5);
+      // a small dot before the word, in the colour of the road quality
+      const rad = size * 0.28;
+      const dot = L({ x: x - txt.displayWidth - rad * 2.2 - rad, y: y - rad, w: rad * 2, h: rad * 2 });
+      g.fillStyle(ROAD_WORD_DOT[v.roadWord.tone], 1).fillCircle(dot.x + dot.w / 2, dot.y + dot.h / 2, dot.w / 2);
     }
   }
 

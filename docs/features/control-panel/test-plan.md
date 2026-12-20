@@ -61,7 +61,9 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-19 | controls do nothing while a window is open or moving | unit | the phase machine blocks the car input in every phase except driving. No speed, wheel or sound changes |
 | AC-20 | a control held through the shrink counts only after release and re-press | unit | the run begins at zero speed with the wheel centred, and the held control counts only after the latch has seen it released |
 | AC-21 | pause triggers freeze the run and the sounds | unit + e2e-through-UI | the clock, speed and curvature stop, car sounds stop, driving controls do nothing and the window rolls out |
+| AC-21 | the pause window is the start screen with a main and a smaller restart button | unit + e2e-through-UI | the pause mode of the start-screen model has the buttons `start`, `restart`, `lang`, `sound`, `settings`; the restart button has the top and height of the small buttons of its row and is narrower than the main one; the built game shows both on desktop and phone |
 | AC-22 | resume rolls back and continues from the same values | unit + e2e-through-UI | the run continues only after the window has moved back, from the same values with controls released, and the engine restarts at the current speed |
+| AC-24 | «Почати знову» shows the start screen at once and drops the run | unit + e2e-through-UI | the phase becomes `start-open` with no move, the mode is `start`, the restart button is gone; «ПОЇХАЛИ!» then begins a run with speed 0 and a clock near 0, by mouse, touch and keys |
 | AC-23 | pause on the start screen does nothing | unit | no phase change and no pause window |
 
 ## Edge cases / error paths

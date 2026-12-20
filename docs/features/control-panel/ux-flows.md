@@ -21,7 +21,7 @@ updated_at: "2026-12-19"
 |---|---|---|---|---|
 | SCR-01 | Start screen (window, expanded) | Greet, show the route, start the run | Game load | Start press → SCR-02 |
 | SCR-02 | Control panel (driving) | Dashboard in the dark with the on-board computer in its place; the Player drives | The window of SCR-01 or SCR-03 has shrunk into place | Pause trigger → SCR-03 |
-| SCR-03 | Pause window (window, expanded) | Freeze the run; offer «Продовжити» | Pause key, tap on the computer or its gear, hidden tab, lost focus | Resume → SCR-02 |
+| SCR-03 | Pause window (window, expanded): the start screen with «ПОЇХАЛИ ДАЛІ!» and «Почати знову» | Freeze the run; offer to go on or to start over | Pause key, tap on the computer or its gear, hidden tab, lost focus | Resume → SCR-02; «Почати знову» → SCR-01 |
 
 ## Flows
 
@@ -37,10 +37,10 @@ flowchart TD
     C -->|"any control or start pressed again"| F["Ignored, run still begins once"]
     D -->|"any control or start pressed again"| F
     F --> E
-    E --> G["Engine start sound, controls accepted"]
+    E --> G["Controls accepted, the car stands in silence"]
 ```
 
-The Player presses the start button or the confirm key on the start screen. With motion on, the window shrinks in 0.3 seconds onto the dashboard's centre-screen place while the whole control panel is already visible behind it. With «Reduce motion» it fades in place in 0.15 seconds and the computer is then in its place. Anything pressed during the move is ignored and the run begins once, at the end, with the engine start sound.
+The Player presses the start button or the confirm key on the start screen. With motion on, the window shrinks in 0.3 seconds onto the dashboard's centre-screen place while the whole control panel is already visible behind it. With «Reduce motion» it fades in place in 0.15 seconds and the computer is then in its place. Anything pressed during the move is ignored and the run begins once, at the end, in silence: the engine starts at the first gas press (docs/engine-and-braking.md E1, E2).
 
 ### Flow: US-02 — See the whole control panel
 
@@ -102,15 +102,17 @@ The speed shows as a rounded number with an arc coloured green, yellow and red a
 flowchart TD
     A["SCR-02 Run begins"] --> B{"Sound muted on SCR-01?"}
     B -->|"yes"| C["No sound, everything else as usual"]
-    B -->|"no"| D["Start press unlocked browser sound, engine start sound"]
-    D --> E["Engine idles, pitch follows speed, louder with gas held"]
+    B -->|"no"| D["Start press unlocked browser sound; the car stands in silence"]
+    D -->|"first gas press"| D2["Engine start sound"]
+    D2 --> E["Engine idles, pitch follows speed, louder with gas held"]
+    E -->|"braked to a full stop"| D
     E -->|"brake held 0.5 s or more at 30 or more"| F{"Braking strength"}
     F -->|"light"| G["No sound"]
     F -->|"normal"| H["Scrub"]
     F -->|"extreme"| I["Quiet squeal"]
 ```
 
-If the Player muted the sound on the start screen, nothing is played. Otherwise the start press unlocks sound, the engine start sound plays when the move ends, the engine idles, rises in pitch with speed and is clearly louder while the gas is held. Hard braking adds a scrub or, when extreme, a quiet squeal; a light brake adds nothing.
+If the Player muted the sound on the start screen, nothing is played. Otherwise the start press unlocks sound and the car stands in silence until the first gas press, which plays the engine start sound; then the engine idles, rises in pitch with speed and is clearly louder while the gas is held. Hard braking adds a scrub or, when extreme, a quiet squeal; a light brake adds nothing. When braking brings the car to a full stop the engine falls silent and the next gas press starts it again.
 
 ### Flow: US-07 — Keep the car still while a window is open
 
@@ -130,13 +132,15 @@ While the start screen or the pause window is open, or the window is still movin
 flowchart TD
     A["SCR-02 Player drives"] -->|"pause key, tap on computer or gear, hidden tab, lost focus"| B["Computer rolls out into SCR-03"]
     B --> C["Clock, speed, curvature and sounds frozen"]
-    C -->|"press Продовжити or pause key"| D["Window rolls back into place"]
-    D --> E["Run continues from the same values, controls released, engine sound restarts"]
+    C -->|"press ПОЇХАЛИ ДАЛІ! or pause key"| D["Window rolls back into place"]
+    D --> E["Run continues from the same values, controls released, a running engine idles again"]
     E --> A
+    C -->|"press Почати знову"| R["SCR-01 start screen open at once, the run is gone"]
+    R -->|"press ПОЇХАЛИ!"| N["New run from zero, silent car"]
     F["SCR-01 Start screen"] -->|"pause key or hidden tab"| G["Nothing happens"]
 ```
 
-A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus rolls the computer out into the pause window and freezes the clock, the speed, the curvature and every sound. «Продовжити» or the pause key rolls it back; only then the run continues from the same values with controls released and the engine sound restarting. On the start screen none of this does anything.
+A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus rolls the computer out into the pause window and freezes the clock, the speed, the curvature and every sound. The pause window is the start screen with the main button «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову». «ПОЇХАЛИ ДАЛІ!» or the pause key rolls it back; only then the run continues from the same values with controls released, a running engine idling again and a silent one staying silent until the first gas press. «Почати знову» drops the run and shows the start screen at once; «ПОЇХАЛИ!» there begins a new run from zero. On the start screen none of this does anything.
 
 ## AC coverage
 
@@ -160,6 +164,7 @@ A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus 
 | AC-14 | Flow US-05 → curvature branches | |
 | AC-15 | Flow US-05 → prose (same values on any device) | model rule, no screen branch |
 | AC-16 | Flow US-06 → engine node | |
+| AC-16b | Flow US-06 → braked-to-stop edge | |
 | AC-17 | Flow US-06 → braking strength decision | |
 | AC-18 | Flow US-06 → muted branch | |
 | AC-18b | Flow US-06 → unlock node | |
@@ -168,3 +173,4 @@ A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus 
 | AC-21 | Flow US-08 → pause trigger and frozen node | |
 | AC-22 | Flow US-08 → resume nodes | |
 | AC-23 | Flow US-08 → start-screen branch | |
+| AC-24 | Flow US-08 → restart branch | |

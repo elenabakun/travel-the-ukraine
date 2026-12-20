@@ -44,7 +44,7 @@
 | T35 | Make a long brake grow and stop the car when the brake sound ends | domain | Product owner | S | T34 | done | COMMIT |
 | T36 | Add the pause mode to the start-screen model: resume and restart buttons | domain | Product owner | M | T35 | done | COMMIT |
 | T37 | Show the pause window with the start screen view and remove the one-button window | ui | Product owner | M | T36 | done | COMMIT |
-| T38 | Cover the new pause screen in the scripted run and align the documents | tests | Product owner | M | T37 | todo | — |
+| T38 | Cover the new pause screen in the scripted run and align the documents | tests | Product owner | M | T37 | done | COMMIT |
 | T39 | Start the engine at the first gas press and silence it after a braked stop | shell | Product owner | S | T35, T37 | done | COMMIT |
 | T40 | Replace the four menu sounds with generated soft ones | infra | Product owner | S | T37 | done | COMMIT |
 | T41 | Make the road word on the route card readable | ui | Product owner | XS | T37 | done | COMMIT |

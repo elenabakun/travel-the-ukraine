@@ -117,26 +117,28 @@ SCR-02 phone landscape (1688x780, schematic, no key hint)
 
 ### SCR-03 — Pause window (window, expanded)
 
+The pause window is the start screen (SCR-01) in its pause mode: the same title, greeting, route card, goal, controls, language switch, sound button and settings button, the same window rectangle and look. Only the buttons differ.
+
 | State | Trigger / condition | Components | Source-ref |
 |---|---|---|---|
-| default | the pause key, a tap on the computer or its gear, a hidden tab or lost focus during a run (AC-09, AC-21) | `OnBoardComputer` window, the one primary button «Продовжити» with the play icon (`pause-window.ts`), the dimming `#10161c` at 50%, the frozen panel behind | «wireframe SCR-03 default» |
+| default | the pause key, a tap on the computer or its gear, a hidden tab or lost focus during a run (AC-09, AC-21) | `StartScreenView` in `pause` mode: the main button «ПОЇХАЛИ ДАЛІ!» with the play icon (focused), a smaller text button «Почати знову» to its right, in the row of the language, sound and settings buttons (same top and height as they), the dimming `#10161c` at 50%, the frozen panel behind | «wireframe SCR-03 default» |
 | expanding | the window grows from the compact screen's place in 0.3 s, or fades in place in 0.15 s with reduce motion (AC-21) | the same, mid-motion. The window takes no input until it ends | like SCR-01 collapsing, in reverse |
-| resuming | «Продовжити» or the pause key was pressed (AC-22) | the window rolls back into its place, the car takes no input until it ends, then the run continues with controls released | like SCR-01 collapsing |
-| loading, empty, error | N/A: the window has one button and no data | | |
-| not available | on the start screen the pause key or a hidden tab does nothing (AC-23) | no pause window is drawn | see SCR-01 default |
+| resuming | «ПОЇХАЛИ ДАЛІ!» or the pause key was pressed (AC-22) | the window rolls back into its place, the car takes no input until it ends, then the run continues with controls released | like SCR-01 collapsing |
+| restarted | «Почати знову» was pressed (AC-24) | the window shows SCR-01 default at once, with no animation; the run is gone | SCR-01 default |
+| loading, empty, error | N/A: the window has two buttons and no data | | |
+| not available | on the start screen the pause key or a hidden tab does nothing (AC-23); «Почати знову» is not drawn on the start screen | no pause window is drawn | see SCR-01 default |
 
-The window's other tabs, its top bar and the settings content are other roadmap steps (spec §3). Only the one button is part of this step.
+The window's other tabs, its top bar and the settings content are other roadmap steps (spec §3).
 
 ```text
-SCR-03 default (desktop, schematic)
+SCR-03 default (desktop, schematic; the title, greeting, route card and goal are as on SCR-01)
 +--------------------------------------------------------------+
 |  frozen control panel behind, dimmed #10161c 50%             |
 |   +------------------------------------------------------+   |
+|   |   title / greeting / route card / goal / controls    |   |
 |   |                                                      |   |
-|   |                                                      |   |
-|   |                [  ▶  Продовжити  ]                   |   |
-|   |                  (focus on this button)              |   |
-|   |                                                      |   |
+|   |  [ ▶ ПОЇХАЛИ ДАЛІ! ]  [Почати знову]  [УКР|ENG] [🔊] [⚙] |   |
+|   |   (focus on the main button)                         |   |
 |   +------------------------------------------------------+   |
 |   window: left 130, top 80, 1340x740 (phone: 50, 25, 1588x730)|
 +--------------------------------------------------------------+
@@ -146,9 +148,9 @@ SCR-03 default (desktop, schematic)
 
 | Component | Why no existing primitive fits | Registered in design-system |
 |---|---|---|
-| `pause-window` button «Продовжити» | the start screen has the primary button «ПОЇХАЛИ!», so the pause window reuses its look with another string and play icon. Only the pause content is new | N/A, no design system exists yet |
+| text button «Почати знову» (`btn-restart` of `StartScreenView`) | the start screen has no secondary text button: the others are the language switch and two icon buttons. It is smaller than the main button and has the height of the icon buttons | N/A, no design system exists yet |
 
 ## Flagged
 
-- **Strings to add** to `uk.json` and `en.json`: `pause.resume` «Продовжити» and `Resume`. Wording is a proposal.
+- **Strings added** to `uk.json` and `en.json`: `pause.go` «ПОЇХАЛИ ДАЛІ!» / «KEEP GOING!» and `pause.restart` «Почати знову» / «Start over».
 - **Key hint on the pause screen.** `interior-ui.md` §5.6 says the hint is «shown again on the pause screen» (default U2), but spec AC-05 and AC-21 do not say so. This manifest does not bring the hint back: it stays faded. Decide in `/sdd:clarify` or before `/sdd:tasks`.

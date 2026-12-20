@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROAD_WORD_COLOR, ROUTE_CARD, UI } from './palette';
+import { ROAD_WORD_DOT, ROAD_WORD_TEXT, ROUTE_CARD_FILL, UI } from './palette';
 
 const luminance = (c: number): number => {
   const [r, g, b] = [16, 8, 0].map((s) => {
@@ -13,13 +13,14 @@ const contrast = (a: number, b: number): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-describe('road word colours on the route card', () => {
-  it('the card colour is the screen colour lightened by 1.25', () => {
-    const lighter = [16, 8, 0].map((s) => Math.min(255, Math.round(((UI.screen >> s) & 255) * 1.25)));
-    expect((lighter[0]! << 16) | (lighter[1]! << 8) | lighter[2]!).toBe(ROUTE_CARD);
+describe('road word', () => {
+  it('uses only colours of the ui group of the palette', () => {
+    const ui = new Set<number>(Object.values(UI));
+    expect(ui.has(ROAD_WORD_TEXT)).toBe(true);
+    for (const c of Object.values(ROAD_WORD_DOT)) expect(ui.has(c)).toBe(true);
   });
 
-  it.each(Object.entries(ROAD_WORD_COLOR))('%s reads with a contrast of at least 4.5', (_tone, colour) => {
-    expect(contrast(colour, ROUTE_CARD)).toBeGreaterThanOrEqual(4.5);
+  it('the text reads on the route card with a contrast of at least 4.5', () => {
+    expect(contrast(ROAD_WORD_TEXT, ROUTE_CARD_FILL)).toBeGreaterThanOrEqual(4.5);
   });
 });

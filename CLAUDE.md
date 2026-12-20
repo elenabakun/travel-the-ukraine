@@ -40,6 +40,7 @@ A driver's-view browser game on damaged Ukrainian roads, in the owner's naive pa
 | scenes: road shape, textures, objects | [`docs/scene-rules.md`](docs/scene-rules.md), [`docs/texture-guide.md`](docs/texture-guide.md) |
 | driving screen: interior and dashboard | [`docs/interior-ui.md`](docs/interior-ui.md) |
 | start, pause, settings, navigator, result | [`docs/onboard-computer.md`](docs/onboard-computer.md) |
+| engine and braking: speed rules, full brake, engine states | [`docs/engine-and-braking.md`](docs/engine-and-braking.md) |
 | sounds | [`docs/sound-design.md`](docs/sound-design.md) |
 | colours | [`docs/palette/README.md`](docs/palette/README.md) |
 | look: the acceptance bar | [`docs/visual-acceptance.md`](docs/visual-acceptance.md) — a step that changes the picture must look no worse than the reference images |

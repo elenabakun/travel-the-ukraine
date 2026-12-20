@@ -67,7 +67,7 @@ All are seamless loops.
 
 | # | Requirement |
 |---|---|
-| S1 | A run begins in silence. The start sound plays at the first gas press of the run (the owner, 2026-12-20: «спочатку тиша, двигун запускається при натисканні клавіші») and on every restart of a stalled engine: when braking brings the car to a full stop the engine falls silent and the next gas press starts it again (owner, 2026-12-20). |
+| S1 | A run begins in silence. The start sound plays at the first gas press of the run, and again at the first gas press after braking has brought the car to a full stop (the engine is silent from that stop). The full rules of the engine states are in [`engine-and-braking.md`](engine-and-braking.md) §3. |
 | S2 | By condition: 100–96% → `START_HEALTHY`; 95–36% → `start-01`; 35–0% → `start-02` (the 35% boundary follows the rattle boundary). |
 | S3 | A healthy car starts fast and clean: the base engine sound is running no later than 1 s after the start sound begins (the `START_HEALTHY` files already blend into the base). A damaged car starts longer, with misfires; the base starts when the start sound ends. |
 
@@ -118,7 +118,7 @@ Sets: `START_HEALTHY` = `start-healthy-1`, `start-healthy-2`; `START_DAMAGED` = 
 | Braking | Condition (defaults) | Sound |
 |---|---|---|
 | light | brake held less than 0.5 s, or speed below 30 km/h | none |
-| normal | brake held 0.5 s or longer at 30 km/h or more | `brake-scrub`, once, gain 0.7. The braking grows from that moment and the car is at a full stop when the sound ends, 1 s later (control-panel AC-06b) |
+| normal | brake held 0.5 s or longer at 30 km/h or more | `brake-scrub`, once, gain 0.7. The braking grows from that moment and the car is at a full stop when the sound ends, 1 s later ([`engine-and-braking.md`](engine-and-braking.md) §2, B2–B4) |
 | extreme | brake held 0.5 s or longer above 100 km/h | `brake-skid-loop`, gain 0.35 |
 
 - The tyre squeal is used sparingly: only for extreme braking, at low volume. It fades in over 0.2 s, loops while the brake is held, and fades out over 0.2 s when the brake is released or speed drops below 40 km/h.

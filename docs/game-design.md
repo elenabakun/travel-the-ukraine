@@ -67,6 +67,7 @@
 - **Painted steering wheel** in the car interior **turns with the steering input**. It's visual feedback, not a control.
 - Speed is under **full manual control** (gas and brake, no auto-accelerate), because the damage model makes speed the main decision (§1).
 - **Later option, not in the first version:** tilt steering. On iOS Safari ≥ 14.5 it needs `DeviceOrientationEvent.requestPermission()` called inside a user gesture (https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static, https://caniuse.com/mdn-api_deviceorientationevent_requestpermission_static), so it would come with a fallback.
+- **Decided (owner, 2026-12-20, after the first play):** acceleration takes 5 s to 100 km/h (the first value, 12 s, was far too slow); a short brake press only drops the speed, holding the brake grows the braking and stops the car completely when the braking sound ends; the engine does not start when the start window closes: the car is silent until the first gas press, and when braking stops the car the engine falls silent and starts again at the next gas press; the pause screen is the start screen with «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову» (back to the start screen). The rules: [`engine-and-braking.md`](engine-and-braking.md); the pause window: [`onboard-computer.md`](onboard-computer.md) §4.
 - **Arch (fits ADR-0003):** every input device maps to the same `Controls` value (steer −1…1, gas 0…1, brake 0…1) in `src/game/input/`. Adding tilt later is one more adapter.
 
 **Evidence** (inspected 2026-12-18):

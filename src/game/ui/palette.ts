@@ -13,11 +13,12 @@ export const UI = {
 
 export const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 
-/** The card behind the road word on the start screen: `UI.screen` lightened by 1.25 (StartScreenView). */
-export const ROUTE_CARD = 0x2d3f49;
-
 /**
- * Colours of the road word («дорога: жахлива») as text on the route card. `UI.ok` and `UI.danger` are fill colours and are too dark as
- * text there (contrast 4.0 and 2.4); these are their lighter tints, each with a contrast of at least 4.5 against `ROUTE_CARD`.
+ * The road word («дорога: жахлива») is bold `paper` text with a small dot before it in the colour of the road quality: ok green,
+ * accent yellow or danger red. Only palette colours are used (docs/palette/README.md).
  */
-export const ROAD_WORD_COLOR = { good: 0x8fe39c, warn: UI.accent, bad: 0xff9a8c } as const;
+export const ROAD_WORD_TEXT = UI.paper;
+export const ROAD_WORD_DOT = { good: UI.ok, warn: UI.accent, bad: UI.danger } as const;
+
+/** The route card behind the road word: `UI.screen` lightened by 1.25 (StartScreenView). */
+export const ROUTE_CARD_FILL = 0x2d3f49;

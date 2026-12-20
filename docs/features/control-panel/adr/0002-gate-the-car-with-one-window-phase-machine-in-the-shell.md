@@ -45,7 +45,8 @@ Four situations must stop the car at one and the same moment: the start window s
 - `collapse.ts` and its tests are reshaped into `window-phase.ts`; the welcome-screen model that uses it must be updated in the same change.
 
 **Neutral**
-- Closing the pause window by the pause key or by «Продовжити» takes the same path.
+- Closing the pause window by the pause key or by «ПОЇХАЛИ ДАЛІ!» takes the same path.
+- «Почати знову» takes `paused` to `start-open` at once, with no move: the pause window already is the start screen, so only its mode and buttons change and the run state is dropped (AC-24).
 
 ## Links
 

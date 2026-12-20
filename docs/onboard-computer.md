@@ -84,7 +84,7 @@ Everything drawn on the scene (dashboard, wheel, key hint, touch controls) stays
 - all game sounds stop (engine, noise, rattle, gravel, skid); only menu sounds play ([`sound-design.md`](sound-design.md) §10);
 - driving keys and touch controls do nothing.
 
-**Pause screen (owner, 2026-12-20):** the pause window shows the start screen (§5): the same title, route card, goal, controls, language switch, sound button and settings button. Its main button reads «ПОЇХАЛИ ДАЛІ!» and resumes; next to it a smaller button «Почати знову» ends the run and returns to the start screen already open. Pause has no other content of its own until the tabs above exist.
+**Pause screen:** the pause window shows the start screen (§5): the same title, route card, goal, controls, language switch, sound button and settings button. Its main button reads «ПОЇХАЛИ ДАЛІ!» and resumes; next to it a smaller button «Почати знову» ends the run and returns to the start screen already open. Pause has no other content of its own until the tabs above exist.
 
 **Resume:** the button «ПОЇХАЛИ ДАЛІ!» (also `Enter` or `Space` while it is focused), `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues and the engine sound restarts at the current speed. Returning to a hidden page shows the paused window and never resumes by itself (B6).
 
@@ -121,7 +121,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 ### 6.2 Road quality
 
-- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). The word is drawn as bold text, so it uses the lighter tints `#8fe39c`, accent `#ffd82b` and `#ff9a8c` (`ROAD_WORD_COLOR`), each with a contrast of at least 4.5 against the route card `#2d3f49`; the fill colours themselves are too dark as text. It does not depend on the holes and humps of the route detail.
+- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). The word is drawn in bold `paper` text with a small dot before it in the colour above (`ROAD_WORD_DOT`); there is no coloured plate behind the word; only colours of the ui group of the palette are used. It does not depend on the holes and humps of the route detail.
 - The overall road word of the route is set by the share of the route's length in terrible zones: < 15% good, < 40% so-so, otherwise very bad (default values).
 - The map draws the part of the route **ahead of the player** with these colours over the marking colour; the driven part stays accent yellow.
 - The quality is computed once when the route is loaded (pure function in `core`).
@@ -154,7 +154,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 | Left | «Продовжити» (primary, play icon), «Почати заново» (restart icon), «Вийти в меню» (home icon); under them «Esc або P — пауза» in muted text | the same three buttons |
 | Right | «Звук»: master volume, «Двигун і удари» volume, «Музика» volume (inactive, marked «скоро»). «Керування»: steering sensitivity. «Менше руху на екрані» switch. «Мова» УКР / ENG | master volume, steering sensitivity, «Менше руху» switch, language |
 
-- **«Почати заново»:** the run restarts from A with 100% condition; the window collapses, and the run starts when the collapse ends.
+- **«Почати заново»:** the run restarts from A with 100% condition; the window collapses, and the run starts when the collapse ends. (This column belongs to the Settings tab. Until the tabs exist, the pause window is the start screen of §4 with «ПОЇХАЛИ ДАЛІ!» and «Почати знову», whose restart goes to the start screen; the two restarts must be reconciled when the Settings tab is specified.)
 - **«Вийти в меню»:** the run is dropped (no result, no best time), and the window shows the start screen without collapsing.
 - Every change takes effect at once and is saved (§7.4).
 
@@ -184,7 +184,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 ### 7.5 Keyboard and focus
 
 - `Tab` / `Shift+Tab` and the arrow keys move focus between controls; `Enter` or `Space` presses a button or toggles a switch; `←` / `→` change a focused slider by one step.
-- When the window opens, focus is on its primary button: «ПОЇХАЛИ!», «Продовжити» or «Ще раз». On the Navigator tab focus is on the tab itself.
+- When the window opens, focus is on its primary button: «ПОЇХАЛИ!» (start screen), «ПОЇХАЛИ ДАЛІ!» (pause window; later «Продовжити» on the Settings tab) or «Ще раз». On the Navigator tab focus is on the tab itself.
 - The focused control has a visible accent-yellow outline.
 - Menu sounds as in [`sound-design.md`](sound-design.md) §10: `ui-select` on focus move, `ui-click` on press, `ui-error` on an inactive control.
 

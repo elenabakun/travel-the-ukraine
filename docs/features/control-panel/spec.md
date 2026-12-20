@@ -32,7 +32,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 - **The road, scenery, holes, humps and traffic** — the background is plain dark by the owner's decision; these are other roadmap steps, and without them nothing can damage the car in this step.
 - **Reflecting the curvature on the scene** — the owner said «later»; here the curvature is only calculated, and not shown.
 - **Damage on the car (condition below 100%, windscreen crack, damage sounds)** — they need holes and collisions; the condition indicator is drawn but stays at 100%.
-- **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its two buttons («ПОЇХАЛИ ДАЛІ!» and the smaller «Почати знову») and the freeze of the run are part of this spec (owner, 2026-12-19, 2026-12-20). The pause window is the start screen itself, not another screen.
+- **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its two buttons («ПОЇХАЛИ ДАЛІ!» and the smaller «Почати знову») and the freeze of the run are part of this spec. The pause window is the start screen itself, not another screen.
 - **Finishing the route** — reaching place B, the best time and the result screen need the road; this step has no end of the run.
 - **A working route map, warning line, road quality and best-run ring on the centre screen** — they belong to the navigator and on-board computer specs; in this step the map panel is drawn empty, and the music strip and the gear icon's other uses stay placeholders.
 - **Tilt steering** — a later input device that would map to the same controls value (`docs/game-design.md` §3).
@@ -201,7 +201,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the engine is running and the Player holds the brake
 **When** the car comes to a full stop
-**Then** the engine falls silent, and the first gas press after that starts it again with the start sound, then idle (owner, 2026-12-20)
+**Then** the engine falls silent, and the first gas press after that starts it again with the start sound, then idle; the rules of the engine states are in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §3
 
 ### AC-17 (US-06) — happy path
 
@@ -288,7 +288,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 ## 8. Open questions
 
-- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (set to about 5 s after the first play; the owner found about 12 s far too slow), the full-brake time from 100 to 0 (proposed about 4 s), the coasting fall and the curvature rule (proposed: steering × speed ÷ 160)? Default now: those proposals, each a named constant. — owner: Product owner, due: after the first playable build (before `/sdd:review`)
-- [ ] Can the engine stall and stop, so that «stop» also means an engine-off sound? Default now: the engine never stops once started; «stop» means the braking sounds. — owner: Product owner, due: before the sound step is built
+- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (5 s), the brake from 100 to 0 (4 s), the full brake (1 s), the coasting fall (5 km/h per s) and the curvature rule (steering × speed ÷ 160)? Default now: these values, each a named constant ([`docs/engine-and-braking.md`](../../engine-and-braking.md) §4). — owner: Product owner, due: after the first playable build (before `/sdd:review`)
+- [ ] Does a stop by coasting, by a collision or by a hole also silence the engine, and can the engine stall by itself? Default now: only a stop by the brake silences it (AC-16b); the rest is listed in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §6. — owner: Product owner, due: before the hit and traffic steps are built
 - [ ] Does the saved steering-sensitivity setting apply to the keyboard ramp once the settings tab exists? Default now: not applied in this step. — owner: Product owner, due: before the settings tab is specified
 - [ ] «Current space» in the idea was read as «current speed»; if distance driven was meant, should it be shown as well? Default now: speed only. — owner: Product owner, due: before `/sdd:clarify control-panel`

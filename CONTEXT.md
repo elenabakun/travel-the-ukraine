@@ -17,7 +17,9 @@ updated_at: "2026-12-19"
 - Damage rating — a number from 0 to 100 stored for every object: how much harm the object can do to the car at worst, where 0 is harmless and 100 can destroy the car. NOT the damage of a hit, which also depends on the speed and the overlap share; and NOT a damage level, which is the state of a road stretch.
 - Damage-level zone — a distance range of the route with one damage level, good, average or terrible. NOT a landscape zone, which sets what stands beside the road.
 - Distance along the route — a place on the route measured in metres along the road from its start. NOT a straight-line distance on the route map, and not the offset sideways from the road centre, which only a place of an object adds.
+- Engine — the car's engine sound state: silent (a run has begun, or braking has stopped the car) or running (started by the first gas press). NOT the engine's condition; a silent engine is not a broken one. Rules: `docs/engine-and-braking.md` §3.
 - Dynamic object — an object whose place changes while the run goes on, for now the vehicles on the road. NOT an object that only moves in the picture; a dynamic object really changes its place along the route.
+- Full brake — the brake held for 0.5 s or longer at 30 km/h or more: the braking grows and the car is at a full stop exactly 1 s later, when the `brake-scrub` sound ends. NOT a short press, which only drops the speed. Rules: `docs/engine-and-braking.md` §2.
 - Hazard — a pothole or a hump lying in the road, with a type and a position. NOT a roadside object; hazards sit in the road and roadside objects stand beside it.
 - Hit — the moment the solid part of an object and the solid part of the car overlap; it carries the object, the overlap share and the car's speed. NOT a near miss, where only the image rectangles overlap.
 - Image rectangle — the full rectangular area of an object's picture in pixels, transparent corners included, used to place and size the picture and for a quick first check. NOT the outline; a hit is never decided by the rectangle alone.
@@ -27,6 +29,7 @@ updated_at: "2026-12-19"
 - On-board computer — the centre screen of the car's dashboard, which shows the navigator while the car drives and grows into the window for every menu. NOT a separate menu scene; the game has none.
 - Outline — the real shape of an object, made from the opaque pixels of its picture. NOT the image rectangle.
 - Overlap share — how far the solid part of an object and the solid part of the car overlap in a hit, from a graze to a full overlap. NOT the speed difference.
+- Pause window — the start screen in its pause mode: the same content with the main button «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову». NOT a separate screen with its own content.
 - Place — where an object is: its distance along the route and its offset sideways from the road centre; the route map and the scene are both drawn from it. NOT a position on the screen, which the scene works out from the place.
 - Player — the person who plays the game on a desktop or a phone in landscape. NOT the car or its driver in the picture; the player controls the car from the driver's seat.
 - Route author — the person who writes and checks a route's files. NOT the player; the author never plays through the route's checks.
@@ -41,7 +44,7 @@ updated_at: "2026-12-19"
 - Settlement — the start, the finish or a village between them: a name in both languages and a distance range, which is also its village landscape zone on both sides of the road. NOT a single house or an object; a settlement is a part of the route.
 - Solid object — an object that stops the car on contact, such as a building, a tree or a bush. NOT an object that only has an effect (a sound, damage or a slowdown) and lets the car pass.
 - Solid part — the part of an object's outline that can be hit: the part within the car's height above the ground, or the whole outline for an object lying flat in the road. NOT the whole picture; a tree's crown above the car's height is not solid.
-- Start screen — the content of the window shown at game load and after leaving a run to the menu. NOT the pause screen, which is only available during a run.
+- Start screen — the content of the window shown at game load, after «Почати знову», and (in its pause mode) as the pause window. NOT a window that can be opened by the pause key: the pause key does nothing while it is open in its start mode.
 - Static object — an object whose place is fixed in the route and never changes during a run. NOT an object that cannot be hit or knocked down; a static object can still change its state.
 - Speed — how fast the car goes at one moment, in kilometres per hour from 0 to 160, worked out from gas and brake over time. NOT the closing speed of a collision, which compares two vehicles.
 - Stretch — a piece of road with its own length, bend and climb or drop. Curved or hilly stretches are 80 to 180 m long by default; a straight may be longer, but a stretch that is both straight and flat is limited (200 m by default). NOT a zone, which is a distance range with one damage level or one landscape kind.
