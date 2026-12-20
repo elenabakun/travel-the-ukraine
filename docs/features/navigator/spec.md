@@ -204,3 +204,77 @@ The game has no analytics, so the measures are verified by tests and playtests.
 - [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: at the first playtest on a real phone, observed by the Product owner. — owner: Product owner, due: before the playable phone step starts
 - [ ] Which specification owns the best-run ring on the compact and the large map and in the legend (`docs/onboard-computer.md` §6.4, §6.5)? Default now: the specification of the on-board computer's window and tabs. — owner: Product owner, due: before the on-board computer's window is specified
 - [ ] When are the documents that this spec supersedes corrected: the welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema-draft AC-22 with its open question on the navigator score? Default now: they stay unchanged until a follow-up edit. — owner: Tech Lead, due: before `/sdd:design navigator`
+
+## Test plan
+
+Every acceptance criterion of §5 maps to at least one test below. The levels per group were confirmed by the owner on 2026-12-20. AC-08, AC-10 and AC-11 need the on-board computer's window, which does not exist yet: their rows marked «when the window ships» cannot run before it, and the other rows of those criteria run now (§7: 12 of 12 criteria testable without the window, 3 of 3 when it ships).
+
+### Levels used
+
+| Level | Scope here | Strategy (generic — no tool names) |
+|---|---|---|
+| unit | the path computation, the zone colours, the warning rule, the road word, the rows of «Попереду», the strings | pure logic on a fixed route, no drawing, no browser |
+| component | the compact map, the large map, the route card and the warning line, each drawn alone from a fixed route | one view in a harness, assert what is drawn, no race scene |
+| visual-regression | the compact map, the Navigator tab and the route card against the reference images (checks V28 and V29) | the visual test mode, desktop and phone |
+| e2e-through-UI | a scripted run in the browser | the game opened and driven through its real entry point |
+| integration, contract, load | N/A | no datastore, no network, no numeric load |
+
+### AC coverage
+
+| AC (spec §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 happy path | a route with left and right bends gives a base line that bends the same way, runs from left to right and lies fully inside the frame | unit + component + visual-regression + e2e-through-UI | the whole route is drawn as one complete line with the labels А and Б inside the frame, no climbs shown |
+| AC-01b happy path | the compact map shows villages with names, the labels, the marker and nothing else | unit + component + visual-regression + e2e-through-UI | red dots with names, А and Б, the `map-car` marker; no field patches, no rows, no legend |
+| AC-02 happy path | the driven part and the marker follow the distance driven | unit + component + visual-regression + e2e-through-UI | the part driven is accent yellow, the marker sits on the line at that distance and advances with the car |
+| AC-03 domain invariant | two routes with the same bends and different climbs give the same shape, and one route loaded twice gives the same shape | unit + component + visual-regression + e2e-through-UI | the shapes are identical |
+| AC-04 happy path | the part ahead is coloured by damage zone, thinner than and over the base line | unit + component + visual-regression + e2e-through-UI | green, yellow and red for good, average and terrible; the driven part stays accent yellow |
+| AC-05 cross-context | changing a zone's range or level changes the map colours, the warning and the road word together, and changing only an object changes none of them | unit + component + e2e-through-UI | all three follow the zone; an object change leaves them as they were |
+| AC-06 happy path | a terrible zone within 500 m shows the warning with the distance rounded down to 50 m | unit + component + e2e-through-UI | «⚠ 300 м · дуже погана дорога» (and the English text), 50 m at the smallest |
+| AC-07 domain invariant | inside a terrible zone, with none ahead, and across a seam of two zones | unit + component + e2e-through-UI | the line is empty inside a zone and when none lies ahead; two touching zones count as one stretch and the line does not reappear at the seam |
+| AC-08 happy path | the large map shows the patches, villages, labels, driven part, dot and up to three rows nearest first | unit + component; visual-regression + e2e-through-UI when the window ships | left side at 62% of the width with the colours of AC-04, patches on the correct side, never covering the line; the rows on the right |
+| AC-09 domain invariant | a route with no villages, no terrible zone or no field zone | unit + component + visual-regression + e2e-through-UI | the missing parts and their rows are left out, no empty rows, no error, the warning line stays empty |
+| AC-10 authorization | the start and result screens have no tab bar | unit; e2e-through-UI and visual-regression when the window ships | no tab bar and no way to the large map while no run is going on |
+| AC-11 cross-context | switching the language changes names, labels, warning and headings at once | unit + component; e2e-through-UI when the window ships | every text is English at once; shape and colours are unchanged |
+| AC-12 happy path | the route card shows the map shape with the patches, no dot, no driven part, the line «from → to · length» and the road word by the 15% and 40% limits | unit + component + visual-regression + e2e-through-UI | the card matches the navigator shape; the word is good below 15%, so-so below 40%, very bad otherwise |
+| AC-13 happy path | a second route file gives its own compact map, large map and route card with no code change | unit + e2e-through-UI | each view shows the second route's own shape, villages and colours |
+| AC-14 error | an invalid route (missing or non-positive stretch length, a village beyond the end) is rejected | unit + e2e-through-UI | the route is rejected with the message of the route checks, no map is drawn, and the start screen says the route cannot be loaded |
+
+### Edge cases / error paths
+
+- AC-14, a stretch length of zero or a negative one → expected: rejected, no map drawn, the start screen shows the cannot-be-loaded message.
+- AC-14, a village placed beyond the end of the route → expected: rejected by the route checks, no map drawn.
+- AC-07, two terrible zones with no gap between them → expected: one stretch, one distance to its start, no second warning at the seam.
+- AC-07, the car inside a terrible zone while another starts within 500 m → expected: the line stays empty until the car has left the current stretch.
+- AC-06, a terrible zone exactly 500 m ahead and one 49 m ahead → expected: the warning shows at 500 m, and 50 m is the smallest distance shown.
+- AC-09, no villages, no terrible zone, no field zone → expected: nothing missing is drawn, no error.
+- §6.1, a village name that does not fit, or two labels that would overlap → expected: the name is cut with an ellipsis, the label never covers the line, and the later label is left out while its red dot stays (visual check V29).
+- §6.1, a route so long or so folded that the map is unreadable → expected: the map is drawn as it is within its frame (open question in §8, no assertion until answered).
+- AC-10, the result screen opened after a finish or a wreck → expected: no tab bar, no large map.
+
+### Non-functional checks
+
+| NFR (spec §6) | Test name | Level | Expected outcome |
+|---|---|---|---|
+| Repeatability | the path of the same route is computed twice and compared | unit | 0 differences |
+| Recomputation | a simulated run counts the path computations | unit | 1 per loaded route, 0 per frame |
+| Fit | the path, widened by half the stroke, the marker at any place and the labels А and Б, is checked against the frame of the compact map, the large map and the route card at 1600×900 and 1688×780 | unit | 100% inside the frame |
+| Text fit | every text in both languages, desktop and phone | visual-regression (V29) | every text fits its place |
+| Look | the compact map against the reference images (V28); the Navigator tab when the window ships | visual-regression | no worse than the reference images |
+| Warning range | the warning range and its rounding as named constants | unit | 500 m, rounded down to 50 m |
+
+### Test data
+
+- Seed strategy: fixed route descriptions in the shape of the parsed route: one with bends, villages, all three damage zones and field zones on both sides; one with none of the villages, terrible zones or field zones; a second route with a different shape; the same bends with different climbs; two terrible zones with no gap; and invalid routes (zero length, village beyond the end). They live in the test content folder next to the route files, never in the route folder that the game loads.
+- Integration dependency: N/A — the feature has no datastore and no network. Nothing is mocked: the route is read from files and parsed by the real route parser.
+- Cleanup boundary: per test — each test builds its own state from a fixture; no state is shared or stored (the game has no storage for this feature).
+
+### NFR validation (load)
+
+<!-- N/A: no numeric NFR -->
+
+The numeric NFRs of §6 are not load scenarios; they are checks, covered in «Non-functional checks» above.
+
+### CI placement
+
+- On every PR: unit and component tests.
+- On schedule or before a release: the visual-regression checks (V28, V29) and the scripted end-to-end run, because they need a browser and the reference images.
