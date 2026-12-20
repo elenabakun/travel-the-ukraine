@@ -299,3 +299,48 @@ The game has no analytics, so the measures are verified by tests and playtests.
 - [ ] Which real road replaces the invented first route (roadmap decision D1), does the first route keep the identifier and the names of the stand-in (Sosonka to Hai), and when must the invented names be replaced? Default now: the identifier and names of the stand-in stay, its length changes to 3–5 km, so saved best runs under the stand-in's version are dropped. — owner: Product owner, due: before the public release
 - [ ] What is the playing speed at which the first route takes about three minutes? Default now: none stated; the playing time is measured in the first playtest (§7). — owner: Product owner, due: before the playable phone step
 - [ ] Update `docs/scene-rules.md` Part 1 («the road always climbs and drops and has many curves»; stretches 80–180 m) to match this spec: straights and flat stretches are allowed, and only a long straight, flat stretch is not. Default now: this spec governs and the scene rules stay as written. — owner: Product owner, due: before `/sdd:design route-schema`
+
+## Test plan
+
+Levels: unit = pure parser, lookup and version logic in `src/core/route/`; integration = the folder check against a real temporary folder on disk; e2e = the game started in a real browser with the first route. Task ids refer to `tasks/`.
+
+| AC | Test (named from the criterion) | Level | Task |
+|---|---|---|---|
+| AC-01 | valid file is accepted and length is the sum of stretch lengths | unit | T2 |
+| AC-02 | finish settlement without an English name is rejected naming file and field, no default invented | unit | T2 |
+| AC-02b | missing lane count or missing start/finish genitive is rejected; a middle settlement needs no genitive | unit | T2 |
+| AC-03 | zero or negative stretch length, zero lanes, no stretches are each rejected with the positive-length message | unit | T2 |
+| AC-04 | left and right bends, climb, drop and a flat-straight run within the limit are accepted and keep their values | unit | T3 |
+| AC-05 | flat-straight run over 200 m (also a single stretch) is rejected naming the stretches and the limit, nothing shortened; a run of exactly 200 m is accepted | unit | T3 |
+| AC-06 | bend with no or zero sharpness, or a direction other than left/right, is rejected naming the stretch | unit | T3 |
+| AC-06b | climb without height, sharpness or height on a straight/flat stretch, negative values are each rejected | unit | T3 |
+| AC-07 | good, average and terrible zones that join are accepted and each distance has one level | unit | T4 |
+| AC-08 | gap, overlap, wrong order and a zone past the route end are each rejected, nothing filled in | unit | T4 |
+| AC-09 | landscape zones plus village zones covering each side are accepted and each distance has one kind per side | unit | T5 |
+| AC-10 | overlap, gap and a zone past the end on one side are each rejected naming the side | unit | T5 |
+| AC-11 | unknown landscape kind and unknown damage level are each refused naming the value and the zone | unit | T1, T4, T5 |
+| AC-12 | start, middle and finish settlements become village zones of exactly their range on both sides | unit | T5 |
+| AC-13 | overlapping or unordered settlements, first not at start, last not at end, hand-written village zone are each rejected | unit | T5 |
+| AC-14 | invalid values (negative length, non-numeric length, zero lanes) are rejected naming file, field and problem, nothing repaired | unit | T2 |
+| AC-14 | a file that is not valid JSON is reported with its file name and the other files are still checked | integration | T8 |
+| AC-14 | failed load shows only the route-cannot-be-loaded message and logs file and field to the console | e2e | T10 |
+| AC-15 | the all-files check returns errors for a bad file in a temporary folder and none for the committed routes | integration | T8, T9 |
+| AC-16 | the first route parsed twice is equal in every stretch, zone and settlement | unit | T9 |
+| AC-17 | version moves for stretch length, bend, climb or drop, lanes, damage zone; stays for names, settlement ranges, landscape kinds, field order | unit | T7 |
+| AC-18 | same version shows the ring and best time, a different version drops both | unit | T10 |
+| AC-18 | start screen of the running game shows or hides the best time by saved version | e2e | T10 |
+| AC-19 | a second route copied beside the first is accepted, the first file text and version are unchanged | integration | T9 |
+| AC-20 | file names with capitals, underscores, leading digit or double hyphen, and a stated id, are each rejected | unit | T2 |
+| AC-20b | stated version, stated length and a misspelt field are each rejected naming file and field | unit | T2 |
+| AC-21 | the first route is 3–5 km, ≤ 20 KB, holds every listed kind, settlement, bend, straight, climb and drop, and its version equals a pinned value | unit | T9 |
+| AC-22 | the route summary gives names, length, settlements and damage zones from the parsed route with no object | unit | T10 |
+| AC-22 | the running game's start screen shows start and finish names, the length and the road quality word | e2e | T10 |
+| AC-23 | a settlement, a damage zone and a landscape zone starting at one distance start at that distance in every lookup | unit | T6 |
+
+**Edge cases and error paths:** every error criterion above has its own row. Boundary rows also covered in T3–T6: a run at exactly 200 m, a distance exactly at a zone boundary, a distance equal to the route length or negative, a zone ending where a village begins.
+
+**Integration strategy.** The folder check runs against a real temporary folder on disk, created per test and removed after it; the committed routes folder is read as it is, read-only. Seed: a small valid route fixture in the test code, copied and edited per case. No mocked file system.
+
+**Load.** <!-- N/A: no numeric NFR -->
+
+**CI placement.** unit and integration on every push (they run in the project's `npm test`, which CI already runs); e2e runs in the project's screenshot run before a release.
