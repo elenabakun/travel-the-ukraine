@@ -141,7 +141,13 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the car is driving
 **When** the Player holds a steering key to the right and then to the left
-**Then** the steering wheel turns to the right and then to the left and moves linearly to the input in 0.15 seconds (± 0.05 s) so that a key press ramps and does not jump, and the curvature is a right turn and then a left turn computed from that same smoothed steering value; the saved steering-sensitivity setting is not applied in this step
+**Then** the steering wheel turns to the right and then to the left, turning faster the longer the key is held, as set out in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §4 (a short tap turns it a little, a hold of 1 second reaches the lock of 1.25 turns), and the curvature is a right turn and then a left turn computed from that same wheel value; the saved steering-sensitivity setting is not applied in this step
+
+### AC-07b (US-03) — release and counter-steering
+
+**Given** the wheel is turned
+**When** the Player releases the steering key, or presses the opposite one
+**Then** the wheel returns to the centre at 2.5 turns per second (0.5 s from the lock); with the opposite key it then turns the other way, the hold counted from zero at the centre
 
 ### AC-08 (US-03) — error
 
@@ -266,7 +272,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 | Window shrinking | 0.3 s ± 0.05 s (0.15 s fade with «Reduce motion») | unit test of the collapse timing (existing) |
 | Frame rate while driving on a mid-range phone | ≥ 30 frames per second | measured on a real phone (open question D3 of the roadmap) |
 | Touch targets | ≥ 70 CSS px on the shorter side | geometry test of the touch layout (existing rule) |
-| Default values (top speed, gas, brake, coasting, curvature rule, wheel smoothing, colour limits of the speed arc) | each a named constant with a unit test | unit tests next to the model |
+| Default values (top speed, gas, brake, coasting, curvature rule, wheel turning, colour limits of the speed arc) | each a named constant with a unit test | unit tests next to the model |
 | Console | 0 errors and 0 page errors from load to 30 s of driving | the screenshot script of the project |
 
 ## 6.1 Security / privacy
@@ -288,7 +294,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 ## 8. Open questions
 
-- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (5 s), the brake from 100 to 0 (4 s), the full brake (1 s), the coasting fall (5 km/h per s) and the curvature rule (steering × speed ÷ 160)? Default now: these values, each a named constant ([`docs/engine-and-braking.md`](../../engine-and-braking.md) §4). — owner: Product owner, due: after the first playable build (before `/sdd:review`)
-- [ ] Does a stop by coasting, by a collision or by a hole also silence the engine, and can the engine stall by itself? Default now: only a stop by the brake silences it (AC-16b); the rest is listed in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §6. — owner: Product owner, due: before the hit and traffic steps are built
+- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (5 s), the brake from 100 to 0 (4 s), the full brake (1 s), the coasting fall (5 km/h per s) and the curvature rule (steering × speed ÷ 160)? Default now: these values, each a named constant ([`docs/engine-and-braking.md`](../../engine-and-braking.md) §5). — owner: Product owner, due: after the first playable build (before `/sdd:review`)
+- [ ] Does a stop by coasting, by a collision or by a hole also silence the engine, and can the engine stall by itself? Default now: only a stop by the brake silences it (AC-16b); the rest is listed in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §7. — owner: Product owner, due: before the hit and traffic steps are built
 - [ ] Does the saved steering-sensitivity setting apply to the keyboard ramp once the settings tab exists? Default now: not applied in this step. — owner: Product owner, due: before the settings tab is specified
 - [ ] «Current space» in the idea was read as «current speed»; if distance driven was meant, should it be shown as well? Default now: speed only. — owner: Product owner, due: before `/sdd:clarify control-panel`

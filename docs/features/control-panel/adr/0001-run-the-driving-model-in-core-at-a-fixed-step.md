@@ -20,7 +20,7 @@ The control panel needs a speed and a curvature that come from the player's cont
 ## Decision drivers
 
 - Spec §6: «difference ≤ 0.1 kilometres per hour and ≤ 0.001 curvature after 10 s of the same controls drawn at 30 and at 144 frames per second (the simulation runs at a fixed step)»; default values are named constants with a unit test.
-- Spec AC-07: the wheel moves linearly to the input in 0.15 s (± 0.05 s) and the curvature is computed from that same smoothed value.
+- Spec AC-07: the wheel turns faster the longer the key is held (`docs/engine-and-braking.md` §4) and the curvature is computed from that same wheel value.
 - `docs/architecture-map.md` §Conventions: the race scene calls the pure `core` `update(state, controls, dt)` at a fixed step and renders from the state; a new game rule goes in `src/core/` with a Vitest test beside it (repo ADR-0003).
 - The speed and curvature are the inputs of roadmap steps 2, 3 and 5, so the shape of the state is hard to change once they read it.
 
@@ -34,13 +34,13 @@ The control panel needs a speed and a curvature that come from the player's cont
 
 **Chosen:** Option 1. It is the only option that meets the spec's bound without relying on the frame rate dividing evenly into the step, and it keeps `core` pure and fixed-step as the architecture map says. `SIM_STEP`, the frame cap, the top speed, the gas, brake and coasting rates, the wheel smoothing time and the curvature rule are named exported constants, each with a unit test; a further test asserts that the largest rate × `SIM_STEP` is at most 0.1 km/h, so tuning the brake harder is caught.
 
-The state is `{ speed, wheel, curvature, runSeconds }` with `Controls` `{ steering −1…1, gas 0…1, brake 0…1 }`. The wheel is a linear slew toward the steering input; the curvature is the smoothed wheel × speed ÷ 160, clamped to −1…1. Brake wins over gas: `update` ignores gas while brake is above 0 (AC-08 is a driving-model test; the input resolver keeps only the steering cancel and the latch). Speed is clamped to 0…160, falls by itself at the coasting rate and stops at exactly 0.
+The state is `{ speed, wheel, curvature, runSeconds, brakeHeld, fullBrakeFrom, steerHeld }` with `Controls` `{ steering −1…1, gas 0…1, brake 0…1 }`. The wheel turns by a rate that grows with the hold and returns to the centre at a fixed rate; the curvature is the wheel share × speed ÷ 160, clamped to −1…1. Brake wins over gas: `update` ignores gas while brake is above 0 (AC-08 is a driving-model test; the input resolver keeps only the steering cancel and the latch). Speed is clamped to 0…160, falls by itself at the coasting rate and stops at exactly 0.
 
 ## Consequences
 
 **Positive**
 - Every logic acceptance criterion of the driving model (AC-05 to AC-08, AC-12 to AC-15) is a Vitest test with no Phaser.
-- The wheel picture and the curvature readout read the same smoothed value, so they cannot disagree.
+- The wheel picture and the curvature readout read the same wheel value, so they cannot disagree.
 - The road steps read `speed` and `curvature` from the same state without any change here.
 
 **Negative**

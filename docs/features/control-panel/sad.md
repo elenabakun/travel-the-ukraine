@@ -93,7 +93,7 @@ C4Context
 
 **Top strategic choices (the seeds for ADRs):**
 
-1. **Work out speed and curvature in `core` at a fixed step** — a pure `update(state, controls, dt)` in `src/core/drive.ts`, driven by a pure stepper at 0.004 s (a design-derived value, see R2), with the wheel smoothing inside it and the curvature computed from the smoothed wheel. Serves quality goal 1 and the road steps that will read the same values. → [ADR-0001](adr/0001-run-the-driving-model-in-core-at-a-fixed-step.md)
+1. **Work out speed and curvature in `core` at a fixed step** — a pure `update(state, controls, dt)` in `src/core/drive.ts`, driven by a pure stepper at 0.004 s (a design-derived value, see R2), with the growing wheel turn inside it and the curvature computed from the wheel. Serves quality goal 1 and the road steps that will read the same values. → [ADR-0001](adr/0001-run-the-driving-model-in-core-at-a-fixed-step.md)
 2. **Gate the car with one window-phase machine in the shell** — start-open, collapsing, driving, expanding, paused; the step loop, the input adapter and the sound mixer all read it; `core` never learns what a pause is. Serves quality goal 2. → [ADR-0002](adr/0002-gate-the-car-with-one-window-phase-machine-in-the-shell.md)
 3. **Play the car sounds through two buses and a limiter inside Phaser's audio graph** — pure sound rules in `core`, a thin mixer in the shell. Serves quality goal 3 and every later sound step. → [ADR-0003](adr/0003-route-car-sounds-through-engine-and-effects-buses-and-a-limiter-inside-phaser.md)
 4. **Draw the panel with a view that only reads state, in one `Race` scene** — the interior, the on-board computer and the input adapter live in one scene from game load, because the dashboard must already be visible behind the start window; `Boot` only preloads. Fixed by `docs/architecture-map.md` and `interior-ui.md` §7, so no ADR.
@@ -205,7 +205,7 @@ sequenceDiagram
     Shell->>Shell: resolves the raw state to one Controls value (steering cancel, latch)
     loop once for every fixed step that fits the frame time
         Shell->>Core: steps the driving model with the Controls
-        Core-->>Shell: the next state: speed, smoothed wheel, curvature, run time
+        Core-->>Shell: the next state: speed, wheel, curvature, run time
     end
     Shell->>Core: asks for the sound targets of that state
     Core-->>Shell: engine rate, engine bus level, braking class
@@ -356,7 +356,7 @@ sequenceDiagram
     participant Core as core
     Note over Shell,Core: precondition, the phase is driving
     Shell->>Core: steps with the frame time cut into whole fixed steps
-    Core-->>Shell: speed, smoothed wheel and curvature
+    Core-->>Shell: speed, wheel and curvature
     alt speed would pass 160
         Core-->>Shell: speed stays at 160 while gas is held
     else speed would pass below zero
@@ -538,7 +538,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | R1. The bus routing sets `scene.sound.destination` before each sound is created, a Phaser internal that may change in an upgrade, and falls back to flat sound if the browser has no Web Audio | Medium | one function `createBuses(scene)` in `CarMixer.ts` holds all of it; re-test after any Phaser upgrade; log once if the manager is not the Web Audio one | Tech Lead |
 | R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound. The long brake (AC-06b) peaks above this bound (up to about 295 km/h per second, 1.2 km/h per step from 160 km/h): during that one second two frame rates may show speeds up to one step apart, and the speed is 0 on both when it ends, so the 10 s frame-rate test (gas and steering) is unaffected | Tech Lead |
 | R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
-| R4. The tuning numbers (5 s to 100 km/h, 4 s to brake 100 to 0, the 1 s full brake, coasting, curvature = steering × speed ÷ 160, all in `docs/engine-and-braking.md` §4) may still need tuning in play (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
+| R4. The tuning numbers (5 s to 100 km/h, 4 s to brake 100 to 0, the 1 s full brake, coasting, curvature = steering × speed ÷ 160, all in `docs/engine-and-braking.md` §5) may still need tuning in play (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
 | R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts in `driving` and is kept during the shrink and the roll-back; a second one changes nothing, except that a hidden page after a blur ends the move at once and opens the window; the window-phase tests cover each order | Tech Lead |
 | R6. Audio on iOS Safari starts only after a gesture and may suspend the context again after a page is hidden | Medium | the start press resumes the context (AC-18b); resume also resumes it; check on a real iPhone | Tech Lead |
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
@@ -555,7 +555,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 |---|---|
 | Control panel | the whole driving screen seen from the driver's seat: dark outside, dashboard with indicators, the on-board computer in its place, the wheel, and the key hint or touch controls (CONTEXT) |
 | Controls | the player's input at one moment as one value: steering −1 to +1, gas 0 to 1, brake 0 to 1, the same for keyboard and touch (CONTEXT) |
-| Curvature | how sharply the car turns, −1 to +1, worked out from the smoothed steering and the speed (CONTEXT) |
+| Curvature | how sharply the car turns, −1 to +1, worked out from the wheel and the speed (CONTEXT) |
 | Speed | kilometres per hour from 0 to 160, worked out from gas and brake over time (CONTEXT) |
 | On-board computer | the centre screen of the dashboard; it grows into the window for every menu (CONTEXT) |
 | Window | the on-board computer in the expanded state; while it is open the game is paused (CONTEXT) |

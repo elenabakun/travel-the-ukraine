@@ -122,14 +122,18 @@ export class InteriorView {
   probe(): { wheelRotation: number; hintAlpha: number; pedalDy: Record<'left' | 'right' | 'brake' | 'gas', number> } {
     const dy = (img: GameObjects.Image | null): number => (img ? img.y - (this.baseY.get(img) ?? img.y) : 0);
     return {
-      wheelRotation: this.wheel.rotation,
+      wheelRotation: this.wheelAngle,
       hintAlpha: this.hint ? Math.max(this.hint.uk.alpha * Number(this.hint.uk.visible), this.hint.en.alpha * Number(this.hint.en.visible)) : 0,
       pedalDy: { left: dy(this.steerLeft), right: dy(this.steerRight), brake: dy(this.brake), gas: dy(this.gas) },
     };
   }
 
+  /** The angle given to the wheel, not wrapped: Phaser reports a rotation only within ±π, and the wheel turns by more. */
+  private wheelAngle = 0;
+
   update(f: InteriorFrame): void {
-    this.wheel.setRotation(wheelRotation(f.wheel));
+    this.wheelAngle = wheelRotation(f.wheel);
+    this.wheel.setRotation(this.wheelAngle);
     if (this.hint) {
       this.hint.uk.setVisible(f.lang === 'uk' && f.hintAlpha > 0).setAlpha(f.hintAlpha);
       this.hint.en.setVisible(f.lang === 'en' && f.hintAlpha > 0).setAlpha(f.hintAlpha);

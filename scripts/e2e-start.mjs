@@ -371,6 +371,20 @@ for (const layout of ['desktop', 'phone']) {
   ok(noErrors(p), `${layout}: no console errors on restart`);
   await p.close();
 }
+// 16i AC-07, AC-07b: the wheel turns up to 1.25 turns the longer the key is held, and returns to the centre when it is released
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+await p.keyboard.down('ArrowRight'); await sleep(250);
+const tapAngle = (await probe(p)).wheelRotation;
+await sleep(1300);
+st = await probe(p);
+await p.screenshot({ path: 'shots/e2e-wheel-lock.png' });
+ok(tapAngle > 0.2 && tapAngle < 2.5, `AC-07: after about 0.25 s the wheel has turned a little (${tapAngle.toFixed(2)} rad)`);
+ok(Math.abs(st.wheelRotation - 1.25 * 2 * Math.PI) < 0.05, `AC-07: after a long hold the wheel is at the lock, 1.25 turns (${st.wheelRotation.toFixed(2)} rad)`);
+await p.keyboard.up('ArrowRight'); await sleep(900);
+ok(Math.abs((await probe(p)).wheelRotation) < 0.01, 'AC-07b: the wheel is back at the centre 0.9 s after the release');
+ok(noErrors(p), 'desktop: no console errors while the wheel turns');
+await p.close();
 // 16e AC-09: losing focus during the shrink: the run never starts while the Player is away
 p = await open('?layout=desktop');
 await p.keyboard.press('Enter');

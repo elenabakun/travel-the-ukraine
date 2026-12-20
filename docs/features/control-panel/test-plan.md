@@ -38,7 +38,8 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-05 | key hint fades after gas and steering were both used | unit + component | the hint is shown first and faded once both were used |
 | AC-06 | brake slows faster than coasting and stops at zero | unit | the speed falls faster than by coasting and never goes below 0 |
 | AC-06b | a long brake grows and stops the car when the 1 s sound ends | unit | from 100 and from 160 the speed is 0 exactly 1.5 s after the press and only falls, faster and faster, after 0.5 s; a short press and a start below 30 km/h keep the normal rate; a release ends the growth and the count starts again |
-| AC-07 | wheel ramps to the steering input in 0.15 s ± 0.05 s | unit | linear ramp with no jump. The curvature follows the smoothed value, and the saved sensitivity is not applied |
+| AC-07 | the wheel turns faster the longer the key is held | unit | a tap of 0.15 s gives 7 % of the lock, 0.5 s gives 35 %, 1 s the lock; the rate is 40 % lower at the top speed; the curvature follows the wheel, and the saved sensitivity is not applied |
+| AC-07b | release and counter-steering | unit | the wheel is back at the centre 0.5 s after the lock; the opposite key passes the centre and the hold counts from zero |
 | AC-07 | wheel turns right then left on key press | component + e2e-through-UI | the wheel rotation follows the steering |
 | AC-08 | brake wins over gas held together | unit | the speed falls |
 | AC-08 | opposite steering keys cancel | unit | steering is 0, the wheel returns to the centre and the curvature shows no turn |

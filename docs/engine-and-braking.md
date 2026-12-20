@@ -1,6 +1,6 @@
-# Engine and braking — rules
+# Engine, braking and steering — rules
 
-The rules for how the car's speed changes with the gas and the brake, and when the engine is silent, starting and running. They bring together what the driving model (`src/core/drive.ts`, `src/core/brake-rules.ts`), the sound rules (`src/core/car-sound.ts`, [`sound-design.md`](sound-design.md) §3, §7) and the race scene (`src/game/scenes/Race.ts`, `src/game/audio/`) must do. Control-panel acceptance criteria: AC-05, AC-06, AC-06b, AC-15, AC-16, AC-16b, AC-18b, AC-22 ([`features/control-panel/spec.md`](features/control-panel/spec.md) §5). The decisions behind the values are in [`game-design.md`](game-design.md) §3.
+The rules for how the car's speed changes with the gas and the brake, when the engine is silent, starting and running, and how the steering wheel turns and the curvature follows it. They bring together what the driving model (`src/core/drive.ts`, `src/core/brake-rules.ts`), the sound rules (`src/core/car-sound.ts`, [`sound-design.md`](sound-design.md) §3, §7) and the race scene (`src/game/scenes/Race.ts`, `src/game/audio/`) must do. Control-panel acceptance criteria: AC-05, AC-06, AC-06b, AC-07, AC-07b, AC-08, AC-14, AC-15, AC-16, AC-16b, AC-18b, AC-22 ([`features/control-panel/spec.md`](features/control-panel/spec.md) §5). The decisions behind the values are in [`game-design.md`](game-design.md) §3.
 
 Speeds are in km/h, times in seconds. "Gas" is W or ↑ on a desktop and the gas pedal on a phone; "brake" is S or ↓ and the brake pedal ([`game-design.md`](game-design.md) §3). "The car accepts input" means the start screen and the pause window are closed and no window is moving ([`onboard-computer.md`](onboard-computer.md) §2).
 
@@ -54,7 +54,25 @@ The engine is in one of two states.
 | E10 | With the sound muted ([`onboard-computer.md`](onboard-computer.md) §4) no engine or braking sound plays; muting changes no state of the engine, the speed or the brake. |
 | E11 | The press of the start button (or of «ПОЇХАЛИ ДАЛІ!») is the Player's gesture that lets the browser play sound, so the start sound of E2 is audible even when the browser allows sound only after a gesture. |
 
-## 4. Values (named constants, each with a unit test)
+## 4. Steering
+
+The wheel value is a share of the lock, −1 (full left) to +1 (full right); `steerHeld` counts the seconds the steering has been held in one direction.
+
+| # | Requirement |
+|---|---|
+| W1 | A run begins with the wheel at 0 (centred). The lock is `WHEEL_LOCK_TURNS` (1.25) turns each side, 2.5 turns from lock to lock. |
+| W2 | While a steering key (or touch pad) is held in one direction, the wheel turns that way at a rate in turns per second that grows linearly with the hold time `h`: `WHEEL_TURN_RATE_START` (0.5) at `h = 0` to `WHEEL_TURN_RATE_END` (2) at `h = WHEEL_FULL_LOCK_SECONDS` (1 s), and stays at 2 after that. The angle after a hold of `h` seconds (`h ≤ 1`, at a standstill) is `0.5·h + 0.75·h²` turns, so the lock is reached after exactly 1 s. |
+| W3 | Examples at a standstill: a 0.15 s tap turns the wheel 0.09 turns (33°, 7 % of the lock); 0.3 s gives 78° (17 %); 0.5 s gives 158° (35 %); 0.75 s gives 287° (64 %); 1 s gives the lock, 450°. |
+| W4 | The rate of W2 is multiplied by `1 − WHEEL_SPEED_SLOWDOWN × speed ÷ TOP_SPEED` (0.4): at 160 km/h the wheel turns 40 % slower, so the lock takes about 1.7 s. |
+| W5 | When the steering is released (or both opposite keys are held, which counts as released), the wheel returns to the centre at `WHEEL_RETURN_RATE` (2.5 turns per second): 0.5 s from the lock. The hold time is reset to 0. |
+| W6 | When the opposite key is pressed while the wheel is turned, the wheel first returns to the centre at the rate of W5; from the centre it turns the other way with the hold counted from 0. A change of direction or a release always resets the hold time. |
+| W7 | A steering value below 1 in absolute value (a later analogue input) scales the turning rate of W2 by that value. |
+| W8 | The curvature is `wheel × speed ÷ CURVATURE_DIVISOR` (160), clamped to −1…+1. It is 0 while the car stands, and never beyond the hardest turn in either direction, however long the key is held: the turns of the wheel beyond the first give finer control through time, not a sharper turn. |
+| W9 | The painted steering wheel is rotated by `wheel × 1.25 turns` (±450°, ±7.85 rad). |
+| W10 | The same rules apply to the keys and to the touch pads. The saved steering-sensitivity setting is not applied in this step. |
+| W11 | The wheel and the curvature are the same at 30 and at 144 frames per second to within the stepper's step (`SIM_STEP`). |
+
+## 5. Values (named constants, each with a unit test)
 
 | Constant | Value | File |
 |---|---|---|
@@ -67,22 +85,31 @@ The engine is in one of two states.
 | `BRAKE_HOLD_SECONDS` | 0.5 s | `src/core/brake-rules.ts` |
 | `BRAKE_NORMAL_MIN_SPEED` | 30 km/h | `src/core/brake-rules.ts` |
 | `BRAKE_EXTREME_MIN_SPEED` | 100 km/h | `src/core/brake-rules.ts` |
+| `WHEEL_LOCK_TURNS` | 1.25 turns | `src/core/drive.ts` |
+| `WHEEL_TURN_RATE_START`, `WHEEL_TURN_RATE_END`, `WHEEL_FULL_LOCK_SECONDS` | 0.5 and 2 turns per s, 1 s | `src/core/drive.ts` |
+| `WHEEL_RETURN_RATE` | 2.5 turns per s | `src/core/drive.ts` |
+| `WHEEL_SPEED_SLOWDOWN` | 0.4 | `src/core/drive.ts` |
+| `CURVATURE_DIVISOR` | 160 | `src/core/drive.ts` |
 | `IDLE_AFTER_START_SECONDS` | 1 s | `src/core/car-sound.ts` |
 | `ENGINE_RATE_MIN`, `ENGINE_RATE_SPAN` | 0.75, 1.25 | `src/core/car-sound.ts` |
 | `ENGINE_BUS_GAS`, `ENGINE_BUS_NO_GAS`, `BUS_TRANSITION_SECONDS` | 1, 0.45, 0.15 s | `src/core/car-sound.ts` |
 
-## 5. Tests
+## 6. Tests
 
 | Requirements | Test |
 |---|---|
-| D1–D5, D7, B1–B3, B5, B6 | `src/core/drive.test.ts` |
-| D6 | `src/core/stepper.test.ts`, `src/core/drive.test.ts` |
+| D1–D5, D7, B1–B3, B5, B6, W1–W8 | `src/core/drive.test.ts` |
+| W9 | `src/game/interior/model/readouts.test.ts` |
+| D6, W11 | `src/core/stepper.test.ts`, `src/core/drive.test.ts` |
 | B4, B7, E3, E4 (sequencer), E6, E7, E8 (sequencer) | `src/core/car-sound.test.ts` |
 | E1, E2, E4, E5, E5b, E9 (the start/stop gate) | `src/game/audio/model/engine-start.test.ts` |
 | E1, E2, E5, E8, E9, E11 in the built game | `scripts/e2e-start.mjs` (the scripted browser run) |
 
-## 6. Open questions
+## 7. Open questions and sources
 
 - [ ] Should a stop by coasting (E5b) silence the engine too? Current rule: no, the engine idles at 0.
 - [ ] Can the engine stall by itself (for example at low condition), and does it then need the same silence and restart as E5? Current rule: no.
 - [ ] Does a stop by a collision or a hole silence the engine? Not specified until those steps exist.
+- [ ] What does the curvature do on the scene (a later step)? The sideways movement of the car relative to the road must come from the difference between the steering curvature and the road's own bend, so that holding the wheel at the road's bend keeps the car in its lane, a smaller turn drifts it outward and a larger one inward, and small taps dodge a hole; the width of the road and the hardest bend of a route set the limits. Not specified until the scene step.
+
+Sources for W1: real cars have about 2.3 to 3 turns from lock to lock: the Tesla Model S service manual (2.33 turns, <https://service.tesla.com/docs/ModelS/ServiceManual/en-us/GUID-934C25E1-90C7-481E-A0DB-FB55530945F0.html>), a filing with the US road-safety agency (2.8 turns at 15.75:1, <https://static.nhtsa.gov/odi/inv/2012/INME-PE12017-72278P.pdf>) and the general range of 12:1 to 20:1 for passenger cars (<https://en.wikipedia.org/wiki/Steering_ratio>). Most such figures come from manuals and enthusiast forums, so they are indicative. A turning rate that falls with the speed exists as the option «steering speed coupling» in the Rigs of Rods simulator (<https://www.github.com/RigsOfRods/rigs-of-rods/issues/3117>); the growth of the rate with the hold time is a hypothesis to tune in play.

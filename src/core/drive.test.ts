@@ -7,7 +7,12 @@ import {
   GAS_RATE,
   SIM_STEP,
   TOP_SPEED,
-  WHEEL_SMOOTHING_SECONDS,
+  WHEEL_FULL_LOCK_SECONDS,
+  WHEEL_LOCK_TURNS,
+  WHEEL_RETURN_RATE,
+  WHEEL_SPEED_SLOWDOWN,
+  WHEEL_TURN_RATE_END,
+  WHEEL_TURN_RATE_START,
   initialDriveState,
   update,
   type Controls,
@@ -35,7 +40,21 @@ describe('default values (named constants)', () => {
     expect(COASTING_RATE).toBeLessThan(BRAKE_RATE);
   });
   it('the full brake lasts 1 s, the length of the brake-scrub sound', () => expect(FULL_BRAKE_SECONDS).toBe(1));
-  it('wheel smoothing is 0.15 s', () => expect(WHEEL_SMOOTHING_SECONDS).toBe(0.15));
+  it('the wheel locks at 1.25 turns each way, so 2.5 turns from lock to lock', () => expect(WHEEL_LOCK_TURNS).toBe(1.25));
+  it('the wheel turns at 0.5 turns per second at first and 2 turns per second after a 1 s hold', () => {
+    expect(WHEEL_TURN_RATE_START).toBe(0.5);
+    expect(WHEEL_TURN_RATE_END).toBe(2);
+    expect(WHEEL_FULL_LOCK_SECONDS).toBe(1);
+  });
+  it('the hold that grows the rate to the full lock is the one the constants give', () => {
+    // angle(t) = start·t + (end − start)·t² / (2·T) reaches the lock exactly at T
+    const T = WHEEL_FULL_LOCK_SECONDS;
+    expect(WHEEL_TURN_RATE_START * T + ((WHEEL_TURN_RATE_END - WHEEL_TURN_RATE_START) * T * T) / (2 * T)).toBeCloseTo(WHEEL_LOCK_TURNS, 9);
+  });
+  it('the wheel returns to the centre at 2.5 turns per second and is 40 % slower at the top speed', () => {
+    expect(WHEEL_RETURN_RATE).toBe(2.5);
+    expect(WHEEL_SPEED_SLOWDOWN).toBe(0.4);
+  });
   it('curvature rule divides by 160', () => expect(CURVATURE_DIVISOR).toBe(160));
   it('the fixed step is 0.004 s', () => expect(SIM_STEP).toBe(0.004));
   it('the largest rate times the step is at most 0.1 km/h', () => {
@@ -45,7 +64,7 @@ describe('default values (named constants)', () => {
 
 describe('initial state', () => {
   it('stands still with a centred wheel', () => {
-    expect(initialDriveState()).toEqual({ speed: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0 });
+    expect(initialDriveState()).toEqual({ speed: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0, steerHeld: 0 });
   });
 });
 
@@ -95,27 +114,64 @@ describe('speed (AC-05, AC-06, AC-13)', () => {
   });
 });
 
-describe('wheel (AC-07, AC-08)', () => {
-  it('ramps linearly to the key in 0.15 s, no jump', () => {
-    const one = update(initialDriveState(), { ...IDLE, steering: 1 }, SIM_STEP);
+describe('wheel (AC-07, AC-08, AC-07b)', () => {
+  const RIGHT: Controls = { ...IDLE, steering: 1 };
+  const LEFT: Controls = { ...IDLE, steering: -1 };
+
+  it('a short tap turns the wheel only a little, and there is no jump', () => {
+    const one = update(initialDriveState(), RIGHT, SIM_STEP);
     expect(one.wheel).toBeGreaterThan(0);
-    expect(one.wheel).toBeLessThan(0.1);
-    const part = run(initialDriveState(), { ...IDLE, steering: 1 }, 0.06);
-    expect(part.wheel).toBeCloseTo(0.06 / WHEEL_SMOOTHING_SECONDS, 6);
-    const full = run(initialDriveState(), { ...IDLE, steering: 1 }, WHEEL_SMOOTHING_SECONDS);
-    expect(full.wheel).toBeCloseTo(1, 6);
+    expect(one.wheel).toBeLessThan(0.01);
+    expect(run(initialDriveState(), RIGHT, 0.15).wheel).toBeCloseTo(0.0735, 2); // 33° of 450°
   });
 
-  it('turns right then left, and never overshoots the input', () => {
-    const right = run(initialDriveState(), { ...IDLE, steering: 1 }, 0.5);
-    expect(right.wheel).toBe(1);
-    const left = run(right, { ...IDLE, steering: -1 }, 0.5);
-    expect(left.wheel).toBe(-1);
+  it('the turn grows with the hold: the longer the key, the faster the wheel goes', () => {
+    expect(run(initialDriveState(), RIGHT, 0.3).wheel).toBeCloseTo(0.174, 2);
+    expect(run(initialDriveState(), RIGHT, 0.5).wheel).toBeCloseTo(0.35, 2);
+    expect(run(initialDriveState(), RIGHT, 0.75).wheel).toBeCloseTo(0.6375, 2);
+    const early = run(initialDriveState(), RIGHT, 0.1).wheel;
+    const late = run(run(initialDriveState(), RIGHT, 0.8), RIGHT, 0.1).wheel - run(initialDriveState(), RIGHT, 0.8).wheel;
+    expect(late).toBeGreaterThan(early * 3);
   });
 
-  it('centred steering returns the wheel to the centre', () => {
-    const s = run(at(50, 1), IDLE, 0.5);
-    expect(s.wheel).toBe(0);
+  it('reaches the lock after a 1 s hold and stays there', () => {
+    expect(run(initialDriveState(), RIGHT, 0.99).wheel).toBeLessThan(1);
+    expect(run(initialDriveState(), RIGHT, 1).wheel).toBe(1);
+    expect(run(initialDriveState(), RIGHT, 3).wheel).toBe(1);
+    expect(run(initialDriveState(), LEFT, 3).wheel).toBe(-1);
+  });
+
+  it('turns slower with the speed: 40 % slower at the top speed', () => {
+    const slow = run(at(TOP_SPEED), RIGHT, 1).wheel;
+    expect(slow).toBeCloseTo(0.6, 1);
+    expect(run(at(80), RIGHT, 0.5).wheel).toBeLessThan(run(at(0), RIGHT, 0.5).wheel);
+  });
+
+  it('centred steering brings the wheel back to the centre at 2.5 turns per second: 0.5 s from the lock', () => {
+    expect(run(at(50, 1), IDLE, 0.45).wheel).toBeGreaterThan(0);
+    expect(run(at(50, 1), IDLE, 0.5).wheel).toBe(0);
+    expect(run(at(50, -1), IDLE, 0.5).wheel).toBe(0);
+  });
+
+  it('the opposite key first brings the wheel to the centre, then turns it the other way from a fresh hold', () => {
+    const toCentre = run(at(0, 1), LEFT, 0.5);
+    expect(toCentre.wheel).toBeCloseTo(0, 2);
+    const beyond = run(at(0, 1), LEFT, 0.65);
+    expect(beyond.wheel).toBeCloseTo(-0.0735, 1);
+    expect(beyond.wheel).toBeLessThan(0);
+  });
+
+  it('a new press counts its hold from zero, after a release or a change of direction', () => {
+    const turned = run(initialDriveState(), RIGHT, 0.8);
+    const released = run(turned, IDLE, 0.05);
+    expect(released.steerHeld).toBe(0);
+    const again = run(released, RIGHT, 0.1);
+    expect(again.wheel - released.wheel).toBeCloseTo((0.5 * 0.1 + 0.75 * 0.01) / WHEEL_LOCK_TURNS, 2);
+    expect(run(turned, LEFT, 0.01).steerHeld).toBe(0);
+  });
+
+  it('the two opposite keys together cancel: the wheel returns to the centre', () => {
+    expect(run(at(50, 1), IDLE, 0.5).wheel).toBe(0);
   });
 });
 

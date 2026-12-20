@@ -9,16 +9,16 @@ import {
 } from './readouts';
 
 describe('wheel (AC-07, interior-ui.md §5.4)', () => {
-  it('steer −1…+1 maps to −0.5…+0.5 rad', () => {
-    expect(WHEEL_MAX_RADIANS).toBe(0.5);
-    expect(wheelRotation(1)).toBe(0.5);
-    expect(wheelRotation(-1)).toBe(-0.5);
+  it('the wheel share −1…+1 maps to ±1.25 turns (±450°)', () => {
+    expect(WHEEL_MAX_RADIANS).toBeCloseTo(1.25 * 2 * Math.PI, 9);
+    expect(wheelRotation(1)).toBeCloseTo((450 * Math.PI) / 180, 9);
+    expect(wheelRotation(-1)).toBeCloseTo((-450 * Math.PI) / 180, 9);
     expect(wheelRotation(0)).toBe(0);
-    expect(wheelRotation(0.5)).toBe(0.25);
+    expect(wheelRotation(0.5)).toBeCloseTo(WHEEL_MAX_RADIANS / 2, 9);
   });
-  it('never turns past ±0.5 rad', () => {
-    expect(wheelRotation(3)).toBe(0.5);
-    expect(wheelRotation(-3)).toBe(-0.5);
+  it('never turns past the lock', () => {
+    expect(wheelRotation(3)).toBeCloseTo(WHEEL_MAX_RADIANS, 9);
+    expect(wheelRotation(-3)).toBeCloseTo(-WHEEL_MAX_RADIANS, 9);
   });
 });
 
