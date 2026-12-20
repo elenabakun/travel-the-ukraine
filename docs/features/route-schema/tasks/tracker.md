@@ -7,7 +7,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Define the route types, the value lists and the named constants | domain | Tech Lead | S | — | todo | — |
+| T1 | Define the route types, the value lists and the named constants | domain | Tech Lead | S | — | done | COMMIT |
 | T2 | Parse a route file: identity, lanes, names, whole-file field check | domain | Tech Lead | M | T1 | todo | — |
 | T3 | Check stretches: bends, climbs and the flat-straight limit | domain | Tech Lead | M | T2 | todo | — |
 | T4 | Check damage-level zones and their coverage of the route | domain | Tech Lead | S | T3 | todo | — |

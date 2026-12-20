@@ -15,7 +15,7 @@
         "src/core/route/route.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/route-types-and-constants.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
