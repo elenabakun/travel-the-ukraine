@@ -3,6 +3,7 @@
 
 import type { Route, Settlement } from './route';
 import { readStretches } from './parse-stretches';
+import { readDamageZones } from './parse-zones';
 import {
   RouteError,
   POSITIVE_RULE,
@@ -44,14 +45,15 @@ function build(file: string, raw: unknown): Route {
 
   const stretches = readStretches(file, root.stretches);
   const settlements = readSettlements(file, root.settlements);
-  const lengthMetres = stretches.length === 0 ? 0 : stretches[stretches.length - 1]!.to;
+  const lengthMetres = stretches[stretches.length - 1]!.to;
+  const damageZones = readDamageZones(file, root.damageZones, lengthMetres);
   return {
     id,
     lanes: root.lanes,
     lengthMetres,
     version: '',
     stretches,
-    damageZones: [],
+    damageZones,
     landscape: { left: [], right: [] },
     settlements,
   };
