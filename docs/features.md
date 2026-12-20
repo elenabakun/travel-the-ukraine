@@ -2,14 +2,14 @@
 
 One line per feature: the slug (the folder in `docs/features/`), what it is, its state. There are no numbers and no order here; features are named by slug everywhere else. Open questions that cross features are in [`open-questions.md`](open-questions.md).
 
-States: **shipped** (merged, changelog written) · **designed** (spec and SAD) · **specified** (spec only) · **idea** (named, no folder yet).
+States: **shipped** (merged, changelog written; the date is the day it shipped) · **designed** (spec and SAD) · **specified** (spec only) · **idea** (named, no folder yet).
 
 | Feature | What | State |
 |---|---|---|
-| `_scaffold` | the project skeleton: builds, tests, lints, deploys an empty game | shipped |
-| `control-panel` | the car interior over a dark background; every control drives the car and sounds | shipped |
-| `welcome-screen` | the start screen of the on-board computer, also the pause window | shipped |
-| `route-schema` | a route as one hand-written, checked file with no objects; the first route | shipped |
+| `_scaffold` | the project skeleton: builds, tests, lints, deploys an empty game | shipped 2026-12-19 |
+| `control-panel` | the car interior over a dark background; every control drives the car and sounds | shipped 2026-12-20 |
+| `welcome-screen` | the start screen of the on-board computer, also the pause window | shipped 2026-12-19 |
+| `route-schema` | a route as one hand-written, checked file with no objects; the first route | shipped 2026-12-20 |
 | `navigator` | the compact and the large route map | designed |
 | `scene-backdrop` | the road scene without objects: the road, the ground, the sky | designed |
 | `object` | what an object is; the parent of the three kinds below | specified |
