@@ -38,6 +38,12 @@ describe('checkRoutesFolder (AC-14, AC-15)', () => {
     expect(errors.some((e) => e.includes('broken.json') && e.includes('JSON'))).toBe(true);
     expect(errors.some((e) => e.includes('also-bad.json') && e.includes('version'))).toBe(true);
   });
+  it('does not skip a file with an upper-case extension: it is rejected by name', () => {
+    write('upper-case.JSON', validRaw());
+    const errors = checkRoutesFolder(dir);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('upper-case.JSON');
+  });
   it('rejects a file whose name is not a valid route id', () => {
     write('Bad_Name.json', validRaw());
     expect(checkRoutesFolder(dir)[0]).toContain('Bad_Name.json');

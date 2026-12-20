@@ -4,4 +4,4 @@
 **ACs:** AC-20, AC-15, AC-02b
 **Files:** src/core/route/check-routes-folder.ts, src/core/route-summary.ts, docs/features/route-schema/sad.md
 
-**Status:** todo · **Step:** —
+**Status:** done · **Step:** COMMIT

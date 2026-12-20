@@ -54,7 +54,10 @@ describe('the first route, sosonka-hai (AC-16, AC-21)', () => {
     let run = 0;
     for (const s of route.stretches) {
       if (s.turn === 'none' && s.slope === 'none') run += s.length;
-      else if (run > 0) (runs.push(run), (run = 0));
+      else if (run > 0) {
+        runs.push(run);
+        run = 0;
+      }
     }
     if (run > 0) runs.push(run);
     expect(Math.max(...runs)).toBeLessThanOrEqual(FLAT_STRAIGHT_LIMIT);

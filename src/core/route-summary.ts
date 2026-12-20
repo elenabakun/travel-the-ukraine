@@ -21,7 +21,11 @@ export interface RouteSummary {
 }
 export type ParseResult = { ok: true; route: RouteSummary } | { ok: false; error: string };
 
-const placeNames = (s: Route['settlements'][number]): PlaceNames => ({ uk: s.uk, en: s.en, ukGenitive: s.ukGenitive ?? s.uk });
+const placeNames = (s: Route['settlements'][number]): PlaceNames => {
+  // parseRoute requires the genitive of the start and the finish; a missing one is never replaced by the plain name.
+  if (s.ukGenitive === null) throw new Error(`the settlement ${s.en} has no Ukrainian genitive`);
+  return { uk: s.uk, en: s.en, ukGenitive: s.ukGenitive };
+};
 
 /** The view of a parsed route: the first settlement is the start, the last is the finish. */
 export function summarise(route: Route): RouteSummary {

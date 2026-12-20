@@ -21,7 +21,7 @@
 | T12 | Fix the failed-route shot check to match the lanes error | tests | Tech Lead | S | T11 | done | COMMIT |
 | T13 | Build the AC-23 lookup test from a parsed file | tests | Tech Lead | S | T12 | done | COMMIT |
 | T14 | Strengthen the AC-10, AC-17, AC-19 and AC-21 tests | tests | Tech Lead | S | T13 | done | COMMIT |
-| T15 | Reject upper-case .JSON route files, drop the genitive fallback, reword SAD §8 | domain | Tech Lead | S | T14 | todo | — |
+| T15 | Reject upper-case .JSON route files, drop the genitive fallback, reword SAD §8 | domain | Tech Lead | S | T14 | done | COMMIT |
 | T16 | Move two village stretches of the first route into the village ranges | tests | Tech Lead | S | T15 | todo | — |
 
 **Total:** 16 tasks (T12–T16: review fixes), ~8 person-days.

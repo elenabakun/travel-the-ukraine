@@ -4,10 +4,19 @@ import { describe, expect, it } from 'vitest';
 import { bestTimeFor } from './best-time';
 import { roadQualityWord } from './road-quality';
 import { parseRoute } from './route/parse-route';
-import { summariseRoute } from './route-summary';
+import { summarise, summariseRoute } from './route-summary';
 
 const FILE = 'sosonka-hai.json';
 const first = JSON.parse(readFileSync(join(import.meta.dirname, '../content/routes', FILE), 'utf8')) as Record<string, unknown>;
+
+describe('route summary without an invented genitive (AC-02b)', () => {
+  it('refuses a start or finish with no genitive instead of using the plain name', () => {
+    const parsed = parseRoute(FILE, first);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const settlements = parsed.route.settlements.map((s, i) => (i === 0 ? { ...s, ukGenitive: null } : s));
+    expect(() => summarise({ ...parsed.route, settlements })).toThrow(/genitive/);
+  });
+});
 
 describe('route summary derived from the parsed route (AC-22)', () => {
   const result = summariseRoute(FILE, first);

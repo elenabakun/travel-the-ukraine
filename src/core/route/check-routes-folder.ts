@@ -8,7 +8,7 @@ import { parseRoute } from './parse-route';
 /** One error per rejected file, each naming the file; an empty list means every route is valid. */
 export function checkRoutesFolder(folder: string): string[] {
   const errors: string[] = [];
-  for (const name of readdirSync(folder).filter((f) => f.endsWith('.json')).sort()) {
+  for (const name of readdirSync(folder).filter((f) => /\.json$/i.test(f)).sort()) {
     let raw: unknown;
     try {
       raw = JSON.parse(readFileSync(join(folder, name), 'utf8'));
