@@ -101,7 +101,7 @@ Shown at game load, after «Меню» on the result screen and after «Поча
 | Right | «Мета» and the goal sentence. «Керування»: the desktop key table ([`interior-ui.md`](interior-ui.md) §5.6, scaled to 82%); on the phone, two lines: «ліворуч — кермо, праворуч — педалі». |
 | Bottom | «ПОЇХАЛИ!» — the largest button, primary (accent yellow), with the play icon. Then the language switch УКР / ENG, the sound button (mute / unmute, §7.2) and the settings button. |
 
-- **«ПОЇХАЛИ!»** (also `Enter`): plays `ui-confirm`, collapses the window, then starts the run: the engine starts as specified in [`sound-design.md`](sound-design.md) §3 when the collapse ends. This press is the user gesture that lets the browser start audio; the audio context is resumed in its handler.
+- **«ПОЇХАЛИ!»** (also `Enter`): plays `ui-confirm`, collapses the window, then starts the run: the car stays silent and the engine starts at the first gas press ([`engine-and-braking.md`](engine-and-braking.md) E1, E2). This press is the user gesture that lets the browser start audio; the audio context is resumed in its handler.
 - **Settings button** opens the settings content (§7) in the window, with «Назад» in place of the left column; «Назад» or `Esc` returns to the start screen.
 - The route data gives the route names in both languages, the length and the hazards.
 - When more than one route exists, the route card becomes a choice of cards; that is outside this spec.

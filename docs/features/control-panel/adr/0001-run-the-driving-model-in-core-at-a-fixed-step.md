@@ -32,7 +32,7 @@ The control panel needs a speed and a curvature that come from the player's cont
 
 ## Decision outcome
 
-**Chosen:** Option 1. It is the only option that meets the spec's bound without relying on the frame rate dividing evenly into the step, and it keeps `core` pure and fixed-step as the architecture map says. `SIM_STEP`, the frame cap, the top speed, the gas, brake and coasting rates, the wheel smoothing time and the curvature rule are named exported constants, each with a unit test; a further test asserts that the largest rate × `SIM_STEP` is at most 0.1 km/h, so tuning the brake harder is caught.
+**Chosen:** Option 1. It is the only option that meets the spec's bound without relying on the frame rate dividing evenly into the step, and it keeps `core` pure and fixed-step as the architecture map says. `SIM_STEP`, the frame cap, the top speed, the gas, brake and coasting rates, the wheel turning and return rates, the lock and the curvature rule are named exported constants, each with a unit test; a further test asserts that the largest rate × `SIM_STEP` is at most 0.1 km/h, so tuning the brake harder is caught.
 
 The state is `{ speed, wheel, curvature, runSeconds, brakeHeld, fullBrakeFrom, steerHeld }` with `Controls` `{ steering −1…1, gas 0…1, brake 0…1 }`. The wheel turns by a rate that grows with the hold and returns to the centre at a fixed rate; the curvature is the wheel share × speed ÷ 160, clamped to −1…1. Brake wins over gas: `update` ignores gas while brake is above 0 (AC-08 is a driving-model test; the input resolver keeps only the steering cancel and the latch). Speed is clamped to 0…160, falls by itself at the coasting rate and stops at exactly 0.
 
@@ -40,7 +40,7 @@ The state is `{ speed, wheel, curvature, runSeconds, brakeHeld, fullBrakeFrom, s
 
 **Positive**
 - Every logic acceptance criterion of the driving model (AC-05 to AC-08, AC-12 to AC-15) is a Vitest test with no Phaser.
-- The wheel picture and the curvature readout read the same wheel value, so they cannot disagree.
+- The wheel picture and the curvature read the same wheel value, so they cannot disagree.
 - The road steps read `speed` and `curvature` from the same state without any change here.
 
 **Negative**

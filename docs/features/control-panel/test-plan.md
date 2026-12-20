@@ -29,7 +29,7 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 |---|---|---|---|
 | AC-01 | window ends exactly on the centre-screen place after 0.3 s | unit + e2e-through-UI | the end rectangle equals the place and the size of the compact screen. The panel is visible during the motion and the car reacts only after the end |
 | AC-01 | whole panel is drawn behind the shrinking window | visual-regression | a screenshot mid-shrink shows the full panel |
-| AC-01b | reduce motion fades in place in 0.15 s | unit + e2e-through-UI | no growth, the computer is in its place, controls and engine start only after the fade |
+| AC-01b | reduce motion fades in place in 0.15 s | unit + e2e-through-UI | no growth, the computer is in its place, controls work only after the fade |
 | AC-02 | controls and a second start press during the shrink are ignored | unit | the car does not react, the shrink is not restarted or doubled and the run begins once |
 | AC-03 | desktop panel shows every part in its place | component + visual-regression | the dark space, dashboard, instrument screen (speed, condition 100%), wheel, computer content, key hint, and no road, hole or touch control |
 | AC-03 | best time shows a dash before a first finish | unit | `РЕКОРД —:—` or `BEST —:—` |

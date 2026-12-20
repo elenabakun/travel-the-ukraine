@@ -1,4 +1,4 @@
-// Driving model (ADR-0001): pure, fixed-step; turns the controls into speed, smoothed wheel and curvature.
+// Driving model (ADR-0001): pure, fixed-step; turns the controls into speed, wheel and curvature.
 import { BRAKE_HOLD_SECONDS, BRAKE_NORMAL_MIN_SPEED } from './brake-rules';
 import { clamp } from './math';
 

@@ -212,7 +212,7 @@ sequenceDiagram
     Shell-->>Player: redraws the arc, the number and the wheel, and sets the engine pitch and level
 ```
 
-**Critical flow 3: pause and resume** (spec AC-09, AC-21, AC-22)
+**Critical flow 3: pause and resume** (spec AC-09, AC-21, AC-22, AC-24)
 
 ```mermaid
 sequenceDiagram
@@ -293,7 +293,7 @@ sequenceDiagram
     Note over Shell,Core: persists nothing
 ```
 
-**Critical flow 6: keyboard driving, braking and steering rules** (spec AC-05 to AC-08)
+**Critical flow 6: keyboard driving, braking and steering rules** (spec AC-05 to AC-08, including AC-06b and AC-07b)
 
 ```mermaid
 sequenceDiagram
@@ -307,10 +307,15 @@ sequenceDiagram
         Shell->>Shell: the two steering values cancel and steering is centred
     end
     Shell->>Core: steps the model with the Controls at each fixed step
+    alt a steering key held
+        Core-->>Shell: the wheel turns the longer the key is held, slower at speed, up to the lock of 0.75 turns (AC-07, W2 to W4)
+    else the key released, or the opposite key pressed
+        Core-->>Shell: the wheel returns to the centre at a fixed rate; with the opposite key it then turns the other way, the hold counted from zero (AC-07b, W5, W6)
+    end
     alt gas held and brake not held
-        Core-->>Shell: speed rises, wheel ramps toward the key over 0.15 seconds
+        Core-->>Shell: speed rises
     else brake held, with or without gas
-        Core-->>Shell: the brake wins and speed falls faster, held at zero and never below
+        Core-->>Shell: the brake wins and speed falls faster, held at zero and never below; held 0.5 s above 30 km/h, the full brake grows the braking and stops the car 1 s later (AC-06b, B2 to B5)
     else neither gas nor brake held
         Core-->>Shell: speed falls slowly by itself until it is exactly zero
     end
@@ -461,14 +466,15 @@ sequenceDiagram
 | AC-01b | flow 5, the reduce motion branch |
 | AC-02 | flows 1, 5, the start-button-again branch |
 | AC-03, AC-04 | flow 4 |
-| AC-05, AC-06, AC-07, AC-08 | flow 6 (the key-hint fade is its last step) |
+| AC-05, AC-06, AC-06b, AC-07, AC-07b, AC-08 | flow 6 (the key-hint fade is its last step) |
 | AC-09 | flow 10 (and flow 3) |
 | AC-10, AC-11 | flow 7 (layout in flow 4) |
 | AC-12, AC-13, AC-14, AC-15 | flow 8 (and flow 2) |
-| AC-16, AC-17, AC-18, AC-18b | flow 9 |
+| AC-16, AC-16b, AC-17, AC-18, AC-18b | flow 9 (AC-16b: the braked-to-stop note) |
 | AC-19, AC-20 | flow 5 (and flow 1) |
 | AC-21, AC-22 | flow 3 (AC-21 also flow 10) |
 | AC-23 | flow 10, the second branch |
+| AC-24 | flow 3 (the restart branch; the engine is silent, E9) |
 
 **Flagged for design (not changed here):**
 - Flows 7, 9 and 10 use a `web browser` participant (events, touches, audio gesture). §5 shows the browser only as an external system in the container view, so the participant is declared in those diagrams and not in a building block.

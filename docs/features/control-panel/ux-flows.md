@@ -63,13 +63,13 @@ flowchart TD
     A["SCR-02 Car stands"] -->|"hold gas key"| B["Speed rises, arc follows, hint fades after gas and steering used"]
     B -->|"release gas"| C["Speed falls at a fixed rate to exactly 0"]
     B -->|"hold brake key"| D["Speed falls faster, never below 0"]
-    B -->|"hold steering key"| E["Wheel ramps to the input in 0.15 s, curvature follows"]
+    B -->|"hold steering key"| E["Wheel turns faster the longer the key is held, curvature follows"]
     B -->|"gas and brake together"| F["Brake wins"]
     E -->|"left and right together"| G["Cancel, wheel returns to centre"]
     B -->|"tab hidden or focus lost"| H["Held keys count as released, SCR-03 opens"]
 ```
 
-On desktop the Player holds the gas key and the speed rises; releasing it lets the car coast down to exactly zero; the brake key slows it faster and never below zero. Steering keys turn the wheel with a short ramp. Gas with brake together means brake, and left with right together cancel out. Leaving the tab releases every held key and opens the pause window.
+On desktop the Player holds the gas key and the speed rises; releasing it lets the car coast down to exactly zero; the brake key slows it faster and never below zero. Steering keys turn the wheel faster the longer they are held, up to the lock of 0.75 turns; on release it returns to the centre, and the opposite key turns it the other way from the centre. Gas with brake together means brake, and left with right together cancel out. Leaving the tab releases every held key and opens the pause window.
 
 ### Flow: US-04 — Drive with my thumbs
 
@@ -155,6 +155,7 @@ A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus 
 | AC-06 | Flow US-03 → brake branch | |
 | AC-06b | Flow US-03 → brake branch (long hold) | |
 | AC-07 | Flow US-03 → steering branch | |
+| AC-07b | Flow US-03 → steering branch (release and opposite key) | |
 | AC-08 | Flow US-03 → gas-and-brake and left-and-right branches | |
 | AC-09 | Flow US-03 → hidden tab branch; Flow US-08 → pause trigger | |
 | AC-10 | Flow US-02 → phone path; Flow US-04 | |

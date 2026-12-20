@@ -67,7 +67,7 @@ The wheel value is a share of the lock, −1 (full left) to +1 (full right); `st
 | W5 | When the steering is released (or both opposite keys are held, which counts as released), the wheel returns to the centre at `WHEEL_RETURN_RATE` (1.5 turns per second): 0.5 s from the lock. The hold time is reset to 0. |
 | W6 | When the opposite key is pressed while the wheel is turned, the wheel first returns to the centre at the rate of W5; from the centre it turns the other way with the hold counted from 0. A change of direction or a release always resets the hold time. |
 | W7 | A steering value below 1 in absolute value (a later analogue input) scales the turning rate of W2 by that value. |
-| W8 | The curvature is `wheel × speed ÷ CURVATURE_DIVISOR` (160), clamped to −1…+1. It is 0 while the car stands, and never beyond the hardest turn in either direction, however long the key is held: the turns of the wheel beyond the first give finer control through time, not a sharper turn. |
+| W8 | The curvature is `wheel × speed ÷ CURVATURE_DIVISOR` (160), clamped to −1…+1. It is 0 while the car stands, and never beyond the hardest turn in either direction, however long the key is held: however long the key is held, the wheel at the lock gives the hardest turn and no more. |
 | W9 | The painted steering wheel is rotated by `wheel × 0.75 turns` (±270°, ±4.71 rad). The painted wheel has a rim and two spokes 120° apart, both below the hub (`steering-wheel`, [`interior-ui.md`](interior-ui.md) §4). |
 | W10 | The same rules apply to the keys and to the touch pads. The saved steering-sensitivity setting is not applied in this step. |
 | W11 | The wheel and the curvature are the same at 30 and at 144 frames per second to within the stepper's step (`SIM_STEP`). |

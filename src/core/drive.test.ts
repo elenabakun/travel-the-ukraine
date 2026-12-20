@@ -172,7 +172,7 @@ describe('wheel (AC-07, AC-08, AC-07b)', () => {
 });
 
 describe('curvature (AC-07, AC-14)', () => {
-  it('is smoothed wheel x speed / 160', () => {
+  it('is wheel x speed / 160', () => {
     const s = at(80, 0.5);
     expect(update(s, { ...IDLE, steering: 0.5 }, SIM_STEP).curvature).toBeCloseTo((0.5 * 80) / CURVATURE_DIVISOR, 2);
   });
