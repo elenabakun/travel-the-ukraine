@@ -12,7 +12,7 @@
 | T3 | Check stretches: bends, climbs and the flat-straight limit | domain | Tech Lead | M | T2 | todo | — |
 | T4 | Check damage-level zones and their coverage of the route | domain | Tech Lead | S | T3 | todo | — |
 | T5 | Check settlements and landscape zones, merge village zones, attach the version | domain | Tech Lead | M | T4, T7 | todo | — |
-| T6 | Add the lookups by distance: stretch, damage level, landscape per side, settlement | domain | Tech Lead | S | T1 | todo | — |
+| T6 | Add the lookups by distance: stretch, damage level, landscape per side, settlement | domain | Tech Lead | S | T1 | done | COMMIT |
 | T7 | Compute the route version from the canonical form (cyrb53) | domain | Tech Lead | S | T1 | done | COMMIT |
 | T8 | Check every route file in a folder, with file names in every error | infra | Tech Lead | S | T5 | todo | — |
 | T9 | Write the first complete route file and check every committed route | tests | Tech Lead | M | T5, T6, T7, T8 | todo | — |

@@ -124,7 +124,7 @@
         "src/core/route/route-lookup.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/route-lookups.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
