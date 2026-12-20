@@ -1,5 +1,5 @@
 // parseRoute: checks one route file once and returns one normalised route (ADR-0002).
-// Nothing is repaired, defaulted or ignored: the first mistake, in file order, is the error (SAD §8).
+// Nothing is repaired, defaulted or ignored: the first mistake, in the fixed check order of SAD §8, is the error.
 
 import type { Route, Settlement } from './route';
 import { readStretches } from './parse-stretches';

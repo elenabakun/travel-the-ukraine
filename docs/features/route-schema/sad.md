@@ -218,7 +218,7 @@ sequenceDiagram
 |---|---|---|
 | Logging | A rejected route is logged once to the browser console with file and field; the player sees only the route-cannot-be-loaded message | architecture map §Error handling; welcome-screen spec |
 | Authentication | none | — |
-| Error handling | `parseRoute` returns `{ ok: false, error }` with `file · field · what is wrong`; nothing is repaired, shortened or defaulted; one error per call (the first found, in a fixed check order: identity and lanes, stretches, settlement fields, damage zones, settlement ranges, landscape) | here; architecture map §Error handling |
+| Error handling | `parseRoute` returns `{ ok: false, error }` with `file · field · what is wrong`; nothing is repaired, shortened or defaulted; one error per call (the first found, in a fixed check order: identity, top-level fields and lanes, stretches, settlement fields, damage zones, settlement ranges, landscape) | here; architecture map §Error handling |
 | ID strategy | route id = kebab-case file name; no id inside the file | architecture map §IDs; spec AC-20 |
 | Distances | whole metres along the road from the start (the lane count is also a whole number); ranges are half-open `[from, to)`; the last range ends at the route length | here (§4 choice 4) |
 | Route version | `r1-` plus 14 hex characters (zero-padded) of the cyrb53 hash with seed 0 of the canonical text: `lanes=<n>;`, then per stretch `S<length>,<turn>,<radius or ->,<slope>,<height or ->;`, then per damage zone `Z<from>,<to>,<level>;`, numbers as plain decimal text (JavaScript `String(n)`); the prefix `r1` names the canonical form | ADR-0001 |

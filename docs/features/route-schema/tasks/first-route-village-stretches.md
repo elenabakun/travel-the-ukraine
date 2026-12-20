@@ -1,4 +1,4 @@
-# T16 — Move two village stretches of the first route into the village ranges
+# T16 — Move three village stretches of the first route into the village ranges
 
 **Source:** `_review/review-2026-12-20.md`, review finding 11.
 **ACs:** AC-21, AC-16

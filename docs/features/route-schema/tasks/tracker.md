@@ -22,6 +22,7 @@
 | T13 | Build the AC-23 lookup test from a parsed file | tests | Tech Lead | S | T12 | done | COMMIT |
 | T14 | Strengthen the AC-10, AC-17, AC-19 and AC-21 tests | tests | Tech Lead | S | T13 | done | COMMIT |
 | T15 | Reject upper-case .JSON route files, drop the genitive fallback, reword SAD §8 | domain | Tech Lead | S | T14 | done | COMMIT |
-| T16 | Move two village stretches of the first route into the village ranges | tests | Tech Lead | S | T15 | done | COMMIT |
+| T16 | Move three village stretches of the first route into the village ranges | tests | Tech Lead | S | T15 | done | COMMIT |
+| T17 | Test blank and null genitives, align the check-order comment and SAD list | tests | Tech Lead | S | T16 | done | COMMIT |
 
-**Total:** 16 tasks (T12–T16: review fixes), ~8 person-days.
+**Total:** 17 tasks (T12–T17: review fixes), ~8 person-days.

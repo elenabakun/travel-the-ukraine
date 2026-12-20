@@ -306,7 +306,7 @@
     },
     {
       "id": "T16",
-      "title": "Move two village stretches of the first route into the village ranges",
+      "title": "Move three village stretches of the first route into the village ranges",
       "layer": "tests",
       "deps": [
         "T15"
@@ -322,6 +322,25 @@
         "src/core/route-summary.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/first-route-village-stretches.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Test blank and null genitives, align the check-order comment and SAD list",
+      "layer": "tests",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-02b"
+      ],
+      "dod": "Re-review findings 1 and 3 resolved; gate clean",
+      "files_hint": [
+        "src/core/route/parse-route.test.ts",
+        "src/core/route/parse-route.ts",
+        "docs/features/route-schema/sad.md"
+      ],
+      "file": "docs/features/route-schema/tasks/genitive-test-and-order-comment.md",
       "status": "done"
     }
   ]

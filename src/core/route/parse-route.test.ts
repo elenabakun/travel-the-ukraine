@@ -35,6 +35,8 @@ describe('parseRoute: identity, lanes, names (AC-01, AC-02, AC-02b, AC-03)', () 
     ['no lane count', (r: Raw) => delete r.lanes, 'lanes'],
     ['no genitive on the start', (r: Raw) => delete r.settlements[0].ukGenitive, 'settlements[0].ukGenitive'],
     ['no genitive on the finish', (r: Raw) => delete r.settlements[2].ukGenitive, 'settlements[2].ukGenitive'],
+    ['a blank genitive on the start', (r: Raw) => (r.settlements[0].ukGenitive = '  '), 'settlements[0].ukGenitive'],
+    ['a null genitive on the finish', (r: Raw) => (r.settlements[2].ukGenitive = null), 'settlements[2].ukGenitive'],
   ])('rejects %s naming file and field (AC-02b)', (_n, fn, field) => {
     const error = rejected(FIXTURE_FILE, edit(fn));
     expect(error).toContain(FIXTURE_FILE);
