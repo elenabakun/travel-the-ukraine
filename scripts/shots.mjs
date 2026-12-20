@@ -88,7 +88,7 @@ try {
     await page.waitForSelector('canvas', { timeout: 10_000 });
     await new Promise((r) => setTimeout(r, 1500)); // assets load and the first frames draw
     await page.screenshot({ path: `shots/${s.name}.png` });
-    if (logged.length !== (s.expectedErrors ?? 0) || (s.expectedErrors && !/sosonka-hai\.json.*names/.test(logged[0]))) errors.push(...logged, `${s.name}: expected ${s.expectedErrors ?? 0} console error(s)`);
+    if (logged.length !== (s.expectedErrors ?? 0) || (s.expectedErrors && !/sosonka-hai\.json · lanes · /.test(logged[0]))) errors.push(...logged, `${s.name}: expected ${s.expectedErrors ?? 0} console error(s)`);
     console.log(`shots/${s.name}.png`);
     await page.close();
   }

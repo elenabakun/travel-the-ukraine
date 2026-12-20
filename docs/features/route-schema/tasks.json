@@ -224,6 +224,105 @@
       ],
       "file": "docs/features/route-schema/tasks/update-docs.md",
       "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Fix the failed-route shot check to match the lanes error",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-14"
+      ],
+      "dod": "Review finding resolved (review finding 1); gate clean",
+      "files_hint": [
+        "scripts/shots.mjs"
+      ],
+      "file": "docs/features/route-schema/tasks/fix-shots-pattern.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Build the AC-23 lookup test from a parsed file",
+      "layer": "tests",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-23",
+        "AC-12"
+      ],
+      "dod": "Review finding resolved (review finding 3); gate clean",
+      "files_hint": [
+        "src/core/route/route-lookup.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/strengthen-lookup-test.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Strengthen the AC-10, AC-17, AC-19 and AC-21 tests",
+      "layer": "tests",
+      "deps": [
+        "T13"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-17",
+        "AC-19",
+        "AC-21"
+      ],
+      "dod": "Review finding resolved (review findings 4-7); gate clean",
+      "files_hint": [
+        "src/core/route/parse-zones.test.ts",
+        "src/core/route/route-version.test.ts",
+        "src/core/route/routes-folder.test.ts",
+        "src/core/route/first-route.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/strengthen-route-tests.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Reject upper-case .JSON route files, drop the genitive fallback, reword SAD §8",
+      "layer": "domain",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-20",
+        "AC-15",
+        "AC-02b"
+      ],
+      "dod": "Review finding resolved (review findings 8-10); gate clean",
+      "files_hint": [
+        "src/core/route/check-routes-folder.ts",
+        "src/core/route-summary.ts",
+        "docs/features/route-schema/sad.md"
+      ],
+      "file": "docs/features/route-schema/tasks/folder-and-summary-fixes.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Move two village stretches of the first route into the village ranges",
+      "layer": "tests",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-16"
+      ],
+      "dod": "Review finding resolved (review finding 11); gate clean",
+      "files_hint": [
+        "src/content/routes/sosonka-hai.json",
+        "src/core/route/first-route.test.ts",
+        "src/core/route-summary.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/first-route-village-stretches.md",
+      "status": "todo"
     }
   ]
 }
