@@ -31,7 +31,6 @@ export interface InteriorLayout {
   wheel: Circle;
   centreScreen: Rect;
   /** The temporary curvature plate over the dark space. */
-  curvaturePlate: Rect;
   /** null on the phone. */
   keyHint: Rect | null;
   /** null on the desktop. */
@@ -47,7 +46,6 @@ const DESKTOP: InteriorLayout = {
   cluster: centred(800, 800, 420, 170),
   wheel: { cx: 800, cy: 1000, r: 360 },
   centreScreen: { x: 1150, y: 650, w: 380, h: 210 },
-  curvaturePlate: centred(800, 560, 260, 50),
   keyHint: { x: 60, y: 680, w: 420, h: 190 },
   touch: null,
 };
@@ -60,7 +58,6 @@ const PHONE: InteriorLayout = {
   cluster: centred(844, 690, 380, 160),
   wheel: { cx: 844, cy: 860, r: 300 },
   centreScreen: { x: 1025, y: 560, w: 320, h: 190 },
-  curvaturePlate: centred(844, 475, 260, 50),
   keyHint: null,
   touch: {
     steerLeft: { cx: 120, cy: 690, r: 78 },

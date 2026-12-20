@@ -89,15 +89,12 @@ On a phone the left thumb holds a steering pad and the right thumb the brake or 
 ```mermaid
 flowchart TD
     A["SCR-02 Player drives"] --> B["Instrument screen: speed number and lit arc"]
-    A --> C["Curvature indicator, temporary"]
     B -->|"holding gas"| D{"Speed at 160?"}
     D -->|"yes"| E["Stays at 160"]
     D -->|"no"| B
-    C -->|"standing or steering centred"| F["Shows no turn"]
-    C -->|"steering held while speed rises"| G["Turn grows, capped at hardest turn"]
 ```
 
-The speed shows as a rounded number with an arc coloured green, yellow and red and stops at 160. The temporary curvature indicator shows nothing while the car stands or the wheel is centred, and a growing turn toward the steered side as speed rises, never beyond the hardest turn. The same controls give the same values on a slow or fast device.
+The speed shows as a rounded number with an arc coloured green, yellow and red and stops at 160. The curvature (zero while the car stands or the wheel is centred, growing toward the steered side as speed rises, never beyond the hardest turn) is worked out but not shown. The same controls give the same values on a slow or fast device.
 
 ### Flow: US-06 — Hear the car
 

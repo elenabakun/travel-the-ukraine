@@ -15,7 +15,7 @@ feature_size: "M"
 
 After the start screen the player must find themselves in the car: sitting in the driver's seat, looking at a full control panel — the dashboard with its indicators, the steering wheel, the on-board computer in its place and the controls — and able to drive it. Today the start button collapses the on-board computer toward a corner of an empty screen, nothing is drawn behind it, the controls do not move a car, and no engine runs. The player is a person on a desktop browser or on a phone held in landscape.
 
-The owner's wording (2026-12-19): the whole car panel view; the player sits in the car and outside it is dark, a plain background; the player arrives from the start screen; the on-board computer minimises to its correct place on the dashboard design, not to a corner; every control works and gives sound (engine, start, stop); the current speed and the curvature are calculated, the curvature is shown on a temporary indicator and later reflected on the scene.
+The owner's wording (2026-12-19): the whole car panel view; the player sits in the car and outside it is dark, a plain background; the player arrives from the start screen; the on-board computer minimises to its correct place on the dashboard design, not to a corner; every control works and gives sound (engine, start, stop); the current speed and the curvature are calculated, and the curvature is later reflected on the scene. (2026-12-20, after the first play: the temporary curvature indicator is removed; the curvature is not shown anywhere yet.)
 
 The committed approach: one control-panel screen built from the approved interior design, drawn over a plain dark background in place of the road scene, driven by a small speed-and-turn model that turns the player's controls into speed and curvature. The start screen's window collapses into the centre-screen place of the dashboard; the engine starts when the collapse ends; the engine, the start and the braking sounds follow the sound specification. The road, the scenery and the holes are not drawn in this step; when the scene is added it reads the same speed and curvature values.
 
@@ -30,7 +30,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 ## 3. Non-goals
 
 - **The road, scenery, holes, humps and traffic** — the background is plain dark by the owner's decision; these are other roadmap steps, and without them nothing can damage the car in this step.
-- **Reflecting the curvature on the scene** — the owner said «later»; here the curvature is only calculated and shown on the temporary indicator.
+- **Reflecting the curvature on the scene** — the owner said «later»; here the curvature is only calculated, and not shown.
 - **Damage on the car (condition below 100%, windscreen crack, damage sounds)** — they need holes and collisions; the condition indicator is drawn but stays at 100%.
 - **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its «Продовжити» resume button and the freeze of the run are part of this spec (owner, 2026-12-19).
 - **Finishing the route** — reaching place B, the best time and the result screen need the road; this step has no end of the run.
@@ -66,7 +66,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 ### US-05: Read my speed and my turn
 
 **As a** Player
-**I want** to see my speed on the instrument screen and my turn on a temporary indicator
+**I want** to see my speed on the instrument screen and my steering on the wheel
 **So that** I can see how my controls change the car
 
 ### US-06: Hear the car
@@ -135,13 +135,13 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the car is driving
 **When** the Player holds a steering key to the right and then to the left
-**Then** the steering wheel turns to the right and then to the left and moves linearly to the input in 0.15 seconds (± 0.05 s) so that a key press ramps and does not jump, and the curvature indicator shows a right turn and then a left turn computed from that same smoothed steering value; the saved steering-sensitivity setting is not applied in this step
+**Then** the steering wheel turns to the right and then to the left and moves linearly to the input in 0.15 seconds (± 0.05 s) so that a key press ramps and does not jump, and the curvature is a right turn and then a left turn computed from that same smoothed steering value; the saved steering-sensitivity setting is not applied in this step
 
 ### AC-08 (US-03) — error
 
 **Given** the car is driving
 **When** the Player holds gas and brake together, or holds steering left and steering right together
-**Then** the brake wins over the gas, and the two opposite steering keys cancel each other, so the wheel returns to the centre and the curvature indicator shows no turn
+**Then** the brake wins over the gas, and the two opposite steering keys cancel each other, so the wheel returns to the centre and the curvature is zero
 
 ### AC-09 (US-03) — error
 
@@ -177,7 +177,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the car drives and the Player holds a steering control
 **When** the speed rises while the steering is held
-**Then** the curvature indicator shows a growing turn in the steered direction, zero while the car stands still or the steering is centred, and never beyond the hardest turn in either direction
+**Then** the curvature grows in the steered direction, is zero while the car stands still or the steering is centred, and never goes beyond the hardest turn in either direction
 
 ### AC-15 (US-05) — domain invariant violation
 
@@ -271,7 +271,6 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 ## 8. Open questions
 
 - [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (set to about 5 s after the first play; the owner found about 12 s far too slow), the full-brake time from 100 to 0 (proposed about 4 s), the coasting fall and the curvature rule (proposed: steering × speed ÷ 160)? Default now: those proposals, each a named constant. — owner: Product owner, due: after the first playable build (before `/sdd:review`)
-- [ ] Where and how does the temporary curvature indicator look on the dashboard without covering the instrument or centre screens? Default now: a small plain readout marked as temporary, placed free of both screens. — owner: Product owner, due: before `/sdd:screens control-panel`
 - [ ] Can the engine stall and stop, so that «stop» also means an engine-off sound? Default now: the engine never stops once started; «stop» means the braking sounds. — owner: Product owner, due: before the sound step is built
 - [ ] Does the saved steering-sensitivity setting apply to the keyboard ramp once the settings tab exists? Default now: not applied in this step. — owner: Product owner, due: before the settings tab is specified
 - [ ] «Current space» in the idea was read as «current speed»; if distance driven was meant, should it be shown as well? Default now: speed only. — owner: Product owner, due: before `/sdd:clarify control-panel`

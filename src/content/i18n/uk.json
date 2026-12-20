@@ -5,7 +5,6 @@
   "hud.condition": "СТАН",
   "hud.routeFrom": "А",
   "hud.routeTo": "Б",
-  "hud.turn": "поворот (тимчасово)",
   "keys.or": "або",
   "keys.gas": "газ",
   "keys.brake": "гальмо",

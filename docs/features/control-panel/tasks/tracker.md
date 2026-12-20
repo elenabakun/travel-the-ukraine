@@ -40,5 +40,6 @@
 | T31 | Scale the phone frame per axis and the pedals uniformly | ui | Product owner | S | T27 | done | COMMIT |
 | T32 | Align sad.md with the arc limits and the kept pause | domain | Product owner | XS | T28, T29 | done | COMMIT |
 | T33 | Speed up the gas: about 5 s to 100 km/h | domain | Product owner | XS | T32 | done | COMMIT |
+| T34 | Remove the temporary curvature readout | ui | Product owner | S | T33 | done | COMMIT |
 
-**Total:** 33 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).
+**Total:** 34 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).

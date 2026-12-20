@@ -67,15 +67,15 @@ SCR-01 collapsing (desktop, mid-motion)
 
 | State | Trigger / condition | Components | Source-ref |
 |---|---|---|---|
-| default, desktop | the run has begun and the car stands at 0 (AC-03) | `InteriorView`: `dashboard`, `cluster-frame` with `gauge-arc-track`, `Gauges`, `steering-wheel`, `centre-screen-frame` with `CompactScreenView` and `centre-screen-map`, `key-hint-uk` or `key-hint-en`, `CurvatureReadout` | «wireframe SCR-02 desktop» |
+| default, desktop | the run has begun and the car stands at 0 (AC-03) | `InteriorView`: `dashboard`, `cluster-frame` with `gauge-arc-track`, `Gauges`, `steering-wheel`, `centre-screen-frame` with `CompactScreenView` and `centre-screen-map`, `key-hint-uk` or `key-hint-en` | «wireframe SCR-02 desktop» |
 | default, phone | the same, on the phone layout (AC-10) | the same without the key hint, plus `touch-steer-left`, `touch-steer-right`, `pedal-brake`, `pedal-gas` | «wireframe SCR-02 phone» |
 | empty (best time) | no finish on this route yet (AC-03) | the best-time slot of `CompactScreenView` shows `РЕКОРД —:—` or `BEST —:—`, the map panel is drawn empty | in both wireframes |
 | accelerating | gas held (AC-05, AC-12) | `Gauges`: the number and the arc lit up to the speed, each colour band (green to 96, yellow to 128, red above) drawn through the sector of its own band | wireframe annotation |
 | colour bands | speed up to 96, up to 128, above 128 (AC-12) | green, yellow, red on the lit arc, the number rounded, 0 to 160 | wireframe annotation |
 | top speed | gas held at 160 (AC-13) | the number stays at 160, the arc full | wireframe annotation |
 | braking, coasting | brake held, or gas released (AC-05, AC-06) | the number and arc fall to 0 and stop there | wireframe annotation |
-| steering left or right | a steering key or pad held (AC-07, AC-14) | `steering-wheel` rotated by −0.5 to +0.5 rad, `CurvatureReadout` filled toward that side | «wireframe SCR-02 readout» |
-| steering centred | no steering, or both keys together (AC-08), or the car stands (AC-14) | the wheel at the centre, `CurvatureReadout` at zero | wireframe annotation |
+| steering left or right | a steering key or pad held (AC-07, AC-14) | `steering-wheel` rotated by −0.5 to +0.5 rad | «wireframe SCR-02 wheel» |
+| steering centred | no steering, or both keys together (AC-08), or the car stands (AC-14) | the wheel at the centre | wireframe annotation |
 | key hint faded | gas and steering have both been used (AC-05) | `key-hint-*` fades out. It does not return in this step | wireframe annotation |
 | pedal pressed | a pedal is held on the phone (AC-10) | `pedal-brake` or `pedal-gas` drawn 4 px lower and slightly darker | wireframe annotation |
 | collapsing | the start window is shrinking over it (AC-01, AC-19) | the whole panel is already visible. The car is at 0 and the wheel is centred | see SCR-01 collapsing |
@@ -85,12 +85,7 @@ SCR-01 collapsing (desktop, mid-motion)
 
 The condition number stays at 100% in this step, and the crack is not drawn (spec §3).
 
-**Temporary curvature readout — placement decided here** (spec §8 open question, owner due «before `/sdd:screens`»; the spec's default is applied). A small plain plate on the dark windscreen just above the dashboard's top edge, centred on the instrument screen, so it covers neither the instrument screen nor the centre screen. It is marked as temporary and deleted when the scene shows the curvature. Content: a label, a horizontal bar with a centre tick and a fill growing from the centre toward the steered side, and the signed value.
-
-| | Desktop 1600×900 | Phone 1688×780 |
-|---|---|---|
-| Plate | centre x 800, y 535 to 585, 260×50 | centre x 844, y 450 to 500, 260×50 |
-| Dashboard edge below it | y 600 in the middle | y 510 in the middle |
+*The temporary curvature readout was removed on 2026-12-20, after the first play; the curvature is not shown.*
 
 ```text
 SCR-02 desktop (1600x900, schematic)
@@ -98,10 +93,6 @@ SCR-02 desktop (1600x900, schematic)
 |                                                              |
 |          dark space outside the windscreen (plain #10161c)   |
 |                                                              |
-|                  +---------------------------+  <- y 535-585 |
-|                  | turn (temporary)   -0.42  |               |
-|                  |  [=====|          ]       |  CurvatureReadout
-|                  +---------------------------+               |
 |   .~~~~~~~~~~~~~~~~~~ dashboard edge y 600-640 ~~~~~~~~~~~~. |
 | +-----------+      +----------------+     +--------------+   |
 | | W / up gas|      | 54 km/h  100%  |     | 02:41 BEST —:|   |
@@ -115,9 +106,6 @@ SCR-02 desktop (1600x900, schematic)
 SCR-02 phone landscape (1688x780, schematic, no key hint)
 +--------------------------------------------------------------+
 |                   dark space                                 |
-|                +---------------------------+  <- y 450-500   |
-|                | turn (temporary)    0.00  |                 |
-|                +---------------------------+                 |
 |   .~~~~~~~~~~~~~~~ dashboard edge y 510-545 ~~~~~~~~~~~~~~~. |
 |  (<)   (>)       +--------------+      +---------+  [GAS]    |
 |  left  right     | 0 km/h  100% |      |centre   | [chevrons]|
@@ -158,11 +146,9 @@ SCR-03 default (desktop, schematic)
 
 | Component | Why no existing primitive fits | Registered in design-system |
 |---|---|---|
-| `CurvatureReadout` (plate with label, centred bar and signed value) | the painted interior has no turn indicator and the owner asked for a temporary one. It is deleted when the scene shows the curvature | N/A, no design system exists yet |
 | `pause-window` button «Продовжити» | the start screen has the primary button «ПОЇХАЛИ!», so the pause window reuses its look with another string and play icon. Only the pause content is new | N/A, no design system exists yet |
 
 ## Flagged
 
-- **Strings to add** to `uk.json` and `en.json`: the readout label (proposed «поворот (тимчасово)» and `turn (temporary)`) and `pause.resume` «Продовжити» and `Resume`. Wording is a proposal.
+- **Strings to add** to `uk.json` and `en.json`: `pause.resume` «Продовжити» and `Resume`. Wording is a proposal.
 - **Key hint on the pause screen.** `interior-ui.md` §5.6 says the hint is «shown again on the pause screen» (default U2), but spec AC-05 and AC-21 do not say so. This manifest does not bring the hint back: it stays faded. Decide in `/sdd:clarify` or before `/sdd:tasks`.
-- **Readout form.** The bar and number are my proposal for «a small plain readout»: the spec fixes only that it is temporary and clear of both screens.

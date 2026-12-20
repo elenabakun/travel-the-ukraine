@@ -23,9 +23,6 @@ describe('desktop places (1600×900)', () => {
   it('key hint: left 60, top 680, 420×190', () => {
     expect(d.keyHint).toEqual({ x: 60, y: 680, w: 420, h: 190 });
   });
-  it('curvature plate: centre x 800, y 535 to 585, 260×50', () => {
-    expect(d.curvaturePlate).toEqual({ x: 670, y: 535, w: 260, h: 50 });
-  });
   it('has no touch controls', () => expect(d.touch).toBeNull());
 });
 
@@ -47,9 +44,6 @@ describe('phone places (1688×780)', () => {
   });
   it('centre screen: left 1025, top 560, 320×190', () => {
     expect(p.centreScreen).toEqual({ x: 1025, y: 560, w: 320, h: 190 });
-  });
-  it('curvature plate: centre x 844, y 450 to 500, 260×50', () => {
-    expect(p.curvaturePlate).toEqual({ x: 714, y: 450, w: 260, h: 50 });
   });
   it('steer pads: centres x 120 and 330, y 690, radius 78', () => {
     expect(p.touch?.steerLeft).toEqual({ cx: 120, cy: 690, r: 78 });

@@ -31,7 +31,6 @@ describe('control panel strings (AC-04, interior-ui.md §6)', () => {
     'hud.condition': ['СТАН', 'CONDITION'],
     'hud.routeFrom': ['А', 'A'],
     'hud.routeTo': ['Б', 'B'],
-    'hud.turn': ['поворот (тимчасово)', 'turn (temporary)'],
     'pause.resume': ['Продовжити', 'Resume'],
     'music.slot': ['місце під магнітолу', 'room for the radio'],
   } as const;

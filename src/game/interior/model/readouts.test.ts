@@ -3,10 +3,8 @@ import {
   PEDAL_PRESS_OFFSET,
   PEDAL_PRESSED_TINT,
   WHEEL_MAX_RADIANS,
-  formatCurvature,
   formatRunTime,
   pedalPose,
-  readoutBar,
   wheelRotation,
 } from './readouts';
 
@@ -43,24 +41,5 @@ describe('run time (AC-03)', () => {
   it('treats a negative or invalid time as 00:00', () => {
     expect(formatRunTime(-3)).toBe('00:00');
     expect(formatRunTime(Number.NaN)).toBe('00:00');
-  });
-});
-
-describe('curvature readout (AC-14)', () => {
-  it('shows a signed value with two decimals, 0.00 for no turn', () => {
-    expect(formatCurvature(0)).toBe('0.00');
-    expect(formatCurvature(0.424)).toBe('+0.42');
-    expect(formatCurvature(-0.424)).toBe('-0.42');
-    expect(formatCurvature(-0.001)).toBe('0.00');
-  });
-  it('the bar is empty at curvature 0 and full to the steered side at ±1', () => {
-    expect(readoutBar(0, 200)).toEqual({ x: 0, w: 0 });
-    expect(readoutBar(1, 200)).toEqual({ x: 0, w: 100 });
-    expect(readoutBar(-1, 200)).toEqual({ x: -100, w: 100 });
-    expect(readoutBar(0.5, 200)).toEqual({ x: 0, w: 50 });
-  });
-  it('never goes beyond the hardest turn', () => {
-    expect(readoutBar(5, 200)).toEqual({ x: 0, w: 100 });
-    expect(readoutBar(-5, 200)).toEqual({ x: -100, w: 100 });
   });
 });

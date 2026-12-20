@@ -51,7 +51,7 @@ export interface InteriorFrame {
 }
 
 /** Layer depths, back to front; the on-board computer's window sits above all of them (depth 100+). */
-export const DEPTH = { dark: 0, dashboard: 10, screens: 20, wheel: 30, hint: 40, touch: 40, readout: 45, content: 25 } as const;
+export const DEPTH = { dark: 0, dashboard: 10, screens: 20, wheel: 30, hint: 40, touch: 40, content: 25 } as const;
 
 export class InteriorView {
   readonly layout: InteriorLayout;

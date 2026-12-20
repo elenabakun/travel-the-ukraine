@@ -12,7 +12,6 @@ import { OnBoardComputer } from '../onboard/OnBoardComputer';
 import { PauseWindowView } from '../onboard/PauseWindowView';
 import { isPauseKey, PAUSE_BUTTON } from '../onboard/model/pause-window';
 import type { RouteLoad } from '../onboard/model/start-screen';
-import { CurvatureReadout } from '../interior/CurvatureReadout';
 import { Gauges } from '../interior/Gauges';
 import { InteriorView } from '../interior/InteriorView';
 import { CarMixer } from '../audio/CarMixer';
@@ -37,7 +36,6 @@ export class Race extends Scene {
   private computer!: OnBoardComputer;
   private interior!: InteriorView;
   private gauges!: Gauges;
-  private readout!: CurvatureReadout;
   private compact!: CompactScreenView;
   private pauseView!: PauseWindowView;
   private mixer!: CarMixer;
@@ -67,7 +65,6 @@ export class Race extends Scene {
     this.interior = new InteriorView(this, this.profile);
     const layout = this.interior.layout;
     this.gauges = new Gauges(this, layout.cluster);
-    this.readout = new CurvatureReadout(this, layout.curvaturePlate);
     this.compact = new CompactScreenView(this, layout.centreScreen, () => this.onComputerTap());
     this.keyboard = new KeyboardInput();
     this.touch = this.profile === 'phone' ? new TouchInput(this) : null;
@@ -195,7 +192,6 @@ export class Race extends Scene {
     const lang = this.computer.language();
     this.interior.update({ lang, wheel: this.state.wheel, hintAlpha: this.keyHint.alpha(), pressed });
     this.gauges.update(this.state.speed, lang);
-    this.readout.update(this.state.curvature, lang);
     this.compact.update({ lang, runSeconds: this.state.runSeconds, bestSeconds: this.best });
   }
 }

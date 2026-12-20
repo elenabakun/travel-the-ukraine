@@ -19,7 +19,7 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | Contract | N/A: no backend and no event schema. The one agreed boundary, `Controls`, is covered by the unit tests of the resolver and the model | |
 | E2E | one full run in the built game: load, press start, shrink, 30 s of scripted driving, pause, resume | the project's scripted-browser run against the built game, failing on a console or page error |
 | Load | the numeric NFRs of spec §6: frame rate and press-to-reaction time | a scripted run in the built game plus one reading on a real phone |
-| Component | the views drawn from state: `InteriorView`, `Gauges`, `CurvatureReadout`, `CompactScreenView`, the pause window | the view is drawn from a fixed state in the built game and its drawn values and positions are asserted. States come from `screens.md` |
+| Component | the views drawn from state: `InteriorView`, `Gauges`, `CompactScreenView`, the pause window | the view is drawn from a fixed state in the built game and its drawn values and positions are asserted. States come from `screens.md` |
 | Visual-regression | desktop and phone screenshots of the panel | screenshots from the scripted run, compared by the owner with `visual-acceptance.md` V18–V24 and the interior reference images. There is no automatic baseline in this step |
 | E2E-through-UI | the flows of `ux-flows.md` driven with real key presses and scripted touches | the same scripted-browser run, desktop and phone layout |
 

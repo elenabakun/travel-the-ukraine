@@ -5,7 +5,6 @@
   "hud.condition": "CONDITION",
   "hud.routeFrom": "A",
   "hud.routeTo": "B",
-  "hud.turn": "turn (temporary)",
   "keys.or": "or",
   "keys.gas": "gas",
   "keys.brake": "brake",

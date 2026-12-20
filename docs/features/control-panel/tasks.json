@@ -674,6 +674,26 @@
       ],
       "file": "docs/features/control-panel/tasks/faster-gas.md",
       "status": "done"
+    },
+    {
+      "id": "T34",
+      "title": "Remove the temporary curvature readout",
+      "layer": "ui",
+      "deps": [
+        "T33"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-08"
+      ],
+      "dod": "no readout is drawn, no string, layout place or test is left for it; the curvature is still computed in core; spec, screens, flows, SAD and CONTEXT no longer describe it",
+      "files_hint": [
+        "src/game/interior/",
+        "src/game/scenes/Race.ts",
+        "src/content/i18n/"
+      ],
+      "file": "docs/features/control-panel/tasks/remove-curvature-readout.md",
+      "status": "done"
     }
   ]
 }

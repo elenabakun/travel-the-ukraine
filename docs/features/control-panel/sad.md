@@ -113,7 +113,7 @@ src/
 │   ├── drive.ts            new      Controls, DriveState, update(state, controls, dt), named constants
 │   ├── stepper.ts          new      fixed-step accumulator, SIM_STEP, frame cap
 │   └── car-sound.ts        new      engine rate, bus targets, braking class, pick-without-repeat
-├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.resume, the temporary-readout label
+├── content/i18n/           changed  uk.json, en.json: hud.*, keys.*, pause.resume
 └── game/
     ├── scenes/
     │   ├── Boot.ts         changed  preload only, then starts Race
@@ -131,7 +131,6 @@ src/
     │   ├── model/gauge-geometry.ts  new    arc angle, colour limits 96 and 128, rounding, 0–160 clamp
     │   ├── InteriorView.ts          new    layers back to front, wheel rotation, pressed pedals
     │   ├── Gauges.ts                new    the lit speed arc and the speed number
-    │   └── CurvatureReadout.ts      new    the temporary readout; deleted when the scene shows curvature
     ├── input/
     │   ├── model/resolve-controls.ts new   opposite steering cancels, held-control latch (brake over gas is `core`'s, ADR-0001)
     │   ├── model/touch-layout.ts     new   pad and pedal shapes, hit test, 70 CSS px floor
@@ -209,7 +208,7 @@ sequenceDiagram
     end
     Shell->>Core: asks for the sound targets of that state
     Core-->>Shell: engine rate, engine bus level, braking class
-    Shell-->>Player: redraws the arc, the number, the wheel and the readout, and sets the engine pitch and level
+    Shell-->>Player: redraws the arc, the number and the wheel, and sets the engine pitch and level
 ```
 
 **Critical flow 3: pause and resume** (spec AC-09, AC-21, AC-22)
@@ -364,7 +363,7 @@ sequenceDiagram
     else steering and speed above zero
         Core-->>Shell: curvature in the steered direction, within the hardest turn on both sides
     end
-    Shell-->>Player: shows the rounded whole-number speed, the arc lit up to it (green to 96, yellow to 128, red above) and the temporary turn readout
+    Shell-->>Player: shows the rounded whole-number speed, the arc lit up to it (green to 96, yellow to 128, red above)
     Note over Shell,Core: the same controls for the same time give the same values on a slow and a fast device
 ```
 
@@ -539,7 +538,6 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
-- The curvature readout is temporary: `CurvatureReadout.ts` is deleted when the scene reflects the curvature; its place is a spec §8 open question for `/sdd:screens control-panel`.
 - The pause window holds only «Продовжити»; settings, navigator tabs and the result are other roadmap steps.
 - The saved steering-sensitivity setting is not applied to the keyboard ramp (spec §8).
 - The map panel, warning line, road quality and best-run ring of the compact screen are drawn empty or as placeholders.
@@ -552,7 +550,6 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | Control panel | the whole driving screen seen from the driver's seat: dark outside, dashboard with indicators, the on-board computer in its place, the wheel, and the key hint or touch controls (CONTEXT) |
 | Controls | the player's input at one moment as one value: steering −1 to +1, gas 0 to 1, brake 0 to 1, the same for keyboard and touch (CONTEXT) |
 | Curvature | how sharply the car turns, −1 to +1, worked out from the smoothed steering and the speed (CONTEXT) |
-| Curvature indicator | the temporary readout of the curvature, not part of the painted dashboard (CONTEXT) |
 | Speed | kilometres per hour from 0 to 160, worked out from gas and brake over time (CONTEXT) |
 | On-board computer | the centre screen of the dashboard; it grows into the window for every menu (CONTEXT) |
 | Window | the on-board computer in the expanded state; while it is open the game is paused (CONTEXT) |

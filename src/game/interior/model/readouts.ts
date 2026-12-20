@@ -1,4 +1,4 @@
-// Small pure rules of the interior drawing: wheel angle, pressed pedal, run time, curvature readout.
+// Small pure rules of the interior drawing: wheel angle, pressed pedal, run time.
 import { clamp } from '../../../core/math';
 
 /** Steering −1…+1 turns the wheel −0.5…+0.5 rad (docs/interior-ui.md §5.4). */
@@ -16,19 +16,4 @@ export const pedalPose = (pressed: boolean): { dy: number; tint: number } =>
 export function formatRunTime(seconds: number): string {
   const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
-/** Signed value with two decimals; a turn that rounds to nothing reads 0.00. */
-export function formatCurvature(curvature: number): string {
-  const v = clamp(curvature, -1, 1);
-  const text = Math.abs(v).toFixed(2);
-  if (text === '0.00') return text;
-  return `${v < 0 ? '-' : '+'}${text}`;
-}
-
-/** The filled part of a bar of `width` with a centre tick: x from the centre (negative to the left), and its width. */
-export function readoutBar(curvature: number, width: number): { x: number; w: number } {
-  const v = clamp(curvature, -1, 1);
-  const w = (Math.abs(v) * width) / 2;
-  return { x: v < 0 ? -w : 0, w };
 }
