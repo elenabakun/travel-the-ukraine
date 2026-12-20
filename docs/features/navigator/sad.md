@@ -228,6 +228,89 @@ sequenceDiagram
     Shell-->>Player: the names, labels and headings change at once, the map keeps its shape
 ```
 
+**Critical flow 4: the warning line while driving, and when it stays empty** (spec AC-06, AC-07, AC-09)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Core as core
+    Note over Shell,Core: Precondition: a run is going on, the route map is built, terrible zones that follow each other are already one stretch
+    Shell->>Core: asks the warning for the distance driven
+    alt the route has no terrible zone, or none lies ahead
+        Core-->>Shell: nothing
+        Shell-->>Player: the warning line is empty
+    else the car is inside a terrible stretch
+        Core-->>Shell: nothing, even if another stretch starts within 500 metres
+        Shell-->>Player: the warning line is empty until the car leaves the stretch
+    else the next stretch starts more than 500 metres ahead
+        Core-->>Shell: nothing
+        Shell-->>Player: the warning line is empty
+    else the next stretch starts 500 metres or less ahead
+        Core-->>Shell: the distance to the start of the whole stretch, rounded down to 50 metres, 50 at the smallest
+        Shell-->>Player: the line shows the warning sign, the distance and «дуже погана дорога»
+    end
+    Note over Shell,Core: Postcondition: no seam between two following zones raises a second warning, nothing is persisted
+```
+
+**Critical flow 5: the Ahead rows of the large map when kinds are missing or already passed** (spec AC-08, AC-09)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    participant Core as core
+    Note over Shell,Core: Precondition: a run is going on and the Navigator tab is open
+    Shell->>Core: asks the rows of the Ahead list for the distance driven
+    loop for each kind: broken road, village, finish
+        alt the car is inside the nearest village or terrible stretch of this kind
+            Core->>Core: skips it and takes the next one of the kind
+        end
+        alt the kind has no item ahead, such as a route without villages or without terrible zones
+            Core->>Core: leaves the row out
+        else an item is ahead
+            Core->>Core: measures along the route to the start of its range, rounds down to 50 metres
+        end
+    end
+    Core-->>Shell: up to three rows, nearest first, with no empty row
+    Shell-->>Player: draws the rows with their icons, the map without the missing parts, and no error
+    Note over Shell,Core: Postcondition: a route with no villages, no terrible zone and no field zone still shows its map and legend, nothing is persisted
+```
+
+**Critical flow 6: the Navigator tab exists only during a run** (spec AC-10)
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Shell as game shell
+    Note over Player,Shell: Precondition: the start screen or the result screen is open
+    Shell-->>Player: shows the screen without a tab bar
+    Player->>Shell: looks for the Navigator tab
+    alt no run is going on
+        Shell-->>Player: no tab, the large map is not reachable
+    else the Player presses the start button
+        Shell-->>Player: the run begins and the tab bar with the Navigator tab appears
+    end
+    Note over Player,Shell: Postcondition: the large map is reachable only during a run
+```
+
+**Coverage of the spec** (use cases and acceptance criteria against §6)
+
+| Item | Shown by |
+|---|---|
+| US-01, AC-01, AC-01b, AC-02 | flow 2, the first drawn frame comes from flow 1 |
+| US-02, AC-04 | flows 1 and 2 (the colours come from the zones in the built map) |
+| US-03, AC-06, AC-07 | flows 2 and 4 |
+| US-04, AC-08, AC-11 | flow 3 |
+| AC-09 | flows 4 and 5 |
+| AC-10 | flow 6 |
+| US-05, AC-12 | flow 1 |
+| US-06, AC-13, AC-14 | flow 1 (the rejected-route branch for AC-14) |
+| AC-03 | not a runtime flow: a property of the one-time map build in flow 1, checked by a unit test of the builder (ADR-0001) |
+| AC-05 | flow 1 on every load: the map, the warning and the road word are all derived from the zones, nothing runtime differs |
+
+**Flags for design.** No participant outside §5 was needed. No flow persists anything (the only stored value, the language, is settings), so `data-model` has no index hint from this feature.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses the existing deployment unit (static files on GitHub Pages), no infra change -->
