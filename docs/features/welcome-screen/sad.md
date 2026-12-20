@@ -361,7 +361,7 @@ sequenceDiagram
     participant Store as Browser storage
 
     Note over Player,Game: Precondition: result screen or pause window is open after a run
-    Player->>Game: presses Menu on the result or Quit to menu in the pause
+    Player->>Game: presses Menu on the result or Start over in the pause window
     Game->>Store: reads the saved best time
     Store-->>Game: best time including one set by the run that just ended
     Game->>Core: checks the best time against the route version

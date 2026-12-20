@@ -86,13 +86,13 @@ Everything drawn on the scene (dashboard, wheel, key hint, touch controls) stays
 
 **Pause screen:** the pause window shows the start screen (§5): the same title, route card, goal, controls, language switch, sound button and settings button. Its main button reads «ПОЇХАЛИ ДАЛІ!» and resumes; next to it a smaller button «Почати знову» ends the run and returns to the start screen already open. Pause has no other content of its own until the tabs above exist.
 
-**Resume:** the button «ПОЇХАЛИ ДАЛІ!» (also `Enter` or `Space` while it is focused), `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues and the engine sound restarts at the current speed. Returning to a hidden page shows the paused window and never resumes by itself (B6).
+**Resume:** the button «ПОЇХАЛИ ДАЛІ!» (also `Enter` or `Space` while it is focused), `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues; a running engine plays again at the current speed and a silent one stays silent until the first gas press ([`engine-and-braking.md`](engine-and-braking.md) E8). Returning to a hidden page shows the paused window and never resumes by itself (B6).
 
 Pause is not available on the start and result screens (no run is going on there); `Esc` on them does nothing.
 
 ## 5. Start screen
 
-Shown at game load and after «Меню» on the result screen or «Вийти в меню» in the pause.
+Shown at game load, after «Меню» on the result screen and after «Почати знову» in the pause window (§4).
 
 | Area (desktop) | Content |
 |---|---|
@@ -151,11 +151,10 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 | Column | Desktop | Phone |
 |---|---|---|
-| Left | «Продовжити» (primary, play icon), «Почати заново» (restart icon), «Вийти в меню» (home icon); under them «Esc або P — пауза» in muted text | the same three buttons |
+| Left | «ПОЇХАЛИ ДАЛІ!» (primary, play icon), «Почати знову» (smaller); under them «Esc або P — пауза» in muted text | the same two buttons |
 | Right | «Звук»: master volume, «Двигун і удари» volume, «Музика» volume (inactive, marked «скоро»). «Керування»: steering sensitivity. «Менше руху на екрані» switch. «Мова» УКР / ENG | master volume, steering sensitivity, «Менше руху» switch, language |
 
-- **«Почати заново»:** the run restarts from A with 100% condition; the window collapses, and the run starts when the collapse ends. (This column belongs to the Settings tab. Until the tabs exist, the pause window is the start screen of §4 with «ПОЇХАЛИ ДАЛІ!» and «Почати знову», whose restart goes to the start screen; the two restarts must be reconciled when the Settings tab is specified.)
-- **«Вийти в меню»:** the run is dropped (no result, no best time), and the window shows the start screen without collapsing.
+- **«ПОЇХАЛИ ДАЛІ!»** and **«Почати знову»** are the two buttons of the pause window (§4) with the same strings, look and behaviour: the first resumes the run; the second drops the run (no result, no best time) and shows the start screen at once, with no collapse. There is no third button: leaving to the start screen and restarting are the same action.
 - Every change takes effect at once and is saved (§7.4).
 
 ### 7.2 Sound
@@ -184,7 +183,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 ### 7.5 Keyboard and focus
 
 - `Tab` / `Shift+Tab` and the arrow keys move focus between controls; `Enter` or `Space` presses a button or toggles a switch; `←` / `→` change a focused slider by one step.
-- When the window opens, focus is on its primary button: «ПОЇХАЛИ!» (start screen), «ПОЇХАЛИ ДАЛІ!» (pause window; later «Продовжити» on the Settings tab) or «Ще раз». On the Navigator tab focus is on the tab itself.
+- When the window opens, focus is on its primary button: «ПОЇХАЛИ!» (start screen), «ПОЇХАЛИ ДАЛІ!» (the pause window and the Settings tab) or «Ще раз». On the Navigator tab focus is on the tab itself.
 - The focused control has a visible accent-yellow outline.
 - Menu sounds as in [`sound-design.md`](sound-design.md) §10: `ui-select` on focus move, `ui-click` on press, `ui-error` on an inactive control.
 
@@ -228,10 +227,8 @@ New keys, added to the string table of [`interior-ui.md`](interior-ui.md) §6.
 | `start.touchHint` | ліворуч — кермо, праворуч — педалі | left thumb: steer, right thumb: pedals |
 | `start.go` | ПОЇХАЛИ! | LET'S GO! |
 | `common.back` | Назад | Back |
-| `pause.title` | ПАУЗА | PAUSED |
 | `pause.go` | ПОЇХАЛИ ДАЛІ! | KEEP GOING! |
 | `pause.restart` | Почати знову | Start over |
-| `pause.quit` | Вийти в меню | Quit to menu |
 | `pause.keys` | Esc або P — пауза | Esc or P — pause |
 | `tab.nav` / `tab.music` / `tab.settings` | Навігатор / Музика / Налаштування | Navigator / Music / Settings |
 | `common.soon` | скоро | soon |

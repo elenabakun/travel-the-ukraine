@@ -170,7 +170,7 @@ The welcome screen is the start screen of the on-board computer: the expanded wi
 
 ### AC-16 (US-07) — cross-context
 
-**Given** the Player is on the result screen or the pause window, having ended a run with the result screen's «Меню» («Menu»), or with «Вийти в меню» («Quit to menu») from the pause
+**Given** the Player is on the result screen or the pause window, having ended a run with the result screen's «Меню» («Menu»), or with «Почати знову» («Start over») in the pause window
 **When** the start screen is shown again
 **Then** the window is already open without any collapse or expand animation, no run is in progress, and the best-time line shows the best time saved so far, including one set by the run that has just ended
 
