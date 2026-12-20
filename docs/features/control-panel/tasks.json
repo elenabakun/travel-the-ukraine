@@ -824,6 +824,24 @@
       ],
       "file": "docs/features/control-panel/tasks/engine-start.md",
       "status": "done"
+    },
+    {
+      "id": "T41",
+      "title": "Make the road word on the route card readable",
+      "layer": "ui",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-21"
+      ],
+      "dod": "the road word is bold, larger and has a contrast of at least 4.5 against the route card",
+      "files_hint": [
+        "src/game/ui/palette.ts",
+        "src/game/onboard/StartScreenView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/road-word-contrast.md",
+      "status": "done"
     }
   ]
 }

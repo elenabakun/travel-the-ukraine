@@ -5,7 +5,7 @@ import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
-import { hex, UI } from '../ui/palette';
+import { hex, ROAD_WORD_COLOR, UI } from '../ui/palette';
 import { collapseTarget, contentBox, DIM_ALPHA, KEY_HINT_SCALE, WINDOW, type Rect } from './model/start-layout';
 import { easeOutCubic } from './model/window-phase';
 import { createPressTracker } from './model/pause-window';
@@ -24,7 +24,7 @@ const KEY_NAMES: Record<string, KeyName> = {
   P: 'P',
 };
 
-const TONE_COLOR: Record<Tone, number> = { good: UI.ok, warn: UI.accent, bad: UI.danger };
+const TONE_COLOR: Record<Tone, number> = ROAD_WORD_COLOR;
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const shade = (c: number, f: number): number => {
   const ch = (v: number): number => Math.max(0, Math.min(255, Math.round(v * f)));
@@ -224,7 +224,7 @@ export class StartScreenView {
     this.label('route', v.routeLine ?? '', cx + cw * 0.05, cy + ch * 0.79, { size: ch * 0.09, color: UI.paper, bold: true, align: 'left', maxWidth: cw * 0.9 });
     this.label('best', v.bestLine ?? '', cx + cw * 0.05, cy + ch * 0.92, { size: ch * 0.075, color: UI.accent, bold: true, align: 'left', maxWidth: cw * 0.45 });
     if (v.roadWord) {
-      this.label('road', v.roadWord.text, cx + cw * 0.95, cy + ch * 0.92, { size: ch * 0.07, color: TONE_COLOR[v.roadWord.tone], align: 'left', maxWidth: cw * 0.4 });
+      this.label('road', v.roadWord.text, cx + cw * 0.95, cy + ch * 0.92, { size: ch * 0.085, color: TONE_COLOR[v.roadWord.tone], bold: true, align: 'left', maxWidth: cw * 0.4 });
       const txt = this.texts.get('road')!;
       txt.setOrigin(1, 0.5);
     }

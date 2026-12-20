@@ -121,7 +121,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 ### 6.2 Road quality
 
-- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). It does not depend on the holes and humps of the route detail.
+- Road quality follows the damage-level zone ([`features/navigator/spec.md`](features/navigator/spec.md) §1, AC-04, AC-12): a good zone is **good** (ok green `#45af56`), an average zone **so-so** (accent `#ffd82b`), a terrible zone **broken** (danger `#ed0008`). The word is drawn as bold text, so it uses the lighter tints `#8fe39c`, accent `#ffd82b` and `#ff9a8c` (`ROAD_WORD_COLOR`), each with a contrast of at least 4.5 against the route card `#2d3f49`; the fill colours themselves are too dark as text. It does not depend on the holes and humps of the route detail.
 - The overall road word of the route is set by the share of the route's length in terrible zones: < 15% good, < 40% so-so, otherwise very bad (default values).
 - The map draws the part of the route **ahead of the player** with these colours over the marking colour; the driven part stays accent yellow.
 - The quality is computed once when the route is loaded (pure function in `core`).

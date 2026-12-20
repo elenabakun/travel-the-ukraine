@@ -47,5 +47,6 @@
 | T38 | Cover the new pause screen in the scripted run and align the documents | tests | Product owner | M | T37 | todo | — |
 | T39 | Start the engine at the first gas press and silence it after a braked stop | shell | Product owner | S | T35, T37 | done | COMMIT |
 | T40 | Replace the four menu sounds with generated soft ones | infra | Product owner | S | T37 | done | COMMIT |
+| T41 | Make the road word on the route card readable | ui | Product owner | XS | T37 | done | COMMIT |
 
-**Total:** 40 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).
+**Total:** 41 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).
