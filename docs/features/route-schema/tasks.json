@@ -39,7 +39,7 @@
         "src/core/route/parse-route.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/parse-route-core.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
