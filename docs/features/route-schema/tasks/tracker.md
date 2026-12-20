@@ -14,7 +14,7 @@
 | T5 | Check settlements and landscape zones, merge village zones, attach the version | domain | Tech Lead | M | T4, T7 | done | COMMIT |
 | T6 | Add the lookups by distance: stretch, damage level, landscape per side, settlement | domain | Tech Lead | S | T1 | done | COMMIT |
 | T7 | Compute the route version from the canonical form (cyrb53) | domain | Tech Lead | S | T1 | done | COMMIT |
-| T8 | Check every route file in a folder, with file names in every error | infra | Tech Lead | S | T5 | todo | — |
+| T8 | Check every route file in a folder, with file names in every error | infra | Tech Lead | S | T5 | done | COMMIT |
 | T9 | Write the first complete route file and check every committed route | tests | Tech Lead | M | T5, T6, T7, T8 | todo | — |
 | T10 | Derive the route summary from the parsed route and load it in Boot | wiring | Tech Lead | M | T9 | todo | — |
 | T11 | Update the architecture map and the spec follow-up lines | docs | Tech Lead | S | T5 | todo | — |

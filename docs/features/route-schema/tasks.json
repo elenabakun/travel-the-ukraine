@@ -161,7 +161,7 @@
         "src/core/route/check-routes-folder.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/check-routes-folder.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
