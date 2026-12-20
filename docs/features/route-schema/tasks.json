@@ -61,7 +61,7 @@
         "src/core/route/parse-route.ts"
       ],
       "file": "docs/features/route-schema/tasks/parse-stretches.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

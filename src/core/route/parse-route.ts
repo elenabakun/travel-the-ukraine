@@ -1,7 +1,8 @@
 // parseRoute: checks one route file once and returns one normalised route (ADR-0002).
 // Nothing is repaired, defaulted or ignored: the first mistake, in file order, is the error (SAD §8).
 
-import type { Route, Settlement, Stretch, Turn, Slope } from './route';
+import type { Route, Settlement } from './route';
+import { readStretches } from './parse-stretches';
 import {
   RouteError,
   POSITIVE_RULE,
@@ -12,13 +13,11 @@ import {
   metresAt,
   objectAt,
   onlyKeys,
-  type Raw,
 } from './parse-util';
 
 const FILE_NAME = /^([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\.json$/;
 const TOP_FIELDS = ['lanes', 'settlements', 'stretches', 'damageZones', 'landscape'] as const;
 const SETTLEMENT_FIELDS = ['from', 'to', 'uk', 'en', 'ukGenitive'] as const;
-const STRETCH_FIELDS = ['length', 'bend', 'climb'] as const;
 
 export type { ParseRouteResult } from './route';
 
@@ -56,35 +55,6 @@ function build(file: string, raw: unknown): Route {
     landscape: { left: [], right: [] },
     settlements,
   };
-}
-
-function readStretches(file: string, value: unknown): Stretch[] {
-  if (value === undefined) fail(file, 'stretches', 'is missing');
-  const list = listAt(file, 'stretches', value);
-  if (list.length === 0) fail(file, 'stretches', `is empty; ${POSITIVE_RULE}`);
-  let at = 0;
-  return list.map((item, i) => {
-    const path = `stretches[${i}]`;
-    const s = objectAt(file, path, item);
-    onlyKeys(file, path, s, STRETCH_FIELDS);
-    if (s.length === undefined) fail(file, `${path}.length`, 'is missing');
-    if (!isWhole(s.length)) fail(file, `${path}.length`, 'must be a whole number of metres');
-    if (s.length <= 0) fail(file, `${path}.length`, `is ${s.length}; ${POSITIVE_RULE}`);
-    // The bend and the climb are checked by the stretch rules (parse-stretches).
-    const bend = (s.bend ?? {}) as Raw;
-    const climb = (s.climb ?? {}) as Raw;
-    const stretch: Stretch = {
-      from: at,
-      to: at + s.length,
-      length: s.length,
-      turn: bend.turn as Turn,
-      radius: typeof bend.radius === 'number' ? bend.radius : null,
-      slope: climb.slope as Slope,
-      height: typeof climb.height === 'number' ? climb.height : null,
-    };
-    at = stretch.to;
-    return stretch;
-  });
 }
 
 function readSettlements(file: string, value: unknown): Settlement[] {
