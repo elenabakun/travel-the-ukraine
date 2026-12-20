@@ -694,6 +694,27 @@
       ],
       "file": "docs/features/control-panel/tasks/remove-curvature-readout.md",
       "status": "done"
+    },
+    {
+      "id": "T35",
+      "title": "Make a long brake grow and stop the car when the brake sound ends",
+      "layer": "domain",
+      "deps": [
+        "T34"
+      ],
+      "acs": [
+        "AC-06b",
+        "AC-06"
+      ],
+      "dod": "holding the brake 0.5 s at 30 km/h or more grows the braking and the speed is 0 exactly 1 s later; shorter or slower presses keep the normal rate; unit tests; spec, sound design, test plan and SAD say so",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/brake-rules.ts",
+        "src/core/car-sound.ts",
+        "docs/sound-design.md"
+      ],
+      "file": "docs/features/control-panel/tasks/long-brake.md",
+      "status": "done"
     }
   ]
 }

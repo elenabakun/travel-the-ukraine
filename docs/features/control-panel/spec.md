@@ -131,6 +131,12 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 **When** the Player holds the brake key
 **Then** the speed falls faster than by releasing the gas alone, and it stops at zero and never becomes negative
 
+### AC-06b (US-03) — long brake
+
+**Given** the car is driving at 30 kilometres per hour or more
+**When** the Player holds the brake key for 0.5 seconds or longer without a break
+**Then** the braking grows from the normal brake rate and the car is at a full stop exactly 1 second after the 0.5 s, when the `brake-scrub` sound (1 s) ends; a hold shorter than 0.5 s, or a speed below 30 kilometres per hour at the 0.5 s mark, only takes speed off at the normal brake rate with no such sound; releasing the key ends the growth and the next press counts from zero
+
 ### AC-07 (US-03) — happy path
 
 **Given** the car is driving

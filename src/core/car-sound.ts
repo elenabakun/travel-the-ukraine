@@ -1,5 +1,8 @@
 // Pure car-sound rules (docs/sound-design.md, ADR-0003): the shell applies these targets, core plays nothing.
+import { BRAKE_EXTREME_MIN_SPEED, BRAKE_HOLD_SECONDS, BRAKE_NORMAL_MIN_SPEED } from './brake-rules';
 import { TOP_SPEED } from './drive';
+
+export { BRAKE_EXTREME_MIN_SPEED, BRAKE_HOLD_SECONDS, BRAKE_NORMAL_MIN_SPEED };
 import { clamp } from './math';
 
 /** Engine bus level while gas is pressed / released (sound-design E3) and the ramp between them. */
@@ -17,9 +20,6 @@ export const ENGINE_RATE_MIN = 0.75;
 export const ENGINE_RATE_SPAN = 1.25;
 
 /** Braking classes (sound-design §7): held at least this long, at least this fast / faster than this. */
-export const BRAKE_HOLD_SECONDS = 0.5;
-export const BRAKE_NORMAL_MIN_SPEED = 30;
-export const BRAKE_EXTREME_MIN_SPEED = 100;
 export const BRAKE_SCRUB_GAIN = 0.7;
 export const BRAKE_SKID_GAIN = 0.35;
 

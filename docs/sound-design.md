@@ -118,7 +118,7 @@ Sets: `START_HEALTHY` = `start-healthy-1`, `start-healthy-2`; `START_DAMAGED` = 
 | Braking | Condition (defaults) | Sound |
 |---|---|---|
 | light | brake held less than 0.5 s, or speed below 30 km/h | none |
-| normal | brake held 0.5 s or longer at 30 km/h or more | `brake-scrub`, once, gain 0.7 |
+| normal | brake held 0.5 s or longer at 30 km/h or more | `brake-scrub`, once, gain 0.7. The braking grows from that moment and the car is at a full stop when the sound ends, 1 s later (control-panel AC-06b) |
 | extreme | brake held 0.5 s or longer above 100 km/h | `brake-skid-loop`, gain 0.35 |
 
 - The tyre squeal is used sparingly: only for extreme braking, at low volume. It fades in over 0.2 s, loops while the brake is held, and fades out over 0.2 s when the brake is released or speed drops below 40 km/h.

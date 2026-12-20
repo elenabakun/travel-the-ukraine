@@ -149,6 +149,7 @@ A pause key, a tap on the computer or its gear icon, a hidden tab or lost focus 
 | AC-04 | Flow US-02 → language node | |
 | AC-05 | Flow US-03 → gas and release branches | |
 | AC-06 | Flow US-03 → brake branch | |
+| AC-06b | Flow US-03 → brake branch (long hold) | |
 | AC-07 | Flow US-03 → steering branch | |
 | AC-08 | Flow US-03 → gas-and-brake and left-and-right branches | |
 | AC-09 | Flow US-03 → hidden tab branch; Flow US-08 → pause trigger | |
