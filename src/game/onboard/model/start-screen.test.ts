@@ -283,8 +283,9 @@ describe('named default values (spec AC-04, onboard-computer §2)', () => {
 
 describe('touch targets (spec §6, phone)', () => {
   it('every hit zone is at least 140 reference px on its shorter side and none overlap', () => {
-    const buttons = startButtons('phone');
-    const ids = Object.keys(buttons) as ButtonId[];
+    for (const mode of ['start', 'pause'] as const) {
+    const buttons = startButtons('phone', mode);
+    const ids = (mode === 'pause' ? ['start', 'restart', 'lang', 'sound', 'settings'] : ['start', 'lang', 'sound', 'settings']) as ButtonId[];
     for (const id of ids) {
       const { hit, painted } = buttons[id];
       expect(Math.min(hit.w, hit.h)).toBeGreaterThanOrEqual(MIN_HIT_REF_PX);
@@ -298,5 +299,168 @@ describe('touch targets (spec §6, phone)', () => {
         const overlap = A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h;
         expect([a, b, overlap]).toEqual([a, b, false]);
       }
+    }
+  });
+});
+
+
+describe('pause mode: the start screen with «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову» (AC-21, AC-22, AC-24)', () => {
+  const full = { reduceMotion: false };
+  /** A run is going on and the pause window is open. */
+  function paused(extra: { onResume?: () => void; onRestart?: () => void } = {}) {
+    const begun = vi.fn();
+    const window = createWindowPhase({ onRunBegin: begun });
+    const t = setup({ window, ...extra });
+    window.start(full);
+    window.update(WINDOW_MOVE_SECONDS);
+    window.requestPause(full);
+    window.update(WINDOW_MOVE_SECONDS);
+    return { ...t, window, startRun: begun };
+  }
+
+  it('the start screen has no restart button and is in start mode', () => {
+    const { screen } = setup();
+    expect(screen.view().mode).toBe('start');
+    expect(screen.view().buttons.map((b) => b.id)).toEqual(['start', 'lang', 'sound', 'settings']);
+  });
+
+  it('the window shows the pause mode while it expands, is open and rolls back', () => {
+    const window = createWindowPhase();
+    const { screen } = setup({ window });
+    window.start(full);
+    expect(screen.view().mode).toBe('start'); // collapsing is still the start screen
+    window.update(WINDOW_MOVE_SECONDS);
+    expect(screen.view().mode).toBe('start'); // driving: nothing is shown
+    window.requestPause(full);
+    expect(screen.view().mode).toBe('pause');
+    window.update(WINDOW_MOVE_SECONDS);
+    expect(window.phase()).toBe('paused');
+    expect(screen.view().mode).toBe('pause');
+    window.requestResume(full);
+    expect(screen.view().mode).toBe('pause');
+    window.update(WINDOW_MOVE_SECONDS);
+    expect(screen.view().mode).toBe('start');
+  });
+
+  it('shows the same content as the start screen, the main button and a restart button, focus on the main one', () => {
+    const { screen } = paused();
+    const v = screen.view();
+    expect(v.title).toBe('Подорож Україною');
+    expect(v.greeting).toBe('Привіт! Сьогодні їдемо з Сосонки до Гаю.');
+    expect(v.buttons.map((b) => b.id)).toEqual(['start', 'restart', 'lang', 'sound', 'settings']);
+    expect(v.focused).toBe('start');
+  });
+
+  it('the restart button is smaller than the main one and the two do not overlap', () => {
+    const { screen } = paused();
+    const main = btn(screen, 'start');
+    const restart = btn(screen, 'restart');
+    expect(restart.painted.w).toBeLessThan(main.painted.w);
+    expect(restart.painted.h).toBeLessThan(main.painted.h);
+    expect(main.painted.x + main.painted.w).toBeLessThanOrEqual(restart.painted.x);
+  });
+
+  it('Enter or Space on the focused main button resumes: it asks the shell to resume and starts no new run', () => {
+    const onResume = vi.fn();
+    const { screen, startRun } = paused({ onResume });
+    screen.key('Enter');
+    expect(onResume).toHaveBeenCalledTimes(1);
+    screen.key('Space');
+    expect(onResume).toHaveBeenCalledTimes(2);
+    expect(startRun).toHaveBeenCalledTimes(1); // the run that began before the pause; no second one
+  });
+
+  it('Tab moves to «Почати знову»; Enter there goes back to the start screen, already open, and tells the shell', () => {
+    const onRestart = vi.fn();
+    const { screen, window } = paused({ onRestart });
+    screen.key('Tab');
+    expect(screen.view().focused).toBe('restart');
+    screen.key('Enter');
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    expect(window.phase()).toBe('start-open');
+    expect(screen.view().mode).toBe('start');
+    expect(screen.view().focused).toBe('start');
+    expect(screen.view().buttons.map((b) => b.id)).toEqual(['start', 'lang', 'sound', 'settings']);
+  });
+
+  it('after a restart «ПОЇХАЛИ!» begins a new run from the start screen', () => {
+    const { screen, window, startRun } = paused();
+    screen.key('Tab');
+    screen.key('Enter');
+    screen.key('Enter');
+    expect(window.phase()).toBe('collapsing');
+    window.update(WINDOW_MOVE_SECONDS);
+    expect(startRun).toHaveBeenCalledTimes(2);
+  });
+
+  it('a press or touch on the main button resumes and on the restart button restarts; elsewhere nothing', () => {
+    const onResume = vi.fn();
+    const onRestart = vi.fn();
+    const { screen } = paused({ onResume, onRestart });
+    const hit = (id: ButtonId) => {
+      const r = btn(screen, id).hit;
+      return [r.x + r.w / 2, r.y + r.h / 2] as const;
+    };
+    screen.pointerDown(5, 5);
+    expect(onResume).not.toHaveBeenCalled();
+    screen.pointerDown(...hit('start'));
+    expect(onResume).toHaveBeenCalledTimes(1);
+    screen.pointerDown(...hit('restart'));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+  });
+
+  it('while the window moves it takes no key and no press', () => {
+    const onResume = vi.fn();
+    const window = createWindowPhase();
+    const { screen } = setup({ window, onResume });
+    window.start(full);
+    window.update(WINDOW_MOVE_SECONDS);
+    window.requestPause(full); // expanding
+    screen.key('Enter');
+    window.update(0.1);
+    screen.key('Enter');
+    expect(onResume).not.toHaveBeenCalled();
+    window.update(WINDOW_MOVE_SECONDS);
+    window.requestResume(full); // resuming
+    screen.key('Enter');
+    expect(onResume).not.toHaveBeenCalled();
+  });
+
+  it('the language switch and the sound button work as on the start screen', () => {
+    const { screen, preferences } = paused();
+    const lang = btn(screen, 'lang').hit;
+    screen.pointerDown(lang.x + lang.w * 0.75, lang.y + lang.h / 2);
+    expect(preferences.language()).toBe('en');
+    expect(screen.view().greeting).toBe('Hi! Today we drive from Sosonka to Hai.');
+    const sound = btn(screen, 'sound').hit;
+    screen.pointerDown(sound.x + sound.w / 2, sound.y + sound.h / 2);
+    expect(preferences.muted()).toBe(true);
+  });
+
+  it('progress is how far the window is from fully open: 1 → 0 while it expands, 0 → 1 while it rolls back', () => {
+    const window = createWindowPhase();
+    const { screen } = setup({ window });
+    window.start(full);
+    window.update(WINDOW_MOVE_SECONDS);
+    window.requestPause(full);
+    expect(screen.view().progress).toBeCloseTo(1, 6);
+    window.update(WINDOW_MOVE_SECONDS / 2);
+    expect(screen.view().progress).toBeCloseTo(0.5, 6);
+    window.update(WINDOW_MOVE_SECONDS);
+    expect(screen.view().progress).toBe(0);
+    window.requestResume(full);
+    window.update(WINDOW_MOVE_SECONDS / 2);
+    expect(screen.view().progress).toBeCloseTo(0.5, 6);
+  });
+
+  it('the main button reads «ПОЇХАЛИ ДАЛІ!» and the restart one «Почати знову», in both languages', () => {
+    const { screen, preferences } = paused();
+    expect(screen.view().labels).toEqual({ start: 'ПОЇХАЛИ ДАЛІ!', restart: 'Почати знову' });
+    preferences.setLanguage('en');
+    expect(screen.view().labels).toEqual({ start: 'KEEP GOING!', restart: 'Start over' });
+  });
+
+  it('the start screen keeps «ПОЇХАЛИ!»', () => {
+    expect(setup().screen.view().labels.start).toBe('ПОЇХАЛИ!');
   });
 });

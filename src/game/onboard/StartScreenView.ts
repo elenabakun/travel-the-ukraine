@@ -68,7 +68,9 @@ export class StartScreenView {
     this.redraw();
   }
 
-  private readonly onPointer = (p: Input.Pointer): void => this.screen.pointerDown(p.x, p.y);
+  private readonly onPointer = (p: Input.Pointer): void => {
+    this.screen.pointerDown(p.x, p.y);
+  };
   private readonly onKey = (e: KeyboardEvent): void => {
     const name: KeyName | undefined = e.key === 'Tab' ? (e.shiftKey ? 'ShiftTab' : 'Tab') : KEY_NAMES[e.key];
     if (!name) return;

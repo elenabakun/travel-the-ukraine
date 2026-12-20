@@ -84,7 +84,9 @@ Everything drawn on the scene (dashboard, wheel, key hint, touch controls) stays
 - all game sounds stop (engine, noise, rattle, gravel, skid); only menu sounds play ([`sound-design.md`](sound-design.md) §10);
 - driving keys and touch controls do nothing.
 
-**Resume:** the button «Продовжити», `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues and the engine sound restarts at the current speed. Returning to a hidden page shows the paused window and never resumes by itself (B6).
+**Pause screen (owner, 2026-12-20):** the pause window shows the start screen (§5): the same title, route card, goal, controls, language switch, sound button and settings button. Its main button reads «ПОЇХАЛИ ДАЛІ!» and resumes; next to it a smaller button «Почати знову» ends the run and returns to the start screen already open. Pause has no other content of its own until the tabs above exist.
+
+**Resume:** the button «ПОЇХАЛИ ДАЛІ!» (also `Enter` or `Space` while it is focused), `Esc`, `P` or the collapse button ⌄. The window collapses (§3); when the collapse ends, the run continues and the engine sound restarts at the current speed. Returning to a hidden page shows the paused window and never resumes by itself (B6).
 
 Pause is not available on the start and result screens (no run is going on there); `Esc` on them does nothing.
 
@@ -227,8 +229,8 @@ New keys, added to the string table of [`interior-ui.md`](interior-ui.md) §6.
 | `start.go` | ПОЇХАЛИ! | LET'S GO! |
 | `common.back` | Назад | Back |
 | `pause.title` | ПАУЗА | PAUSED |
-| `pause.resume` | Продовжити | Resume |
-| `pause.restart` | Почати заново | Restart |
+| `pause.go` | ПОЇХАЛИ ДАЛІ! | KEEP GOING! |
+| `pause.restart` | Почати знову | Start over |
 | `pause.quit` | Вийти в меню | Quit to menu |
 | `pause.keys` | Esc або P — пауза | Esc or P — pause |
 | `tab.nav` / `tab.music` / `tab.settings` | Навігатор / Музика / Налаштування | Navigator / Music / Settings |

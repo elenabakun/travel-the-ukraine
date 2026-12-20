@@ -9,7 +9,7 @@ import type { LayoutProfile } from '../../input/model/layout-profile';
 import { createFocus, type FocusIntent } from './focus';
 import type { Preferences } from './preferences';
 import type { WindowPhase, WindowPhaseMachine } from './window-phase';
-import { contains, startButtons, type ButtonId, type Rect } from './start-layout';
+import { contains, startButtons, type ButtonId, type Rect, type ScreenMode } from './start-layout';
 
 export type { RouteSummary };
 /** What `Boot` hands over: the validated route, or a failure (the file and field go to the console, not the screen). */
@@ -23,6 +23,10 @@ export interface StartScreenDeps {
   settingsAvailable: boolean;
   /** The one window phase machine (ADR-0002); its `onRunBegin` hook begins the run when the shrink ends. */
   window: WindowPhaseMachine;
+  /** Pause mode: the main button was pressed; the shell asks the machine to roll the window back (it also unlocks the audio). */
+  onResume?(): void;
+  /** Pause mode: «Почати знову» was pressed; the run is gone and the start screen is already open. */
+  onRestart?(): void;
 }
 
 export type KeyName = 'Tab' | 'ShiftTab' | 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Space' | 'Esc' | 'P' | 'p' | (string & {});
@@ -37,6 +41,10 @@ export interface ButtonView {
 }
 export interface StartView {
   page: 'start' | 'settings';
+  /** The start screen, or the same screen while the run is paused. */
+  mode: ScreenMode;
+  /** The text of the two buttons that change with the mode. */
+  labels: { start: string; restart: string };
   lang: Lang;
   title: string;
   greeting: string | null;
@@ -47,7 +55,7 @@ export interface StartView {
   muted: boolean;
   focused: string;
   buttons: ButtonView[];
-  /** Collapse progress 0..1 (linear); the view applies the easing. */
+  /** How far the window is from fully open, 0..1 (linear): it grows while the window collapses or rolls back and falls while it expands; the view applies the easing. */
   progress: number;
   collapseMode: 'shrink' | 'fade';
 }
@@ -66,19 +74,33 @@ export function formatLength(metres: number, lang: Lang): string {
 
 export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile) {
   const { preferences: prefs } = deps;
-  const layout = startButtons(profile);
+  const layouts: Record<ScreenMode, ReturnType<typeof startButtons>> = { start: startButtons(profile), pause: startButtons(profile, 'pause') };
   const ready = deps.route.status === 'ready';
-  const enabledOf: Record<ButtonId, boolean> = { start: ready, lang: true, sound: true, settings: deps.settingsAvailable };
-  const ids: ButtonId[] = ['start', 'lang', 'sound', 'settings'];
+  const enabledOf: Record<ButtonId, boolean> = { start: ready, restart: true, lang: true, sound: true, settings: deps.settingsAvailable };
+  const idsOf: Record<ScreenMode, ButtonId[]> = { start: ['start', 'lang', 'sound', 'settings'], pause: ['start', 'restart', 'lang', 'sound', 'settings'] };
+  const focusFor = (mode: ScreenMode) => createFocus(idsOf[mode].map((id) => ({ id, enabled: enabledOf[id] })), 'start');
   const backRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
 
   let page: 'start' | 'settings' = 'start';
   let bestSeconds: number | null = null;
-  let startFocus = createFocus(ids.map((id) => ({ id, enabled: enabledOf[id] })), 'start');
+  let startFocus = focusFor('start');
+  let pauseFocus = focusFor('pause');
+  let seenMode: ScreenMode = 'start';
   const backFocus = createFocus([{ id: 'back', enabled: true }], 'back');
   const collapse = deps.window;
 
-  const focus = () => (page === 'start' ? startFocus : backFocus);
+  /** Pause mode while the window expands, is open over a run or rolls back; the start screen otherwise. */
+  const mode = (): ScreenMode => {
+    const p = collapse.phase();
+    const m: ScreenMode = p === 'expanding' || p === 'paused' || p === 'resuming' ? 'pause' : 'start';
+    if (m === 'pause' && seenMode === 'start') {
+      pauseFocus = focusFor('pause'); // every pause opens with the focus on the main button
+      page = 'start';
+    }
+    seenMode = m;
+    return m;
+  };
+  const focus = () => (page === 'start' ? (mode() === 'pause' ? pauseFocus : startFocus) : backFocus);
   const sound = (name: string, kind: 'focus' | 'press'): void => prefs.requestSound(name, kind);
   const answer = (intent: FocusIntent, activated: (id: string) => void): void => {
     const kind = intent.playSound === 'itemSwitch' ? 'focus' : 'press';
@@ -90,10 +112,15 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
   function activate(id: string, atX?: number): void {
     switch (id) {
       case 'start':
-        collapse.start({ reduceMotion: prefs.reduceMotion() });
+        if (mode() === 'pause') deps.onResume?.();
+        else collapse.start({ reduceMotion: prefs.reduceMotion() });
+        break;
+      case 'restart':
+        open();
+        deps.onRestart?.();
         break;
       case 'lang': {
-        const painted = layout.lang.painted;
+        const painted = layouts[mode()].lang.painted;
         const next: Lang = atX === undefined ? (prefs.language() === 'uk' ? 'en' : 'uk') : atX < painted.x + painted.w / 2 ? 'uk' : 'en';
         prefs.setLanguage(next);
         break;
@@ -106,7 +133,7 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
         break;
       case 'back':
         page = 'start';
-        startFocus.focus('settings');
+        (mode() === 'pause' ? pauseFocus : startFocus).focus('settings');
         break;
     }
   }
@@ -114,12 +141,13 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
   function open(): void {
     page = 'start';
     bestSeconds = deps.route.status === 'ready' ? bestTimeFor(deps.savedBest(), deps.route.route) : null;
-    startFocus = createFocus(ids.map((id) => ({ id, enabled: enabledOf[id] })), 'start');
+    startFocus = focusFor('start');
     collapse.openWithoutAnimation();
+    seenMode = 'start';
   }
   open();
 
-  const accepting = (): boolean => collapse.phase() === 'start-open';
+  const accepting = (): boolean => collapse.phase() === 'start-open' || collapse.phase() === 'paused';
 
   return {
     /** Shows the window already open, with no animation: at load and on return from a drive (AC-01, AC-16). */
@@ -151,14 +179,17 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
       }
     },
 
-    /** A mouse press or a touch, in reference pixels. */
-    pointerDown(x: number, y: number): void {
-      if (!accepting() || page !== 'start') return;
-      const id = ids.find((b) => contains(layout[b].hit, x, y));
-      if (!id) return;
-      startFocus.focus(id);
-      const intent = startFocus.activate();
+    /** A mouse press or a touch, in reference pixels. Returns the button it pressed (an enabled one), if any. */
+    pointerDown(x: number, y: number): string | null {
+      if (!accepting() || page !== 'start') return null;
+      const m = mode();
+      const id = idsOf[m].find((b) => contains(layouts[m][b].hit, x, y));
+      if (!id) return null;
+      const f = m === 'pause' ? pauseFocus : startFocus;
+      f.focus(id);
+      const intent = f.activate();
       answer(intent, (a) => activate(a, x));
+      return intent.activate ?? null;
     },
 
     view(): StartView {
@@ -166,12 +197,18 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
       const f = focus();
       const route = deps.route.status === 'ready' ? deps.route.route : null;
       const word = route ? roadQualityWord(route.zones, route.lengthMetres) : null;
+      const m = mode();
       const buttons: ButtonView[] =
         page === 'start'
-          ? ids.map((id) => ({ id, enabled: enabledOf[id], focused: f.current() === id, painted: layout[id].painted, hit: layout[id].hit }))
+          ? idsOf[m].map((id) => ({ id, enabled: enabledOf[id], focused: f.current() === id, painted: layouts[m][id].painted, hit: layouts[m][id].hit }))
           : [{ id: 'back', enabled: true, focused: true, painted: backRect, hit: backRect }];
+      const phase = collapse.phase();
+      // 0 = fully open. The machine's progress grows while a window collapses or rolls back and while it expands.
+      const away = phase === 'expanding' ? 1 - collapse.progress() : collapse.progress();
       return {
         page,
+        mode: m,
+        labels: m === 'pause' ? { start: t(lang, 'pause.go'), restart: t(lang, 'pause.restart') } : { start: t(lang, 'start.go'), restart: t(lang, 'pause.restart') },
         lang,
         title: t(lang, 'game.title'),
         greeting: route ? t(lang, 'start.greeting', { from: greetingName(route.names.from, lang), to: greetingName(route.names.to, lang) }) : null,
@@ -184,7 +221,7 @@ export function createStartScreen(deps: StartScreenDeps, profile: LayoutProfile)
         muted: prefs.muted(),
         focused: f.current(),
         buttons,
-        progress: collapse.progress(),
+        progress: away,
         collapseMode: collapse.scaleMode(),
       };
     },

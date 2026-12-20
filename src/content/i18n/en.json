@@ -30,5 +30,7 @@
   "start.routeError": "Could not load the route",
   "common.back": "Back",
   "music.slot": "room for the radio",
-  "pause.resume": "Resume"
+  "pause.resume": "Resume",
+  "pause.go": "KEEP GOING!",
+  "pause.restart": "Start over"
 }

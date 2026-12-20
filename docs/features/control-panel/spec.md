@@ -32,7 +32,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 - **The road, scenery, holes, humps and traffic** — the background is plain dark by the owner's decision; these are other roadmap steps, and without them nothing can damage the car in this step.
 - **Reflecting the curvature on the scene** — the owner said «later»; here the curvature is only calculated, and not shown.
 - **Damage on the car (condition below 100%, windscreen crack, damage sounds)** — they need holes and collisions; the condition indicator is drawn but stays at 100%.
-- **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its «Продовжити» resume button and the freeze of the run are part of this spec (owner, 2026-12-19).
+- **The content of the settings tab, the navigator tab, the result window and music** — other windows of the on-board computer; of the pause window only its opening, its two buttons («ПОЇХАЛИ ДАЛІ!» and the smaller «Почати знову») and the freeze of the run are part of this spec (owner, 2026-12-19, 2026-12-20). The pause window is the start screen itself, not another screen.
 - **Finishing the route** — reaching place B, the best time and the result screen need the road; this step has no end of the run.
 - **A working route map, warning line, road quality and best-run ring on the centre screen** — they belong to the navigator and on-board computer specs; in this step the map panel is drawn empty, and the music strip and the gear icon's other uses stay placeholders.
 - **Tilt steering** — a later input device that would map to the same controls value (`docs/game-design.md` §3).
@@ -84,7 +84,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 ### US-08: Stop the run when I leave
 
 **As a** Player
-**I want** the run to freeze and the on-board computer window to roll out when I press the pause key, touch the computer, or leave the tab, and to roll back when I resume
+**I want** the run to freeze and the on-board computer window to roll out when I press the pause key, touch the computer, or leave the tab, to roll back when I resume, and to be able to start again from the start screen
 **So that** I never lose a drive when I look away
 
 ## 5. Acceptance criteria
@@ -231,13 +231,19 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** a run is going on and the Player drives
 **When** the Player presses the pause key, clicks or touches the on-board computer or its gear icon, leaves the tab, or the page loses focus
-**Then** the on-board computer rolls out from its dashboard place into the pause window, the run clock, the speed and the curvature stop at their values, all engine and braking sounds stop, and the driving controls do nothing
+**Then** the on-board computer rolls out from its dashboard place into the pause window, which is the start screen (the same title, route card, goal, controls, language switch, sound button and settings button) with the main button reading «ПОЇХАЛИ ДАЛІ!» and, next to it, a smaller button «Почати знову»; the run clock, the speed and the curvature stop at their values, all engine and braking sounds stop, and the driving controls do nothing
 
 ### AC-22 (US-08) — happy path
 
 **Given** the pause window is open
-**When** the Player presses «Продовжити» or the pause key
+**When** the Player presses «ПОЇХАЛИ ДАЛІ!» (with the pointer or touch, or Enter or Space while it is focused, which it is when the window opens) or the pause key
 **Then** the window rolls back into its dashboard place, and only when it has finished the run continues from the same values with the controls released, and the engine sound starts again at the current speed
+
+### AC-24 (US-08) — restart
+
+**Given** the pause window is open
+**When** the Player presses «Почати знову» (with the pointer or touch, or Enter or Space while it is focused)
+**Then** the window shows the start screen already open with no animation, the run that was going on is gone (it is not resumed and its clock, speed and sounds are not kept), and pressing «ПОЇХАЛИ!» there begins a new run from zero as at the first start
 
 ### AC-23 (US-08) — error
 

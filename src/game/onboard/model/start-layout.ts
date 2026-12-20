@@ -10,7 +10,9 @@ export interface Rect {
   w: number;
   h: number;
 }
-export type ButtonId = 'start' | 'lang' | 'sound' | 'settings';
+export type ButtonId = 'start' | 'restart' | 'lang' | 'sound' | 'settings';
+/** The window shows the start screen, or the same screen while the run is paused (docs/onboard-computer.md §4). */
+export type ScreenMode = 'start' | 'pause';
 
 /** Window rectangle of the expanded on-board computer. */
 export const WINDOW: Record<LayoutProfile, Rect> = {
@@ -38,14 +40,16 @@ export interface ButtonLayout {
   hit: Rect;
 }
 
-export function startButtons(profile: LayoutProfile): Record<ButtonId, ButtonLayout> {
+export function startButtons(profile: LayoutProfile, mode: ScreenMode = 'start'): Record<ButtonId, ButtonLayout> {
   const ph = profile === 'phone';
   const c = contentBox(profile);
   const by = c.y + c.h * (ph ? 0.76 : 0.8);
   const bh = c.h * (ph ? 0.19 : 0.14);
   const cy = by + bh * 0.08 + (bh * 0.84) / 2;
   const sq = bh * 0.84;
-  const start: Rect = { x: c.x + c.w * 0.04, y: by, w: c.w * (ph ? 0.5 : 0.48), h: bh };
+  // In the pause mode the main button gives room to the smaller «Почати знову» beside it.
+  const start: Rect = { x: c.x + c.w * 0.04, y: by, w: c.w * (mode === 'pause' ? 0.34 : ph ? 0.5 : 0.48), h: bh };
+  const restart: Rect = { x: c.x + c.w * 0.4, y: by + bh * 0.2, w: c.w * 0.16, h: bh * 0.6 };
   const lang: Rect = { x: c.x + c.w * 0.58, y: by + bh * 0.08, w: c.w * 0.17, h: sq };
   const sound: Rect = { x: c.x + c.w * 0.77, y: by + bh * 0.08, w: sq, h: sq };
   const settings: Rect = { x: sound.x + bh * 0.98, y: sound.y, w: sq, h: sq };
@@ -64,6 +68,7 @@ export function startButtons(profile: LayoutProfile): Record<ButtonId, ButtonLay
   const langHit: Rect = { ...langBase, w: soundHit.x - langBase.x };
   return {
     start: { painted: start, hit: tall(start) },
+    restart: { painted: restart, hit: tall(restart) },
     lang: { painted: lang, hit: langHit },
     sound: { painted: sound, hit: soundHit },
     settings: { painted: settings, hit: settingsHit },

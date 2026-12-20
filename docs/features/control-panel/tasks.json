@@ -715,6 +715,72 @@
       ],
       "file": "docs/features/control-panel/tasks/long-brake.md",
       "status": "done"
+    },
+    {
+      "id": "T36",
+      "title": "Add the pause mode to the start-screen model: resume and restart buttons",
+      "layer": "domain",
+      "deps": [
+        "T35"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the start-screen model has a pause mode shown while the window is expanding, paused or resuming, with the main button resuming, a smaller restart button returning to the start screen, and the layout for both; unit tests",
+      "files_hint": [
+        "src/game/onboard/model/start-screen.ts",
+        "src/game/onboard/model/start-layout.ts",
+        "src/game/onboard/model/window-phase.ts",
+        "src/content/i18n/"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-model.md",
+      "status": "done"
+    },
+    {
+      "id": "T37",
+      "title": "Show the pause window with the start screen view and remove the one-button window",
+      "layer": "ui",
+      "deps": [
+        "T36"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the start screen view draws the pause mode and its expand and roll-back; the race scene wires resume and restart; the old pause window view and its button model are removed; unit tests green",
+      "files_hint": [
+        "src/game/onboard/StartScreenView.ts",
+        "src/game/onboard/OnBoardComputer.ts",
+        "src/game/scenes/Race.ts",
+        "src/game/onboard/PauseWindowView.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T38",
+      "title": "Cover the new pause screen in the scripted run and align the documents",
+      "layer": "tests",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "the scripted run presses the new buttons by touch, mouse and keys and checks restart; screens, flows, test plan, SAD and architecture map describe the new pause screen",
+      "files_hint": [
+        "scripts/e2e-start.mjs",
+        "docs/features/control-panel/screens.md",
+        "docs/features/control-panel/test-plan.md",
+        "docs/features/control-panel/sad.md"
+      ],
+      "file": "docs/features/control-panel/tasks/pause-mode-run-and-docs.md",
+      "status": "todo"
     }
   ]
 }
