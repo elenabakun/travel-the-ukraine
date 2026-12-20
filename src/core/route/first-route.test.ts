@@ -61,12 +61,28 @@ describe('the first route, sosonka-hai (AC-16, AC-21)', () => {
     }
     if (run > 0) runs.push(run);
     expect(Math.max(...runs)).toBeLessThanOrEqual(FLAT_STRAIGHT_LIMIT);
+    expect(runs.some((r) => r > Math.max(...plain.map((s) => s.length)))).toBe(true); // at least one run of two or more stretches
+  });
+  it('keeps the bends and slopes inside a village within the village ranges of docs/scene-rules.md', () => {
+    const VILLAGE_RADIUS = [155, 285] as const;
+    const VILLAGE_HEIGHT = [6, 15] as const;
+    for (const st of route.stretches) {
+      if (!route.settlements.some((v) => st.from < v.to && st.to > v.from)) continue;
+      if (st.radius !== null) {
+        expect(st.radius).toBeGreaterThanOrEqual(VILLAGE_RADIUS[0]);
+        expect(st.radius).toBeLessThanOrEqual(VILLAGE_RADIUS[1]);
+      }
+      if (st.height !== null) {
+        expect(st.height).toBeGreaterThanOrEqual(VILLAGE_HEIGHT[0]);
+        expect(st.height).toBeLessThanOrEqual(VILLAGE_HEIGHT[1]);
+      }
+    }
   });
   it('answers a lookup at every distance of the route', () => {
     for (let d = 0; d < route.lengthMetres; d += 50) expect(stretchAt(route, d)).not.toBeNull();
     expect(settlementAt(route, 0)?.en).toBe('Sosonka');
   });
   it('pins its version (golden value)', () => {
-    expect(route.version).toBe('r1-1f9a9497189fce');
+    expect(route.version).toBe('r1-0188d80ca41a4c');
   });
 });

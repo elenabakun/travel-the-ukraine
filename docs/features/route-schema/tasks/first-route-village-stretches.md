@@ -4,4 +4,4 @@
 **ACs:** AC-21, AC-16
 **Files:** src/content/routes/sosonka-hai.json, src/core/route/first-route.test.ts, src/core/route-summary.test.ts
 
-**Status:** todo · **Step:** —
+**Status:** done · **Step:** COMMIT

@@ -322,7 +322,7 @@
         "src/core/route-summary.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/first-route-village-stretches.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

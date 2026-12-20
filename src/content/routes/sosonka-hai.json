@@ -22,7 +22,7 @@
     { "length": 100, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
     { "length": 90, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
     { "length": 140, "bend": { "turn": "right", "radius": 160 }, "climb": { "slope": "up", "height": 7 } },
-    { "length": 160, "bend": { "turn": "right", "radius": 120 }, "climb": { "slope": "none" } },
+    { "length": 160, "bend": { "turn": "right", "radius": 160 }, "climb": { "slope": "none" } },
     { "length": 130, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 16 } },
     { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 10 } },
     { "length": 150, "bend": { "turn": "left", "radius": 270 }, "climb": { "slope": "none" } },
@@ -38,8 +38,8 @@
     { "length": 100, "bend": { "turn": "right", "radius": 110 }, "climb": { "slope": "none" } },
     { "length": 170, "bend": { "turn": "right", "radius": 260 }, "climb": { "slope": "up", "height": 15 } },
     { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
-    { "length": 130, "bend": { "turn": "left", "radius": 150 }, "climb": { "slope": "up", "height": 11 } },
-    { "length": 140, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 20 } },
+    { "length": 130, "bend": { "turn": "left", "radius": 160 }, "climb": { "slope": "up", "height": 11 } },
+    { "length": 140, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 15 } },
     { "length": 110, "bend": { "turn": "right", "radius": 175 }, "climb": { "slope": "none" } }
   ],
   "damageZones": [
