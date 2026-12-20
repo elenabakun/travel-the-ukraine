@@ -45,7 +45,7 @@ Decision override: the route's driving fields are fixed in the version in §8 (A
 
 **Organisational.**
 - Effort budget: the project's one weekend (`docs/idea-brief.md` §5), shared with the road, holes and scenery steps; the roadmap sizes this step S.
-- Deadline: none stated; the road step (roadmap step 2) and the navigator (step 12) wait for it.
+- Deadline: none stated; the road scene and `navigator` wait for it.
 - Team: one owner-developer plus the Product owner as reviewer.
 
 **Conventions.**

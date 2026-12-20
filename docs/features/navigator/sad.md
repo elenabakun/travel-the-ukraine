@@ -45,7 +45,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 - Targets: desktop browser; phone in landscape. Portrait is not drawn.
 
 **Organisational.**
-- Effort budget: roadmap step 12, size XS (one pull request, no more than a day for the main part), inside the project's one-weekend budget (`docs/idea-brief.md` §5).
+- Effort budget: the `navigator` feature, size XS (one pull request, no more than a day for the main part), inside the project's one-weekend budget (`docs/idea-brief.md` §5).
 - Deadline: none stated in the spec; the gate is the Product owner's look at the compact map against the reference images (V28) and the first playtest (spec §7).
 - Team: one owner-developer plus the Product owner as reviewer.
 
@@ -357,7 +357,7 @@ ADR files live under `docs/features/navigator/adr/NNNN-<title>.md`.
 **QG-3. A map that does not slow the drive and looks like the references**
 - **When:** the car drives with the compact map on screen, and the compact map is compared with the reference images.
 - **Then:** the frame rate while driving on a mid-range phone stays ≥ 30 frames per second (control-panel spec §6); per frame only the overlay is redrawn (the redraw rule is in §4 and ADR-0003); the compact map is no worse than the reference images when this step ships.
-- **How verify:** a unit test of the redraw rule (`driven-overlay.ts`); the frame rate measured on a real phone by the Product owner (open question D3 of the roadmap); visual check V28 in the visual test mode on desktop and on a phone (spec §6 Look).
+- **How verify:** a unit test of the redraw rule (`driven-overlay.ts`); the frame rate measured on a real phone by the Product owner (open question D3 in `docs/open-questions.md`); visual check V28 in the visual test mode on desktop and on a phone (spec §6 Look).
 
 **QG-4. The warning is right and in range**
 - **When:** the start of the next terrible zone is 500 m or less ahead, the car is inside a terrible zone, or two terrible zones follow each other.
@@ -368,7 +368,7 @@ ADR files live under `docs/features/navigator/adr/NNNN-<title>.md`.
 
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
-| R1. The navigator cannot be built before `route-schema` is: today there is no `Route` with stretches, and `sosonka-hai.json` is a stand-in with names, length and zones only | High | `docs/roadmap.md` lists step 12 before step 14 and list order is the priority, so the order does not cover this: build step 14 (route schema) first, or reorder the roadmap; the first task of this feature checks that `Route` exists | Tech Lead |
+| R1. The navigator cannot be built before `route-schema` is: today there is no `Route` with stretches, and `sosonka-hai.json` is a stand-in with names, length and zones only | High | `docs/roadmap.md` lists `navigator` before `route-schema` and list order is the priority, so the order does not cover this: build `route-schema` (route schema) first, or reorder the roadmap; the first task of this feature checks that `Route` exists | Tech Lead |
 | R2. `DriveState` has no distance, so the map has nothing to move with until roadmap step 2 | Medium | §4 choice 5 adds `distance` to `drive.ts` with a unit test; step 2 takes it over; the map reads one number, so the change is local | Tech Lead |
 | R3. The painted `map-fields` sprite listed in `onboard-computer.md` §11 is not in `public/assets/` | Low | field patches are vector shapes in palette colours as in the prototype; the sprite can replace them later inside `field-patches.ts` and the baked layer | Product owner |
 | R4. The documents superseded by the spec still say the road word follows the count of holes and humps: welcome-screen AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12, §13 O1, and route-schema-draft AC-22 | Medium | one task of this feature corrects them in a commit of its own, apart from the code (spec §8 question 6, accepted) | Tech Lead |

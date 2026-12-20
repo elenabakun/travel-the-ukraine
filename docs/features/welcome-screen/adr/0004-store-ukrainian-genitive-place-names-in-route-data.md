@@ -40,7 +40,7 @@ The greeting «Привіт! Сьогодні їдемо з {from} до {to}.» 
 - English and the route card line are unchanged.
 
 **Negative / costs**
-- Every route must carry two extra strings, and the route-schema-draft feature (roadmap step 11) has to include `ukGenitive` in its place-name shape.
+- Every route must carry two extra strings, and the route-schema-draft feature has to include `ukGenitive` in its place-name shape.
 
 ## Implementation
 

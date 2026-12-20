@@ -148,7 +148,7 @@ Moved to [`scene-rules.md`](scene-rules.md), with the values from the approved s
 
 ### 8.3 For the real game later (engine and performance)
 - **Object positions.** Each object must keep its exact distance along the road. Snapping objects to 2 m road segments turned dense fields into separate bands; fixed in the prototype.
-- **Far landscape cost.** The patchwork uses tens of thousands of drawn copies per still image. Hypothesis: too heavy for 60 fps on a phone, which needs measuring (roadmap D3).
+- **Far landscape cost.** The patchwork uses tens of thousands of drawn copies per still image. Hypothesis: too heavy for 60 fps on a phone, which needs measuring (open question D3 in `docs/open-questions.md`).
   - Options: pre-render far landscape into ground or background panoramas, and keep individual paintings only near the road.
   - Make the ground colour follow each field block, not one colour per side.
 - **Real-world sizes.** Each painting needs a size in metres (car about 1.8 m, house about 9–10 m, tree about 4.5–5.5 m, …). Today the size depends on the scan's pixel size. This belongs in the content sprite manifest.

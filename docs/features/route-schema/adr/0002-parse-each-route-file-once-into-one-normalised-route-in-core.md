@@ -15,7 +15,7 @@ ticket: "docs/features/route-schema/spec.md US-11, AC-23"
 
 ## Context
 
-Three consumers come next: the navigator map (roadmap step 12), the first scene (step 2) and the layout of objects. All of them need «what is at distance d»: the stretch, the damage level, the landscape kind on each side, the settlement. Spec US-11 and AC-23 require that the map and the scene put the start of a settlement, a damage-level zone and a landscape zone at the same distance, and that the object layout uses the same distances without conversion. Today `src/core/route-summary.ts` parses only the names, the length and the damage zones for the start screen.
+Three consumers come next: the `navigator` map, the first scene and the layout of objects. All of them need «what is at distance d»: the stretch, the damage level, the landscape kind on each side, the settlement. Spec US-11 and AC-23 require that the map and the scene put the start of a settlement, a damage-level zone and a landscape zone at the same distance, and that the object layout uses the same distances without conversion. Today `src/core/route-summary.ts` parses only the names, the length and the damage zones for the start screen.
 
 ## Decision drivers
 

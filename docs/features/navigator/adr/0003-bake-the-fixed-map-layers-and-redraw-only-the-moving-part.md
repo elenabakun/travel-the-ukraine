@@ -44,7 +44,7 @@ A map has fixed parts and moving parts. The base line, the zone colours, the fie
 - A baked texture has the pixel size of its frame; a different frame size after load needs a new bake (§11 R6).
 
 **Neutral**
-- Whether baking is needed at all will be seen on a real phone (open question D3 of the roadmap); if option 2 turns out fast enough, the bake step can be removed inside `RouteMapView.ts` without touching the model files.
+- Whether baking is needed at all will be seen on a real phone (open question D3 in `docs/open-questions.md`); if option 2 turns out fast enough, the bake step can be removed inside `RouteMapView.ts` without touching the model files.
 
 ## Links
 

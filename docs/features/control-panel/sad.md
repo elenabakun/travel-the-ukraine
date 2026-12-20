@@ -44,7 +44,7 @@ Spec overrides carried forward (spec §1 ¶4): the panel is shown over a plain d
 - Targets: desktop browser with keyboard; phone in landscape with touch. Portrait is not drawn.
 
 **Organisational.**
-- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), which this step shares with the road, holes and traffic steps; roadmap step 6 is sized by the roadmap, and the spec asks for a playable first build before `/sdd:review`.
+- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), which this step shares with the road, holes and traffic steps; `control-panel` is sized by the roadmap, and the spec asks for a playable first build before `/sdd:review`.
 - Deadline: none stated in the spec; the gate is the owner's play-test of the first build (spec §7).
 - Team: one owner-developer plus the Product owner as reviewer.
 
@@ -487,7 +487,7 @@ sequenceDiagram
 Nothing new is deployed: the feature adds code and already-built assets to the static bundle that GitHub Pages serves from the default branch (`.github/workflows/ci.yml`, repo ADR-0001 and ADR-0002). Everything runs in the Player's browser; there is no server, no replica and no scaling step.
 
 **Monitoring:**
-- Metrics: none server-side. The checks are `npm run shots` (scripted start, collapse and 30 s of driving on desktop and phone, failing on a console or page error) and a frame-rate reading on a real phone (spec §6; roadmap open question D3).
+- Metrics: none server-side. The checks are `npm run shots` (scripted start, collapse and 30 s of driving on desktop and phone, failing on a console or page error) and a frame-rate reading on a real phone (spec §6; open question D3 in `docs/open-questions.md`).
 - Alerts: none; a failing `shots` run blocks the owner's review.
 - Tracing: none; no telemetry (repo ADR-0002 removed the template's ping).
 
@@ -535,7 +535,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 **QG-3. Smooth, clean running in the approved look**
 - **When:** the Player drives from load to 30 s of driving; the window shrinks; the game runs on a mid-range phone.
 - **Then:** ≥ 30 frames per second while driving on a mid-range phone; 0 errors and 0 page errors from load to 30 s of driving; the window shrinking takes 0.3 s ± 0.05 s (0.15 s fade with «Reduce motion»); the dashboard, wheel, indicators and controls look no worse than the interior reference images.
-- **How verify:** a frame-rate reading on a real phone (roadmap open question D3); the `npm run shots` script (console and page errors, screenshots compared by the owner with `visual-acceptance.md` V18–V24 as far as they apply); the collapse timing test, reshaped into the window-phase test.
+- **How verify:** a frame-rate reading on a real phone (open question D3 in `docs/open-questions.md`); the `npm run shots` script (console and page errors, screenshots compared by the owner with `visual-acceptance.md` V18–V24 as far as they apply); the collapse timing test, reshaped into the window-phase test.
 
 ## 11. Risks and technical debt
 
@@ -543,7 +543,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 |---|---|---|---|
 | R1. The bus routing sets `scene.sound.destination` before each sound is created, a Phaser internal that may change in an upgrade, and falls back to flat sound if the browser has no Web Audio | Medium | one function `createBuses(scene)` in `CarMixer.ts` holds all of it; re-test after any Phaser upgrade; log once if the manager is not the Web Audio one | Tech Lead |
 | R2. `SIM_STEP` = 0.004 s, the 0.1 s frame cap and the 25-step maximum are derived in this design from spec §8's «about 4 s» to brake from 100 to 0 (25 km/h per second × 0.004 s = 0.1 km/h); the margin is zero, so a harder brake from R4's tuning fails the test; later road, hit and traffic rules make each step heavier and at most 25 steps run in a frame | Medium | the unit test of rate × step fails on a harder brake; when the road step lands, measure the cost and, if needed, keep the step fixed and, if it must change, supersede ADR-0001 and revisit the 0.1 km/h bound. The long brake (AC-06b) peaks above this bound (up to about 295 km/h per second, 1.2 km/h per step from 160 km/h): during that one second two frame rates may show speeds up to one step apart, and the speed is 0 on both when it ends, so the 10 s frame-rate test (gas and steering) is unaffected | Tech Lead |
-| R3. Frame rate on a mid-range phone is not measured (spec §6; roadmap D3) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
+| R3. Frame rate on a mid-range phone is not measured (spec §6; open question D3 in `docs/open-questions.md`) | Medium | read it on a real phone before `/sdd:review`; the panel is about 20 sprites, one lit arc redrawn on a canvas when the shown number changes, and a few texts (`interior-ui.md` §7) | Product owner |
 | R4. The tuning numbers (5 s to 100 km/h, 4 s to brake 100 to 0, the 1 s full brake, coasting, curvature = steering × speed ÷ 160, all in `docs/engine-and-braking.md` §5) may still need tuning in play (spec §8) | Medium | each is a named constant with a test; the owner tunes after the first playable build | Product owner |
 | R5. Browsers deliver `blur` and `visibilitychange` together or one after the other, so the pause could be requested twice | Low | a pause trigger counts in `driving` and is kept during the shrink and the roll-back; a second one changes nothing, except that a hidden page after a blur ends the move at once and opens the window; the window-phase tests cover each order | Tech Lead |
 | R6. Audio on iOS Safari starts only after a gesture and may suspend the context again after a page is hidden | Medium | the start press resumes the context (AC-18b); resume also resumes it; check on a real iPhone | Tech Lead |

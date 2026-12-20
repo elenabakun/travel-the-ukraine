@@ -75,7 +75,7 @@ Two file names differ from their meaning: `track` is the truck and `cerial` is w
   | forest | `forestGrass` |
   | village, meadow, valley | `grass` |
 
-- **Cost** in the reference implementation at 1600×900, median frame: broken road 93 ms with textures against 95 ms with plain colours; village 21 ms against 13 ms. Phone cost is not yet measured (roadmap D3).
+- **Cost** in the reference implementation at 1600×900, median frame: broken road 93 ms with textures against 95 ms with plain colours; village 21 ms against 13 ms. Phone cost is not yet measured (open question D3 in `docs/open-questions.md`).
 
 ## 4. Road marks and damage levels
 

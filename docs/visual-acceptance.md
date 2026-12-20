@@ -95,7 +95,7 @@ The game renders with Phaser, so its pictures will not match the reference image
    - texture scale (1.6 cm per pixel, tile 4.1 m).
 
    A test fails when a value leaves the range in `scene-rules.md` / `texture-guide.md`.
-5. **Speed.** Frame time is not worse than the reference implementation's for the same scene at 1600×900: median 93 ms for the broken road and 21 ms for the village. The reference implementation redraws everything for a still picture, so the game is expected to be far faster. The phone target is not yet set (roadmap D3).
+5. **Speed.** Frame time is not worse than the reference implementation's for the same scene at 1600×900: median 93 ms for the broken road and 21 ms for the village. The reference implementation redraws everything for a still picture, so the game is expected to be far faster. The phone target is not yet set (open question D3 in `docs/open-questions.md`).
 6. **When to run it.** At the end of every step that touches the picture: roadmap steps 2 (road), 3 (potholes), 4 (scenery), 5 (traffic), 6 (screen design) and 7 (phone). Also before every release.
 
 ## 4. Re-making the references

@@ -88,7 +88,7 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 
 ## NFR validation (load)
 
-- Frame rate, ≥ 30 frames per second while driving → scenario: 30 s of scripted driving on the phone layout, assert the frame rate stays ≥ 30. A second reading on a real mid-range phone (roadmap D3) is the acceptance check.
+- Frame rate, ≥ 30 frames per second while driving → scenario: 30 s of scripted driving on the phone layout, assert the frame rate stays ≥ 30. A second reading on a real mid-range phone (open question D3 in `docs/open-questions.md`) is the acceptance check.
 - Press-to-reaction time ≤ 100 ms → scenario: a scripted key press on desktop and a scripted touch on the phone layout, repeated 20 times, assert the wheel starts to turn or the pedal is drawn pressed within 100 ms each time.
 - Console cleanliness, 0 errors and 0 page errors → scenario: from load to 30 s of driving on desktop and phone, assert 0 console errors and 0 page errors.
 - Window shrink time 0.3 s ± 0.05 s (0.15 s with reduce motion) → covered by the AC-01 and AC-01b unit tests above, so no separate load scenario.

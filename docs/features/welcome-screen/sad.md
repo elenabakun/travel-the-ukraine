@@ -49,8 +49,8 @@ Decision override: audio is unlocked by the first touch, mouse press or key pres
 - Persistence: browser `localStorage` only, only in `src/game/storage/` (`travel.settings`, `travel.best.<routeId>`); missing or failing storage falls back to defaults.
 
 **Organisational.**
-- One-weekend budget for the whole game (`docs/idea-brief.md` §5); this feature is roadmap step 10, size S, walked strictly after the earlier steps.
-- Dependencies that do not exist yet: route data (step 11), the route map of the navigator (step 12), the on-board sprites (roadmap D8), the web font (roadmap D5), the audio mixer (step 9), the race scene (steps 2–3), and the shared shell parts `src/game/storage/`, `src/game/ui/` and `OnBoardComputer.ts` (built by roadmap step 8, whose zone is `src/game/onboard/`, `ui/`, `storage/`). The design lets this screen be built against stand-ins (see §5, §11).
+- One-weekend budget for the whole game (`docs/idea-brief.md` §5); this feature (`welcome-screen`) is size S, walked strictly after the earlier steps.
+- Dependencies that do not exist yet: route data (`route-schema-draft`), the route map of the `navigator`, the on-board sprites (open question D8 in `docs/open-questions.md`), the web font (open question D5 in `docs/open-questions.md`), the audio mixer (step 9), the race scene (steps 2–3), and the shared shell parts `src/game/storage/`, `src/game/ui/` and `OnBoardComputer.ts` (built by roadmap step 8, whose zone is `src/game/onboard/`, `ui/`, `storage/`). The design lets this screen be built against stand-ins (see §5, §11).
 - Owner of the feature: Product owner; one developer.
 
 **Conventions.**
@@ -64,7 +64,7 @@ Decision override: audio is unlocked by the first touch, mouse press or key pres
 
 The game is a static browser game, played on a desktop browser or on a phone in landscape. The welcome screen is the first thing the Player sees, and again the screen they return to after a drive. It reads one route (names, length, hazards, zones), the Player's saved preferences and best time, and it starts the run. It sends nothing anywhere.
 
-<!-- brownfield: the scaffolded skeleton (roadmap step 1, commit 62f1351) holds only the build, the `Boot` scene, the i18n tables and empty module folders; everything this feature adds is new. -->
+<!-- brownfield: the scaffolded project skeleton (commit 62f1351) holds only the build, the `Boot` scene, the i18n tables and empty module folders; everything this feature adds is new. -->
 
 **External systems (in / out):**
 
@@ -437,7 +437,7 @@ Each top-3 goal from §1 expanded into a full scenario (numbers are verbatim fro
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | Superseded text: welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema-draft AC-22 still describe the segment-score rule, so a literal implementation builds the wrong road word (ADR-0003) | High | Amended 2026-12-19 in welcome-screen spec AC-02, `docs/onboard-computer.md` and route-schema-draft AC-22; the §1 «Decision override» stays as the record | Tech Lead |
-| Neighbours are not built: route data (step 11), the navigator map renderer (step 12), the on-board sprites (roadmap D8), the web font (roadmap D5), the audio mixer (step 9), the race scene (steps 2–3), the shared shell parts `storage/`, `ui/` and `OnBoardComputer.ts` (roadmap step 8). The route card cannot pass V25 and V29 until the map renderer exists; text fit (V29) needs the font | Medium | The model takes its needs as plain functions, so tests run on fakes; the card draws a stand-in until the renderer lands; build order follows the roadmap | Tech Lead |
+| Neighbours are not built: route data (`route-schema-draft`), the `navigator` map renderer, the on-board sprites (open question D8 in `docs/open-questions.md`), the web font (open question D5 in `docs/open-questions.md`), the audio mixer (step 9), the race scene (steps 2–3), the shared shell parts `storage/`, `ui/` and `OnBoardComputer.ts` (roadmap step 8). The route card cannot pass V25 and V29 until the map renderer exists; text fit (V29) needs the font | Medium | The model takes its needs as plain functions, so tests run on fakes; the card draws a stand-in until the renderer lands; build order follows the roadmap | Tech Lead |
 | The four small phone controls need about 8 reference px more spacing than the prototype so their 140 reference px touch zones do not overlap (D10) | Medium | The control-rectangle test fails on overlap; spacing set in the view task | Tech Lead |
 | `pointer: coarse` on real phones is unverified, and a touch laptop may get the phone layout (ADR-0001, MDN and Firefox bug 1635469) | Medium | Verify on the playable phone step (roadmap step 7); add a manual layout switch if it misfires | Tech Lead |
 | The audio rule (§8, §6) is derived from reading Phaser 4.3.0's source and the spec, not heard in real browsers, iOS Safari included | Medium | Listen on a real phone and a desktop at roadmap step 7 | Tech Lead |

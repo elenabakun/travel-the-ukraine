@@ -53,14 +53,7 @@ At elenabakun.github.io/travel-the-ukraine a player on a desktop or phone drives
 
 ## Open decisions
 
-| # | Question | Type | Owner | Blocks |
-|---|---|:---:|:---:|:---:|
-| D1 | Which real road is route 1: names of A and B, and its scenery character? | grilling | human | 2 |
-| D3 | Is the frame rate acceptable on a low-end phone with the downscaled art? | prototype | human | 7 |
-| D5 | Which web font with Cyrillic and a licence that allows bundling (`docs/interior-ui.md` U1)? | research | agent | 6 |
-| D6 | Add the screen colour `#24323a` to the palette's UI group (`docs/interior-ui.md` U6, `docs/palette/README.md` P2)? | task | human | 6 |
-| D7 | Are the road quality thresholds and the 500 m warning right in play (`docs/onboard-computer.md` O1)? | prototype | human | 8 |
-| D8 | Export the on-board computer sprites (`docs/onboard-computer.md` §11) to `travel-art-prepared/sprites/onboard/` | task | agent | 8 |
+Moved to [`docs/open-questions.md`](open-questions.md) (D1, D3, D5, D6, D7, D8).
 
 ## Decisions so far
 
