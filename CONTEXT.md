@@ -1,6 +1,6 @@
 ---
 status: Living
-updated_at: "2026-12-19"
+updated_at: "2026-12-20"
 ---
 
 # Domain Context — travel (Travel the Ukraine)
@@ -47,5 +47,5 @@ updated_at: "2026-12-19"
 - Start screen — the content of the window shown at game load, after «Почати знову», and (in its pause mode) as the pause window. NOT a window that can be opened by the pause key: the pause key does nothing while it is open in its start mode.
 - Static object — an object whose place is fixed in the route and never changes during a run. NOT an object that cannot be hit or knocked down; a static object can still change its state.
 - Speed — how fast the car goes at one moment, in kilometres per hour from 0 to 160, worked out from gas and brake over time. NOT the closing speed of a collision, which compares two vehicles.
-- Stretch — a piece of road with its own length, bend and climb or drop. Curved or hilly stretches are 80 to 180 m long by default; a straight may be longer, but a stretch that is both straight and flat is limited (200 m by default). NOT a zone, which is a distance range with one damage level or one landscape kind.
+- Stretch — a piece of road with its own length, bend and climb or drop. Curved or hilly stretches are 80 to 180 m long by default; a straight may be longer, but a run of consecutive straight-and-flat stretches is limited in total length (200 m by default). NOT a zone, which is a distance range with one damage level or one landscape kind.
 - Window — the on-board computer in the expanded state; while it is open the game is paused. NOT the browser window.
