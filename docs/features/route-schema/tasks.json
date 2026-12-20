@@ -207,7 +207,7 @@
         "src/content/routes/sosonka-hai.json"
       ],
       "file": "docs/features/route-schema/tasks/wire-route-into-game.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

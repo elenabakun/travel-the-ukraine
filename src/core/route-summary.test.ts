@@ -1,32 +1,62 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseRouteSummary } from './route-summary';
+import { bestTimeFor } from './best-time';
+import { roadQualityWord } from './road-quality';
+import { parseRoute } from './route/parse-route';
+import { summariseRoute } from './route-summary';
 
-const valid = {
-  id: 'r1',
-  version: 'v1',
-  lengthMetres: 12000,
-  names: { from: { uk: 'А', en: 'A', ukGenitive: 'А' }, to: { uk: 'Б', en: 'B', ukGenitive: 'Б' } },
-  zones: [{ from: 0, to: 12000, level: 'good' }],
-};
+const FILE = 'sosonka-hai.json';
+const first = JSON.parse(readFileSync(join(import.meta.dirname, '../content/routes', FILE), 'utf8')) as Record<string, unknown>;
 
-describe('route summary validation (AC-07)', () => {
-  it('accepts a valid route', () => {
-    expect(parseRouteSummary(valid)).toEqual({ ok: true, route: valid });
+describe('route summary derived from the parsed route (AC-22)', () => {
+  const result = summariseRoute(FILE, first);
+
+  it('gives the names, length and damage zones of the first route, with no object', () => {
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { route } = result;
+    expect(route.id).toBe('sosonka-hai');
+    expect(route.names.from).toEqual({ uk: 'Сосонка', en: 'Sosonka', ukGenitive: 'Сосонки' });
+    expect(route.names.to).toEqual({ uk: 'Гай', en: 'Hai', ukGenitive: 'Гаю' });
+    expect(route.lengthMetres).toBe(4590);
+    expect(route.zones.map((z) => z.level)).toEqual(['good', 'average', 'terrible', 'average', 'good']);
+    expect(route.zones.at(-1)?.to).toBe(route.lengthMetres);
   });
-  it.each([
-    ['null', null, 'route'],
-    ['no id', { ...valid, id: '' }, 'id'],
-    ['no version', { ...valid, version: undefined }, 'version'],
-    ['zero length', { ...valid, lengthMetres: 0 }, 'lengthMetres'],
-    ['string length', { ...valid, lengthMetres: '12' }, 'lengthMetres'],
-    ['no english name', { ...valid, names: { ...valid.names, to: { uk: 'Б' } } }, 'names.to.en'],
-    ['no genitive', { ...valid, names: { ...valid.names, from: { uk: 'А', en: 'A' } } }, 'names.from.ukGenitive'],
-    ['bad level', { ...valid, zones: [{ from: 0, to: 5, level: 'awful' }] }, 'zones[0].level'],
-    ['inverted zone', { ...valid, zones: [{ from: 9, to: 5, level: 'good' }] }, 'zones[0]'],
-    ['zones missing', { ...valid, zones: undefined }, 'zones'],
-  ])('rejects %s and names the field', (_n, raw, field) => {
-    const r = parseRouteSummary(raw);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain(field);
+  it('gives the road quality word from the damage zones', () => {
+    if (!result.ok) throw new Error(result.error);
+    expect(roadQualityWord(result.route.zones, result.route.lengthMetres)).toBe('soso');
+  });
+  it('carries the version the parser computed', () => {
+    const parsed = parseRoute(FILE, first);
+    if (!result.ok || !parsed.ok) throw new Error('expected acceptance');
+    expect(result.route.version).toBe(parsed.route.version);
+  });
+});
+
+describe('a failed load (AC-14, game side)', () => {
+  it('returns an error naming the file and the field, for the console', () => {
+    const result = summariseRoute(FILE, { ...first, lanes: undefined });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain(FILE);
+      expect(result.error).toContain('lanes');
+    }
+  });
+});
+
+describe('the best run follows the computed version (AC-18)', () => {
+  const result = summariseRoute(FILE, first);
+  if (!result.ok) throw new Error(result.error);
+  const { route } = result;
+
+  it('shows the saved time when the saved version equals the route version', () => {
+    expect(bestTimeFor({ time: 123, routeVersion: route.version }, route)).toBe(123);
+  });
+  it('drops the saved time when the road changed', () => {
+    const changed = summariseRoute(FILE, { ...first, lanes: 3 });
+    if (!changed.ok) throw new Error(changed.error);
+    expect(changed.route.version).not.toBe(route.version);
+    expect(bestTimeFor({ time: 123, routeVersion: route.version }, changed.route)).toBeNull();
   });
 });

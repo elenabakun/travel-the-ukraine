@@ -1,10 +1,10 @@
 import { Scene } from 'phaser';
 import { INTERIOR_SPRITES } from '../interior/InteriorView';
-import { parseRouteSummary } from '../../core/route-summary';
+import { summariseRoute } from '../../core/route-summary';
 import routeJson from '../../content/routes/sosonka-hai.json';
 import type { RouteLoad } from '../onboard/model/start-screen';
 
-const ROUTE_FILE = 'src/content/routes/sosonka-hai.json';
+const ROUTE_FILE = 'sosonka-hai.json';
 const LOADED_SOUND_SETS = ['UI', 'START_HEALTHY', 'ENGINE_BASE', 'BRAKE'] as const;
 interface SoundEntry {
   id: string;
@@ -29,13 +29,13 @@ export class Boot extends Scene {
   }
 
   create(): void {
-    // Visual test mode: ?route=broken drops a required field so the error state can be photographed.
+    // Visual test mode: ?route=broken drops the required lane count so the error state can be photographed.
     const broken = new URLSearchParams(window.location.search).get('route') === 'broken';
-    const parsed = parseRouteSummary(broken ? { ...routeJson, names: undefined } : routeJson);
+    const parsed = summariseRoute(ROUTE_FILE, broken ? { ...routeJson, lanes: undefined } : routeJson);
     let route: RouteLoad;
     if (parsed.ok) route = { status: 'ready', route: parsed.route };
     else {
-      console.error(`${ROUTE_FILE}: ${parsed.error}`);
+      console.error(parsed.error);
       route = { status: 'failed' };
     }
     this.scene.start('Race', { route });
