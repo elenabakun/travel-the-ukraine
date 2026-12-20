@@ -44,7 +44,7 @@ Decision override: the route's driving fields are fixed in the version in §8 (A
 - Architecture convention: `game → core`, `game → content`, `core → content` (types only); `src/core/` never imports `phaser` (repo ADR-0003, enforced by ESLint and `src/core/smoke.test.ts`).
 
 **Organisational.**
-- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), shared with the road, holes and scenery steps; the roadmap sizes this step S.
+- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), shared with the road, holes and scenery steps; this feature is size S.
 - Deadline: none stated; the road scene and `navigator` wait for it.
 - Team: one owner-developer plus the Product owner as reviewer.
 

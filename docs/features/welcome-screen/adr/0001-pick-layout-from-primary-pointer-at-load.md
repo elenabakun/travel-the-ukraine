@@ -46,7 +46,7 @@ The start screen has two layouts: a key table on a desktop (AC-04) and a two-lin
 - No live switch: rotating or resizing does not change the layout. A phone held in portrait is not covered by this decision.
 
 **Neutral**
-- That real phones report `pointer: coarse` is taken from the MDN definition and is not yet verified on a device; it is checked on the playable phone step (roadmap step 7).
+- That real phones report `pointer: coarse` is taken from the MDN definition and is not yet verified on a device; it is checked at the first playtest on a real phone.
 - A manual layout switch in the settings can be added later without changing the rule.
 
 ## Links

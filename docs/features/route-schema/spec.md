@@ -9,7 +9,7 @@ feature_size: "S"
 # Spec — route-schema
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md)
-> **Reference module / docs / channels used:** `docs/features/route-schema-draft/spec.md` (the draft this spec reworks: its first level without objects), `docs/scene-rules.md` (Part 1 road shape, Part 2 damage levels, Part 3 landscape kinds), `docs/features/navigator/spec.md`, `docs/features/welcome-screen/spec.md`, `docs/onboard-computer.md` §6, `docs/architecture-map.md`, `docs/roadmap.md`, `src/content/routes/sosonka-hai.json` and `src/core/route-summary.ts` (the stand-in the start screen reads today).
+> **Reference module / docs / channels used:** `docs/features/route-schema-draft/spec.md` (the draft this spec reworks: its first level without objects), `docs/scene-rules.md` (Part 1 road shape, Part 2 damage levels, Part 3 landscape kinds), `docs/features/navigator/spec.md`, `docs/features/welcome-screen/spec.md`, `docs/onboard-computer.md` §6, `docs/architecture-map.md`, `docs/features.md`, `src/content/routes/sosonka-hai.json` and `src/core/route-summary.ts` (the stand-in the start screen reads today).
 
 ## 1. Context
 

@@ -4,7 +4,7 @@ owner: "Tech Lead"
 reviewers: ["Product owner"]
 updated_at: "2026-12-20"
 feature_size: "M"
-ticket: "roadmap step 15"
+ticket: "scene-backdrop"
 ---
 
 # 0002 — Build one eased road profile in core from the route stretches

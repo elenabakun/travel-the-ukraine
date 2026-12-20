@@ -128,7 +128,7 @@ The pause window is the start screen (SCR-01) in its pause mode: the same title,
 | loading, empty, error | N/A: the window has two buttons and no data | | |
 | not available | on the start screen the pause key or a hidden tab does nothing (AC-23); «Почати знову» is not drawn on the start screen | no pause window is drawn | see SCR-01 default |
 
-The window's other tabs, its top bar and the settings content are other roadmap steps (spec §3).
+The window's other tabs, its top bar and the settings content are other features (spec §3).
 
 ```text
 SCR-03 default (desktop, schematic; the title, greeting, route card and goal are as on SCR-01)

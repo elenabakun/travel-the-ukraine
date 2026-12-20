@@ -4,7 +4,7 @@ owner: "Tech Lead"
 reviewers: ["Product owner"]
 updated_at: "2026-12-20"
 feature_size: "M"
-ticket: "roadmap step 15"
+ticket: "scene-backdrop"
 ---
 
 # 0001 — Draw the road and ground as textured Mesh2D slices
@@ -23,7 +23,7 @@ The backdrop is drawn from textures (asphalt, sand, grass, soil), patches, edge 
 - Spec AC-20: no visible seam, repeat or stair-step within 260 m, no flicker beyond it.
 - `docs/texture-guide.md` §3: one transform per 2 m segment shows seams near the car, so segments are cut into 8 slices under 16 m and 3 under 40 m. This method is already accepted by the owner's six scenes.
 - Architecture map: Phaser-free models are unit-tested; the renderer must be a thin layer over models.
-- Phone cost is not measured (roadmap D3).
+- Phone cost is not measured (open question D3 in `docs/open-questions.md`).
 
 ## Considered options
 

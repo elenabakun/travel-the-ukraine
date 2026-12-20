@@ -27,7 +27,7 @@ target_surfaces: [web-frontend]  # one surface: a static client-side browser gam
 |---|---|---|
 | Player | drives the car on a desktop browser or a phone held in landscape | No |
 | Product owner | owns the painted art and the tuning numbers; plays the first build; accepts the visual bar | No |
-| Future road-scene steps (roadmap steps 2, 3, 5) | read the speed and the curvature this feature computes | No |
+| Future features (`scene-backdrop`, `hazards`, `vehicle`) | read the speed and the curvature this feature computes | No |
 | Tech Lead | SAD approval | Yes |
 
 Decision override: pause lives in the shell's window-phase machine, not in `core` — rationale: [ADR-0002](adr/0002-gate-the-car-with-one-window-phase-machine-in-the-shell.md); the line of `docs/architecture-map.md` that lists «pause» among `core`'s duties is amended by this feature.
@@ -550,7 +550,7 @@ ADR files live under `docs/features/control-panel/adr/`, named by the decision. 
 | R7. Checks V19 (scene), V24 (windscreen crack) and the 62% test condition of `visual-acceptance.md` cannot be run in this step | Low | accepted by the spec's override; they come with the road and damage steps | Product owner |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
-- The pause window is the start screen in its pause mode (main button «ПОЇХАЛИ ДАЛІ!», smaller «Почати знову»); settings, navigator tabs and the result are other roadmap steps.
+- The pause window is the start screen in its pause mode (main button «ПОЇХАЛИ ДАЛІ!», smaller «Почати знову»); settings, navigator tabs and the result are other features.
 - The saved steering-sensitivity setting is not applied to the keyboard ramp (spec §8).
 - The map panel, warning line, road quality and best-run ring of the compact screen are drawn empty or as placeholders.
 - `docs/architecture-map.md` still lists «pause» among `core`'s duties; amend it when this feature ships.

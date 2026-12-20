@@ -46,8 +46,8 @@ Decision override: a surface file lives in `src/content/surfaces/`, not beside t
 - Assets: the prepared textures `asphalt`, `forestGrass`, `grass`, `patch`, `sand`, `soil`, `strawSoil` and the `sky2` and `hills` pictures in `public/assets/images/`, their far colours and the 260 m texture distance in `public/assets/sprites.json`. No new art in this feature.
 
 **Organisational.**
-- Effort budget: the project's one weekend (`docs/idea-brief.md` §5) shared with the other steps; roadmap sizes this step M.
-- Deadline: none stated. Scene-objects (the second half of roadmap steps 2 and 4) waits for this feature.
+- Effort budget: the project's one weekend (`docs/idea-brief.md` §5) shared with the other features; this feature is size M.
+- Deadline: none stated. Scene-objects (the rest of the road and roadside objects) waits for this feature.
 - Team: one owner-developer plus the Product owner as reviewer.
 
 **Conventions.**
@@ -292,9 +292,9 @@ ADR files live under `docs/features/scene-backdrop/adr/NNNN-<title>.md`.
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | R1. Mesh2D may not repeat a 256 px tile past the tile edge, may not take a tint per slice (the haze needs it), or may cost too much on a phone ([ADR-0001](adr/0001-draw-the-road-and-ground-as-textured-mesh2d-slices.md)); none of this is verified | High | the first task is a spike that measures all three before other scene code is written; if it fails, a new ADR for a full-screen shader supersedes ADR-0001 and only `src/game/scene/` is rewritten | Tech Lead |
-| R2. No phone frame-time target exists (roadmap D3; spec §8) | Medium | the desktop target of spec §6 stands; the first phone measurement decides | Product owner |
+| R2. No phone frame-time target exists (open question D3 in `docs/open-questions.md`; spec §8) | Medium | the desktop target of spec §6 stands; the first phone measurement decides | Product owner |
 | R3. A stretch shorter than 60 m takes its own length as the easing window, so its curvature level may overshoot its radius ([ADR-0002](adr/0002-build-one-eased-road-profile-in-core-from-the-route-stretches.md)); the scene's lateral path differs slightly from the arcs the navigator map draws | Medium | a unit test lists the overshoot on the first route; the owner looks at it in the first playtest | Tech Lead |
-| R4. `DriveState` has no distance along the route and no sideways offset yet (roadmap step 2); the backdrop is built against the input `{distance, offset}` of spec §3 | Medium | the visual test mode scripts the position; the later driving step supplies it | Tech Lead |
+| R4. `DriveState` has no distance along the route and no sideways offset yet (until the road is driven); the backdrop is built against the input `{distance, offset}` of spec §3 | Medium | the visual test mode scripts the position; the later driving step supplies it | Tech Lead |
 | R5. `docs/architecture-map.md` is stale (reflects 62f1351, HEAD 78dc629) and says nothing of `src/core/scene/` and `src/core/surface/`; it and `CLAUDE.md` say a new route is one file in `src/content/routes/` | Low | run `/sdd:survey` after this feature; follow-up to update the map's module list and that rule (a route is two files); `CLAUDE.md` is the owner's to edit |  Tech Lead |
 | R6. Test scenes in `src/content/test-routes/` must not become routes the shipped game can load or the route check rejects | Low | the folder is imported lazily by the visual test mode only; `checkRoutesFolder` is called on it by its own test | Tech Lead |
 | R7. Spec §8 rows still open: limits of density, break size and block count (Tech Lead); ground of an avenue, rows and young green field (Product owner); six reference scenes as route files (Product owner); camera seat for one or three lanes (Product owner); horizon tint length and the limit of picture movement (Tech Lead); how a far field is cut by the ground line (Tech Lead); prepared texture and tint per crop (Product owner); block depth and the forest strip (Tech Lead); phone frame-time target (Product owner); surface file required for every route (Product owner); update of `docs/scene-rules.md` (Product owner); route version against solid objects (Product owner) | Medium | each has a default in the spec, taken here as the design value; the design depends on none of them except R1 and the block depth and layers (Tech Lead), which fix the exact surface-file fields in the first task | Product owner, Tech Lead |

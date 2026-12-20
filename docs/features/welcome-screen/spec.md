@@ -9,7 +9,7 @@ feature_size: "S"
 # Spec — welcome-screen
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md)
-> **Reference module / docs / channels used:** `docs/onboard-computer.md` (§1 B1–B4, B7, B11–B13, §2, §3, §5, §7.2–§7.5, §10), `docs/interior-ui.md` (§5.6 desktop key hint, §6 strings), `docs/sound-design.md` (§3, §10, §11), `docs/visual-acceptance.md` (V25–V29), `docs/architecture-map.md`, `docs/roadmap.md`.
+> **Reference module / docs / channels used:** `docs/onboard-computer.md` (§1 B1–B4, B7, B11–B13, §2, §3, §5, §7.2–§7.5, §10), `docs/interior-ui.md` (§5.6 desktop key hint, §6 strings), `docs/sound-design.md` (§3, §10, §11), `docs/visual-acceptance.md` (V25–V29), `docs/architecture-map.md`, `docs/features.md`.
 
 ## 1. Context
 
