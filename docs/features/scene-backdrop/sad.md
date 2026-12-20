@@ -232,6 +232,206 @@ sequenceDiagram
 
 **Failure branches (inline, no diagram):** a block gap, overlap, wrong order or a block outside its zone → the check rejects the pair and names the side and the blocks (AC-11); a route with no surface file or a surface file with no route → rejected, nothing invented (AC-12); an unlisted crop, ground kind or mark kind → refused with the value and the block or mark (AC-13).
 
+### Flow A. Build the backdrop at load
+
+Participants are generic: ui is the game shell, service is the scene module, data-store is the route and surface files (§5).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Player
+    participant U as ui
+    participant S as service
+    participant D as data-store
+
+    Note over P,D: Precondition: the route skeleton and its surface file of the same name are bundled content
+    P->>U: opens the game
+    U->>D: reads the shown route and its surface file
+    D-->>U: the two files
+    U->>S: asks to parse the pair
+    S->>S: checks the surface file against the route
+    alt the surface file is invalid or has no route
+        S-->>U: the file, the field and what is wrong
+        U-->>P: shows only the route-cannot-be-loaded message
+        Note over U: the file and the field go to the browser console
+    else the pair is valid
+        S->>S: builds the road profile with eased joins from the stretches
+        S->>S: builds the marks from the seed and the hand-written marks
+        S->>S: indexes the ground blocks of every field zone
+        S-->>U: the backdrop data
+        Note over S,D: the route version is computed from the route alone, so a changed surface file never changes it
+    end
+    Note over P,D: Postcondition: the same two files give the same marks, blocks and road on every load
+```
+
+On opening the game the shell reads the route and its surface file and asks the scene module to check the pair. If the surface file is invalid or has no route, the module returns the file, the field and what is wrong, the shell logs it to the console and the Player sees only the route-cannot-be-loaded message. Otherwise the module builds the eased road profile, the marks and the ground-block index; nothing is persisted, and the route version stays as it was whatever the surface file says (AC-17).
+
+### Flow B. Draw the surface and the ground of a frame
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Player
+    participant U as ui
+    participant S as service
+
+    Note over P,S: Precondition: the backdrop data is built and the car is at a distance along the route
+    P->>U: drives, the distance and the sideways offset change
+    U->>S: asks for the frame at that position
+    S->>S: projects the road segments near to far, cut into slices near the car
+    S->>S: works out the ground line and which segments are hidden behind a crest
+    loop each visible segment
+        S->>S: reads the damage level at the segment and takes its marks
+        alt the damage level is terrible
+            S->>S: leaves out every marking, keeps the broken edges
+        else the damage level is good or average
+            S->>S: takes patches, edge breaks and markings by that level
+        end
+        S->>S: reads the ground block or landscape kind on each side
+        alt the segment is within the texture distance
+            S->>S: gives the ground texture of the kind, tinted by the crop
+        else the segment is farther
+            S->>S: gives the plain far colour of that texture
+        end
+        Note over S: the ground and the marks change in one step exactly at a border
+    end
+    S-->>U: the slices with textures, tints and haze
+    U-->>P: the road, surface and ground of the frame
+    Note over P,S: Postcondition: no seam, repeat, stair-step or flicker, and a bend that starts in front of the car is seen to start there
+```
+
+Each frame the shell asks the module for the frame at the car's position. The module projects the road near to far, finds the ground line and skips what a crest hides. For each visible segment it takes the marks of the segment's damage level (a terrible stretch gets no markings but still broken edges), and the ground of the block or landscape kind on each side: the tinted texture within the texture distance, the plain far colour beyond it, with the change exactly at a border. The shell draws the result (AC-01, 03, 04, 05, 06, 07, 20).
+
+### Flow C. Draw the horizon
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Player
+    participant U as ui
+    participant S as service
+
+    Note over P,S: Precondition: the frame of Flow B is computed
+    U->>S: asks for the horizon at the position
+    S->>S: works out the shift of the picture from the bend and the climb or drop ahead
+    S->>S: keeps the shift inside the margin of the picture
+    S->>S: samples the landscape zone of each side at the draw distance
+    alt the draw distance reaches past the finish
+        S->>S: continues the ground and the zone of the last distance
+    end
+    alt a zone border lies within the blend length
+        S->>S: blends the far tint gradually along the distance
+    else no border is near
+        S->>S: keeps the far tint of the zone
+    end
+    S-->>U: the shift and the far tint of each half
+    U-->>P: the sky and the hills moved against the bend, tinted by the zone ahead
+    Note over P,S: Postcondition: the edge of the picture is never seen and no empty band shows between the last ground and the hills
+```
+
+The module shifts the sky-and-hills picture against the bend and a little with the climb or drop, never past the picture's margin, and tints each half of the horizon with the far colour of its own side's zone at the draw distance, blending gradually across a zone border. Past the finish the last zone's ground continues, so no empty band appears (AC-08, AC-09).
+
+### Flow D. Check a route's two files (Route author and CI)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Route author
+    participant S as service
+    participant D as data-store
+
+    Note over A,D: Precondition: the author has written the surface file of a route, or CI runs the project checks
+    A->>D: writes the seed, densities, hand-written marks and ground blocks
+    A->>S: runs the checks
+    S->>D: reads every route and surface file
+    S->>S: pairs the files by name
+    alt a route has no surface file or a surface file has no route
+        S-->>A: names the route or the file, invents no default
+    else a value is not in the game's list of crops, ground kinds or mark kinds
+        S-->>A: names the value and the block or the mark
+    else a value is invalid, an unknown field, a missing seed or a mark outside the route
+        S-->>A: names the file, the field and what is wrong
+    else the blocks of a field zone leave a gap, overlap, come out of order or reach beyond the zone
+        S-->>A: names the side and the blocks, extends and fills nothing
+    else all files pass
+        S-->>A: accepts them, the changed density, the hand-written mark and the blocks apply
+    end
+    Note over A,D: Postcondition: nothing is repaired, and in CI any rejection fails the checks so the game is not published
+```
+
+The checks pair every route with its surface file by name and reject, naming what is wrong and repairing nothing: a missing partner, an unlisted value, an invalid field or a bad block list. A rejected committed file fails CI before a deploy; an accepted pair shows the author's densities, hand-written marks and blocks (AC-10 to AC-13, AC-15).
+
+### Flow E. Objects ask for the ground
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as client
+    participant S as service
+
+    Note over C,S: Precondition: the frame of Flow B is computed and scene-objects lays objects out for a zone
+    C->>S: asks for the ground blocks of a zone on a side
+    S-->>C: each block's distance range and crop exactly as written
+    C->>S: asks for the ground at a place beside the road
+    S-->>C: the road height at that distance
+    C->>S: asks for the ground line at that distance
+    alt the place lies behind a crest
+        S-->>C: the clip line that cuts the object
+    else the place lies on the near side
+        S-->>C: the object stands on the road height
+    end
+    Note over C,S: Postcondition: there is one description of the blocks, and nothing floats
+```
+
+The later object layout reads the blocks of a zone exactly as written (one description only) and asks the module for the road height and the ground line; an object behind a crest is cut by the line, one on the near side stands on the height (AC-18, AC-19).
+
+### Flow F. Visual test scene without objects
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as Product owner
+    participant U as ui
+    participant S as service
+    participant D as data-store
+
+    Note over O,D: Precondition: a test route and its surface file reproduce one reference scene
+    O->>U: opens the game with a test scene name
+    U->>D: loads the test route and its surface file
+    D-->>U: the two files
+    U->>S: builds the backdrop and asks for the frame at the scripted position
+    S-->>U: the frame
+    U-->>O: the scene without any object
+    O->>O: compares side by side with the reference image
+    Note over O,U: checks V1 to V5, V8, V15, V16 are judged, V6, V7, V9 to V14, V17 are marked left to scene-objects
+```
+
+In the test mode the shell loads a test route and its surface file, draws the scene with no objects at a scripted position, and the Product owner compares it with the reference image: the road, surface, ground, palette and distance checks are judged and the object checks are marked as left to scene-objects, not failed (AC-21).
+
+**Coverage (§4 user stories and §5 acceptance criteria):**
+
+| Story / criterion | Shown by |
+|---|---|
+| US-01 | Flow B |
+| US-02 | Flow B |
+| US-03 | Flow B |
+| US-04 | Flow C |
+| US-05 | Flow D |
+| US-06 | Flow A (load) and Flow D (check) |
+| US-07 | Flow A |
+| US-08 | Flow E |
+| US-09 | Flow B and Flow F |
+| AC-01, AC-03 to AC-07, AC-20 | Flow B |
+| AC-02, AC-16 | Flow A (the profile and the marks are built from the files alone; AC-02's totals are a unit test of ADR-0002) |
+| AC-08, AC-09 | Flow C |
+| AC-10 to AC-13, AC-15 | Flow D |
+| AC-14 | Flow A (load) and Flow D (check) |
+| AC-17 | Flow A, note: the route version is computed from the route alone |
+| AC-18, AC-19 | Flow E |
+| AC-21 | Flow F |
+
+Flagged for `design`: no participant outside §5 was needed; no decision here is ADR-worthy beyond ADR-0001 to ADR-0005.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses the existing deployment unit (static files on GitHub Pages built by the existing CI); this feature adds source files, JSON content and no infrastructure. -->
