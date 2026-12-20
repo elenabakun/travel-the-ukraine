@@ -156,7 +156,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 ### AC-07 (US-03) — happy path
 
-**Given** a route file with a good, an average and a terrible damage-level zone, each a distance range, listed in distance order, each range running from its start up to but not including its end, so that a range that starts where the one before ends joins it, together covering the whole route without gap or overlap, the last range ending at the route length
+**Given** a route file with a good, an average and a terrible damage-level zone, each a distance range, listed in distance order, each range running from its start up to but not including its end, so that a range that starts where the one before ends joins it, together covering the whole route without gap or overlap, the last range ending at the route length (distances and stretch lengths are whole metres, as in the route-schema design, SAD §4)
 **When** the file is checked
 **Then** the check accepts it and the damage level at any distance of the route is the level of the one zone that holds it
 
@@ -270,6 +270,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 | Error messages | 100% of rejections name the file and the field | one automated test per kind of mistake in AC-02, AC-02b, AC-03, AC-05, AC-06, AC-06b, AC-08, AC-10, AC-11, AC-13, AC-14, AC-20, AC-20b |
 | Agreement of committed routes | 100% of committed routes pass the check before every deploy | the project's automated checks |
 | Size of the first route's file | ≤ 20 kilobytes (arithmetic, not measured: about 40 stretches, a few zones and settlements with names in two languages come to a few kilobytes) | file size of the committed first route |
+| Distances | whole metres along the road from the start; every range is half-open, from its start up to but not including its end | covered by the parser tests of AC-07 to AC-13 |
 | Default values | every default value is a named constant with a unit test: the flat-straight limit of 200 metres for a run of consecutive straight-and-flat stretches; a lane width of 3.5 metres, fixed and not a field of the file; the lane count has no default and is written in every file | automated test of each constant |
 | Time to check a route on a phone | unknown (open question in §8) | measured on a real mid-range phone with the first route |
 
