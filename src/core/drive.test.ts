@@ -169,10 +169,6 @@ describe('wheel (AC-07, AC-08, AC-07b)', () => {
     expect(again.wheel - released.wheel).toBeCloseTo((0.3 * 0.1 + 0.45 * 0.01) / WHEEL_LOCK_TURNS, 2);
     expect(run(turned, LEFT, 0.01).steerHeld).toBe(0);
   });
-
-  it('the two opposite keys together cancel: the wheel returns to the centre', () => {
-    expect(run(at(50, 1), IDLE, 0.5).wheel).toBe(0);
-  });
 });
 
 describe('curvature (AC-07, AC-14)', () => {

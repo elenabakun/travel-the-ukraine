@@ -34,12 +34,6 @@ export function wedgePoints(cx: number, cy: number, radius: number, fromDegrees:
   return points;
 }
 
-/** The polygon of the angular mask: the sector from the start of the sweep to the angle of `speed`; empty at speed 0. */
-export function litWedge(cx: number, cy: number, radius: number, speed: number): Array<{ x: number; y: number }> {
-  const end = arcAngle(speed);
-  return end <= ARC_START_DEGREES ? [] : wedgePoints(cx, cy, radius, ARC_START_DEGREES, end);
-}
-
 export type ArcColour = 'green' | 'yellow' | 'red';
 
 /** The painted sprite of one colour band of the arc (150×150, the whole sweep in one colour). */
