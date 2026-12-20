@@ -185,7 +185,7 @@
         "src/core/route/first-route.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/first-route-file.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

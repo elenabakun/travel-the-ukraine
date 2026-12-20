@@ -1,14 +1,69 @@
 {
-  "id": "sosonka-hai",
-  "version": "stand-in-1",
-  "lengthMetres": 12000,
-  "names": {
-    "from": { "uk": "Сосонка", "en": "Sosonka", "ukGenitive": "Сосонки" },
-    "to": { "uk": "Гай", "en": "Hai", "ukGenitive": "Гаю" }
-  },
-  "zones": [
-    { "from": 0, "to": 3000, "level": "good" },
-    { "from": 3000, "to": 7000, "level": "average" },
-    { "from": 7000, "to": 12000, "level": "terrible" }
-  ]
+  "lanes": 2,
+  "settlements": [
+    { "from": 0, "to": 400, "uk": "Сосонка", "en": "Sosonka", "ukGenitive": "Сосонки" },
+    { "from": 1800, "to": 2200, "uk": "Вербівка", "en": "Verbivka" },
+    { "from": 4190, "to": 4590, "uk": "Гай", "en": "Hai", "ukGenitive": "Гаю" }
+  ],
+  "stretches": [
+    { "length": 150, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 8 } },
+    { "length": 140, "bend": { "turn": "left", "radius": 220 }, "climb": { "slope": "up", "height": 10 } },
+    { "length": 160, "bend": { "turn": "left", "radius": 150 }, "climb": { "slope": "none" } },
+    { "length": 120, "bend": { "turn": "right", "radius": 180 }, "climb": { "slope": "down", "height": 9 } },
+    { "length": 100, "bend": { "turn": "right", "radius": 100 }, "climb": { "slope": "down", "height": 12 } },
+    { "length": 180, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 90, "bend": { "turn": "left", "radius": 300 }, "climb": { "slope": "none" } },
+    { "length": 130, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 14 } },
+    { "length": 150, "bend": { "turn": "right", "radius": 250 }, "climb": { "slope": "up", "height": 20 } },
+    { "length": 120, "bend": { "turn": "left", "radius": 140 }, "climb": { "slope": "down", "height": 10 } },
+    { "length": 110, "bend": { "turn": "left", "radius": 95 }, "climb": { "slope": "down", "height": 6 } },
+    { "length": 170, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 12 } },
+    { "length": 100, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 90, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 140, "bend": { "turn": "right", "radius": 160 }, "climb": { "slope": "up", "height": 7 } },
+    { "length": 160, "bend": { "turn": "right", "radius": 120 }, "climb": { "slope": "none" } },
+    { "length": 130, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 16 } },
+    { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 10 } },
+    { "length": 150, "bend": { "turn": "left", "radius": 270 }, "climb": { "slope": "none" } },
+    { "length": 140, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 18 } },
+    { "length": 100, "bend": { "turn": "right", "radius": 90 }, "climb": { "slope": "down", "height": 8 } },
+    { "length": 120, "bend": { "turn": "left", "radius": 335 }, "climb": { "slope": "none" } },
+    { "length": 180, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 110, "bend": { "turn": "right", "radius": 200 }, "climb": { "slope": "up", "height": 12 } },
+    { "length": 130, "bend": { "turn": "none" }, "climb": { "slope": "up", "height": 22 } },
+    { "length": 150, "bend": { "turn": "left", "radius": 180 }, "climb": { "slope": "down", "height": 14 } },
+    { "length": 140, "bend": { "turn": "left", "radius": 130 }, "climb": { "slope": "down", "height": 10 } },
+    { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 9 } },
+    { "length": 100, "bend": { "turn": "right", "radius": 110 }, "climb": { "slope": "none" } },
+    { "length": 170, "bend": { "turn": "right", "radius": 260 }, "climb": { "slope": "up", "height": 15 } },
+    { "length": 120, "bend": { "turn": "none" }, "climb": { "slope": "none" } },
+    { "length": 130, "bend": { "turn": "left", "radius": 150 }, "climb": { "slope": "up", "height": 11 } },
+    { "length": 140, "bend": { "turn": "none" }, "climb": { "slope": "down", "height": 20 } },
+    { "length": 110, "bend": { "turn": "right", "radius": 175 }, "climb": { "slope": "none" } }
+  ],
+  "damageZones": [
+    { "from": 0, "to": 1200, "level": "good" },
+    { "from": 1200, "to": 2100, "level": "average" },
+    { "from": 2100, "to": 3300, "level": "terrible" },
+    { "from": 3300, "to": 4190, "level": "average" },
+    { "from": 4190, "to": 4590, "level": "good" }
+  ],
+  "landscape": {
+    "left": [
+      { "from": 400, "to": 1100, "kind": "field" },
+      { "from": 1100, "to": 1800, "kind": "rows" },
+      { "from": 2200, "to": 2900, "kind": "forest" },
+      { "from": 2900, "to": 3600, "kind": "avenue" },
+      { "from": 3600, "to": 4190, "kind": "field" }
+    ],
+    "right": [
+      { "from": 400, "to": 900, "kind": "field" },
+      { "from": 900, "to": 1800, "kind": "forest" },
+      { "from": 2200, "to": 2600, "kind": "field" },
+      { "from": 2600, "to": 3200, "kind": "avenue" },
+      { "from": 3200, "to": 3600, "kind": "rows" },
+      { "from": 3600, "to": 4190, "kind": "forest" }
+    ]
+  }
 }
