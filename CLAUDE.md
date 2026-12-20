@@ -1,6 +1,6 @@
 # Подорож Україною / Travel the Ukraine — working rules
 
-A driver's-view browser game on damaged Ukrainian roads, in the owner's naive painted art. Phaser 4 + TypeScript + Vite + Vitest. The architecture and every convention: [`docs/architecture-map.md`](docs/architecture-map.md). The plan: [`docs/roadmap.md`](docs/roadmap.md).
+A driver's-view browser game on damaged Ukrainian roads, in the owner's naive painted art. Phaser 4 + TypeScript + Vite + Vitest. The architecture and every convention: [`docs/architecture-map.md`](docs/architecture-map.md).
 
 ## Commands
 
