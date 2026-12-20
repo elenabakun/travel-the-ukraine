@@ -49,6 +49,15 @@ describe('the first route, sosonka-hai (AC-16, AC-21)', () => {
     const plain = route.stretches.filter((s) => s.turn === 'none' && s.slope === 'none');
     expect(plain.length).toBeGreaterThan(0);
     expect(Math.max(...plain.map((s) => s.length))).toBeLessThanOrEqual(FLAT_STRAIGHT_LIMIT);
+    // Consecutive straight-and-flat stretches add up: the runs, not only the single stretches, stay within the limit.
+    const runs: number[] = [];
+    let run = 0;
+    for (const s of route.stretches) {
+      if (s.turn === 'none' && s.slope === 'none') run += s.length;
+      else if (run > 0) (runs.push(run), (run = 0));
+    }
+    if (run > 0) runs.push(run);
+    expect(Math.max(...runs)).toBeLessThanOrEqual(FLAT_STRAIGHT_LIMIT);
   });
   it('answers a lookup at every distance of the route', () => {
     for (let d = 0; d < route.lengthMetres; d += 50) expect(stretchAt(route, d)).not.toBeNull();

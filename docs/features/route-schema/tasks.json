@@ -281,7 +281,7 @@
         "src/core/route/first-route.test.ts"
       ],
       "file": "docs/features/route-schema/tasks/strengthen-route-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

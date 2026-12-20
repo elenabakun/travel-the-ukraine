@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { parseRoute } from './parse-route';
+import { FIXTURE_FILE, validRaw, type Loose } from './route-fixture';
 import type { DamageZone, Stretch } from './route';
 import { canonicalForm, cyrb53, routeVersion } from './route-version';
 
@@ -15,6 +17,11 @@ const base = (): Driven => ({
     { from: 200, to: 330, level: 'terrible' },
   ],
 });
+const edit = (fn: (raw: Loose) => void): Loose => {
+  const raw = validRaw();
+  fn(raw);
+  return raw;
+};
 const withStretch = (i: number, patch: Partial<Stretch>): Driven => {
   const d = base();
   return { ...d, stretches: d.stretches.map((s, k) => (k === i ? { ...s, ...patch } : s)) };
@@ -49,9 +56,19 @@ describe('route version (AC-17, ADR-0001)', () => {
   ])('moves when %s changes', (_n, edited) => {
     expect(routeVersion(edited)).not.toBe(routeVersion(base()));
   });
-  it('does not move for fields outside the driven road (names, settlements, landscape)', () => {
-    const extra = { ...base(), id: 'other', settlements: [{ from: 0, to: 10, uk: 'А', en: 'A', ukGenitive: null }], landscape: { left: [], right: [] } };
-    expect(routeVersion(extra)).toBe(routeVersion(base()));
+  it('does not move for fields outside the driven road, checked through the parser', () => {
+    const versionOf = (raw: unknown): string => {
+      const r = parseRoute(FIXTURE_FILE, raw);
+      if (!r.ok) throw new Error(r.error);
+      return r.route.version;
+    };
+    const reversedKeys = (v: unknown): unknown =>
+      Array.isArray(v) ? v.map(reversedKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, reversedKeys(x)])) : v;
+    const same = versionOf(validRaw());
+    expect(versionOf(edit((r) => (r.settlements[1].uk = 'Інша')))).toBe(same);
+    expect(versionOf(edit((r) => (r.settlements[1].from = 360, r.landscape.left[0].to = 360, r.landscape.right[0].to = 360)))).toBe(same);
+    expect(versionOf(edit((r) => (r.landscape.left[0].kind = 'avenue')))).toBe(same);
+    expect(versionOf(reversedKeys(validRaw()))).toBe(same);
   });
 });
 

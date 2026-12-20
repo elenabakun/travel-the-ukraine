@@ -95,8 +95,8 @@ describe('landscape zones and village zones (AC-09, AC-10, AC-12)', () => {
   });
   it.each([
     ['an overlap with a village zone', (r: Raw) => (r.landscape.left[0].from = 90), 'landscape.left[0]', 'left'],
-    ['an overlap of two written zones', (r: Raw) => (r.landscape.right[1].from = 340), 'right', 'right'],
-    ['a gap on one side', (r: Raw) => (r.landscape.right[1].to = 690), 'right', 'right'],
+    ['an overlap of two written zones', (r: Raw) => (r.landscape.right[1].from = 340), 'landscape.right[1]', 'right'],
+    ['a gap on one side', (r: Raw) => (r.landscape.right[1].to = 690), 'settlements[2]', 'right'],
     ['a zone beyond the end of the route', (r: Raw) => r.landscape.left.push({ from: 800, to: 900, kind: 'field' }), 'landscape.left[2]', 'left'],
     ['written zones out of order', (r: Raw) => r.landscape.left.reverse(), 'landscape.left[1]', 'left'],
   ])('rejects %s naming the side and the zone, changing nothing (AC-10)', (_n, fn, field, side) => {
