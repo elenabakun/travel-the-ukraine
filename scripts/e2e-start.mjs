@@ -301,7 +301,7 @@ ok(st.phase === 'paused', `AC-09: a hidden page with a thumb down opens the paus
 await sleep(150); // one frame, to draw the pedal
 ok((await probe(p)).pedalDy.gas === 0, 'AC-11: the pedal under the thumb is drawn up once the page is hidden');
 await p.close();
-// 16c AC-21, AC-22: a touch on the on-board computer pauses, a touch on «Продовжити» resumes (phone; canvas scale 0.5)
+// 16c AC-21, AC-22: a touch on the on-board computer pauses, a touch on «ПОЇХАЛИ ДАЛІ!» resumes (phone; canvas scale 0.5)
 p = await open('?layout=phone', { w: 844, h: 390, touch: true });
 await p.touchscreen.tap(200, 335); await waitPhase(p, 'driving');
 await p.touchscreen.tap(592, 327);
@@ -465,6 +465,53 @@ for (const layout of ['desktop', 'phone']) {
   ok(noErrors(p), `${layout}: no console errors with the arc`);
   await p.close();
 }
+// 16j AC-16, AC-16b, AC-18, AC-22: the engine is silent until the first gas press, falls silent after a braked stop, and a resume or a restart before any gas keeps it silent
+const engineOf = async () => { const e = await probe(p); return { started: e.engineStarted, loop: e.engineLoopPlaying }; };
+const waitEngine = async (key, want, ms = 3000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if ((await engineOf())[key] === want) return true; await sleep(40); } return false; };
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving'); await sleep(1500);
+let eng = await engineOf();
+ok(eng.started === false && eng.loop === false, `AC-16: the engine is silent after the shrink, with no gas pressed (${JSON.stringify(eng)})`);
+await p.keyboard.down('KeyW');
+ok(await waitEngine('started', true, 500), 'AC-16: the engine starts at the first gas press');
+ok(await waitEngine('loop', true, 2500), 'AC-16: the idle loop follows the start sound');
+await sleep(1500); // about 30 km/h or more, so that a held brake becomes the full brake
+await p.keyboard.up('KeyW');
+await p.keyboard.down('KeyS');
+const t0Stop = Date.now();
+while ((await probe(p)).speed > 0 && Date.now() - t0Stop < 6000) await sleep(40);
+await sleep(200);
+await p.keyboard.up('KeyS');
+eng = await engineOf();
+ok((await probe(p)).speed === 0 && eng.started === false && eng.loop === false, `AC-16b: braked to a full stop, the engine is silent (${JSON.stringify(eng)})`);
+await p.keyboard.down('KeyW');
+ok(await waitEngine('started', true, 500) && (await waitEngine('loop', true, 2500)), 'AC-16b: the next gas press starts the engine again');
+await p.keyboard.up('KeyW');
+await p.keyboard.press('Escape'); await waitPhase(p, 'paused'); await sleep(300);
+eng = await engineOf();
+ok(eng.loop === false, `AC-21: no engine sound while the pause window is open (${JSON.stringify(eng)})`);
+await p.keyboard.press('Escape'); await waitPhase(p, 'driving');
+ok(await waitEngine('loop', true, 2500), 'AC-22: after a resume the engine that was running idles again');
+ok(noErrors(p), 'desktop: no console errors with the engine');
+await p.close();
+p = await open('?layout=desktop');
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+await p.keyboard.press('Escape'); await waitPhase(p, 'paused');
+await p.keyboard.press('Escape'); await waitPhase(p, 'driving'); await sleep(1500);
+eng = await engineOf();
+ok(eng.started === false && eng.loop === false, `AC-22: a resume before any gas keeps the engine silent (${JSON.stringify(eng)})`);
+await p.keyboard.down('KeyW'); await waitEngine('started', true, 500); await sleep(300); await p.keyboard.up('KeyW');
+await p.keyboard.press('Escape'); await waitPhase(p, 'paused'); await sleep(200);
+const restartAt = await btnPos(p, 'restart');
+await p.mouse.click(restartAt.x, restartAt.y);
+await waitPhase(p, 'start-open', 3000); await sleep(500);
+eng = await engineOf();
+ok(eng.started === false && eng.loop === false, `AC-24: after «Почати знову» the engine is silent (${JSON.stringify(eng)})`);
+await p.keyboard.press('Enter'); await waitPhase(p, 'driving'); await sleep(1500);
+eng = await engineOf();
+ok(eng.started === false && eng.loop === false, `AC-16: the new run is silent until the first gas press (${JSON.stringify(eng)})`);
+ok(noErrors(p), 'desktop: no console errors after the restart');
+await p.close();
 // 17 reaction time of a key: 20 times
 p = await open('?layout=desktop');
 await p.keyboard.press('Enter'); await waitPhase(p, 'driving');

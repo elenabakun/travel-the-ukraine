@@ -864,6 +864,79 @@
       ],
       "file": "docs/features/control-panel/tasks/wheel-turns.md",
       "status": "done"
+    },
+    {
+      "id": "T43",
+      "title": "Cover the engine start and silence in the scripted browser run",
+      "layer": "tests",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-16b",
+        "AC-18",
+        "AC-22"
+      ],
+      "dod": "the probe shows whether the engine was started and whether its idle loop plays; the scripted run checks silence after the shrink, the start at the first gas press, silence after a braked stop, silence after a resume before any gas and silence after «Почати знову»",
+      "files_hint": [
+        "src/game/scenes/Race.ts",
+        "src/game/audio/CarMixer.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/engine-e2e.md",
+      "status": "done"
+    },
+    {
+      "id": "T44",
+      "title": "Align AC-07 and the documents with the engine start and the wheel",
+      "layer": "domain",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-06b",
+        "AC-07",
+        "AC-07b",
+        "AC-16",
+        "AC-16b",
+        "AC-24"
+      ],
+      "dod": "AC-07 says the lock is reached after a 1 s hold at a standstill and slower at speed (W4); every document names the engine start at the first gas press and the hold-to-accelerate wheel; the SAD flows and the AC table, and ux-flows, carry AC-06b, AC-07b, AC-16b and AC-24",
+      "files_hint": [
+        "docs/features/control-panel/spec.md",
+        "docs/features/control-panel/sad.md",
+        "docs/features/control-panel/ux-flows.md",
+        "docs/features/control-panel/adr/",
+        "docs/onboard-computer.md",
+        "docs/engine-and-braking.md",
+        "docs/game-design.md",
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/review-docs-pass.md",
+      "status": "todo"
+    },
+    {
+      "id": "T45",
+      "title": "Remove the unused wedge helper and the duplicate cancel test",
+      "layer": "domain",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-12"
+      ],
+      "dod": "litWedge and its tests are gone; the duplicate cancel test is removed or renamed to what it checks; the e2e comment no longer names «Продовжити»",
+      "files_hint": [
+        "src/game/interior/model/gauge-geometry.ts",
+        "src/game/interior/model/gauge-geometry.test.ts",
+        "src/core/drive.test.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/control-panel/tasks/dead-code-pass.md",
+      "status": "done"
     }
   ]
 }

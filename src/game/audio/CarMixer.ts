@@ -162,6 +162,11 @@ export class CarMixer {
     return this.buses?.context.state ?? 'none';
   }
 
+  /** Whether the idle loop is playing now, for the scripted browser run (`?probe=1`); read-only. */
+  engineLoopPlaying(): boolean {
+    return this.engine?.isPlaying ?? false;
+  }
+
   /** After a pause: the idle loop again at the current speed, with no start sound (AC-22).  */
   resumeEngine(): void {
     this.running = true;

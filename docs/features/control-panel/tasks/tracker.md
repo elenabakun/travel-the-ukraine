@@ -49,5 +49,8 @@
 | T40 | Replace the four menu sounds with generated soft ones | infra | Product owner | S | T37 | done | COMMIT |
 | T41 | Make the road word on the route card readable | ui | Product owner | XS | T37 | done | COMMIT |
 | T42 | Make the wheel turn faster the longer the steering is held | domain | Product owner | M | T35 | done | COMMIT |
+| T43 | Cover the engine start and silence in the scripted browser run | tests | Product owner | S | T42 | done | COMMIT |
+| T44 | Align AC-07 and the documents with the engine start and the wheel | domain | Product owner | S | T42 | todo | — |
+| T45 | Remove the unused wedge helper and the duplicate cancel test | domain | Product owner | XS | T42 | done | COMMIT |
 
-**Total:** 42 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33 from the owner's first play).
+**Total:** 45 tasks (T20–T27 are follow-ups from the review of 2026-12-19, T28–T32 from the review of 2026-12-20, T33–T42 from the owner's play, T43–T45 from the second review of 2026-12-20).

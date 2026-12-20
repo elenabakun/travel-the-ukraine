@@ -97,6 +97,8 @@ export class Race extends Scene {
         ...this.interior.probe(),
         ...this.gauges.probe(),
         audioState: this.mixer.contextState(),
+        engineStarted: this.engine.started(),
+        engineLoopPlaying: this.mixer.engineLoopPlaying(),
         ...this.computer.probe(),
         canvasW: this.scale.width,
       });
