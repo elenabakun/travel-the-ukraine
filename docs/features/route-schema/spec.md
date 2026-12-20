@@ -2,7 +2,7 @@
 status: Draft
 owner: "Product owner"
 reviewers: ["Tech Lead"]
-updated_at: "2026-12-19"
+updated_at: "2026-12-20"
 feature_size: "S"
 ---
 
@@ -19,7 +19,7 @@ On 2026-12-19 the owner decided that the old draft `route-schema-draft`, which p
 
 The committed approach is one hand-written **route file** (the route skeleton) that holds: the identity and lane count; the **road** as a chain of stretches, each with a bend (left, right or none, and how sharp) and a climb or drop (up, down or none) and a length, so that straights of different lengths and bends of different sharpness are both possible; the **damage-level zones** of the road surface; the **landscape zones** on the left and the right of the road; and the **settlements**, the start, the finish and those between, whose zones are the village zones of the landscape and coincide with them. Every place in the file is a distance in metres along the road from the start. The same file always gives the same road. A route version, a fingerprint computed from what changes how the road drives, tells whether a saved best run still belongs to the route. A second route is a second file and needs no change of code. The first complete route, invented, is delivered with the format to prove it.
 
-Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is the road as such, relief, bends and straights of different sharpness and length, road-condition zones, landscape zones, and the start, finish and intermediate settlements whose zones coincide with them; no objects; its consumers are the navigator map, the first scene and the later layout of holes and other objects. No outside research was done for this step; the four track and map formats read for the draft on 2026-12-19 are not read again. Decision override: a straight stretch and a flat stretch are allowed, but a stretch that is both straight and flat is limited in length — rationale: the owner asks for straights of different lengths (2026-12-19), while `docs/scene-rules.md` Part 1 says that a long straight, flat road never appears; this supersedes route-schema-draft AC-03, which rejected every stretch with a bend or a climb of zero, and it makes the scene-rules sentence «the road always climbs and drops and has many curves» hold for the road as a whole and no longer for every stretch (the scene-rules sentence is for the owner to update, §8). Decision override: the feature is sized S although it has more stories and criteria than the M-sized draft — rationale: the owner accepted size S on 2026-12-19; every criterion checks one small file, there is no derivation, no second file and no objects, and the draft's M covered all of that.
+Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is the road as such, relief, bends and straights of different sharpness and length, road-condition zones, landscape zones, and the start, finish and intermediate settlements whose zones coincide with them; no objects; its consumers are the navigator map, the first scene and the later layout of holes and other objects. No outside research was done for this step; the four track and map formats read for the draft on 2026-12-19 are not read again. Decision override: a straight stretch and a flat stretch are allowed, but a run of consecutive stretches that are both straight and flat is limited in total length — rationale: the owner asks for straights of different lengths (2026-12-19), while `docs/scene-rules.md` Part 1 says that a long straight, flat road never appears; this supersedes route-schema-draft AC-03, which rejected every stretch with a bend or a climb of zero, and it makes the scene-rules sentence «the road always climbs and drops and has many curves» hold for the road as a whole and no longer for every stretch (the scene-rules sentence is for the owner to update, §8). Decision override: the feature is sized S although it has more stories and criteria than the M-sized draft — rationale: the owner accepted size S on 2026-12-19; every criterion checks one small file, there is no derivation, no second file and no objects, and the draft's M covered all of that.
 
 ## 2. Goals
 
@@ -108,7 +108,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 ### AC-01 (US-01) — happy path
 
-**Given** a Route author writes a route file with a lane count of two, a start settlement and a finish settlement each with a name in Ukrainian and in English and the Ukrainian genitive form of the name, and a list of stretches each with a length, a bend and a climb or drop
+**Given** a Route author writes a route file with a lane count of two, a start settlement and a finish settlement (the first and the last settlement of the route, which are the only start and finish names the route has) each with a distance range, a name in Ukrainian and in English and the Ukrainian genitive form of the name, and a list of stretches each with a length, a bend and a climb or drop
 **When** the file is checked
 **Then** the check accepts it and reports the route length as the sum of the stretch lengths
 
@@ -118,6 +118,12 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 **When** the file is checked
 **Then** the check rejects it, the message names the file and the missing English name of the finish settlement, and no default name is invented
 
+### AC-02b (US-01) — error
+
+**Given** a route file with no lane count, or whose start or finish settlement has no Ukrainian genitive form of its name
+**When** the file is checked
+**Then** the check rejects it, the message names the file and the missing field, and no lane count or genitive form is invented; a settlement between the start and the finish needs no genitive form
+
 ### AC-03 (US-01) — domain invariant
 
 **Given** a route file with a stretch of length zero, a stretch of negative length, a lane count of zero, or no stretch at all
@@ -126,15 +132,15 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 ### AC-04 (US-02) — happy path
 
-**Given** a route file with a left bend and a right bend of different sharpness, a straight stretch that climbs, a flat stretch that bends, a drop, and a stretch that is both straight and flat but not longer than the flat-straight limit
+**Given** a route file with a left bend and a right bend of different sharpness, a straight stretch that climbs, a flat stretch that bends, a drop, and a run of consecutive stretches that are both straight and flat whose lengths together do not exceed the flat-straight limit
 **When** the file is checked
 **Then** the check accepts it, and every stretch keeps its own bend, sharpness and climb or drop exactly as written
 
 ### AC-05 (US-02) — domain invariant
 
-**Given** a route file with a stretch that is both straight and flat and longer than the flat-straight limit
+**Given** a route file with a run of consecutive stretches that are both straight and flat (a single stretch is a run of one) whose lengths together are longer than the flat-straight limit
 **When** the file is checked
-**Then** the check rejects it, names the stretch and the limit, and tells the Route author that a long straight, flat road never appears, and does not shorten the stretch or add a bend on its own
+**Then** the check rejects it, names the stretches of the run and the limit, and tells the Route author that a long straight, flat road never appears, and does not shorten a stretch or add a bend on its own
 
 ### AC-06 (US-02) — error
 
@@ -142,15 +148,21 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 **When** the file is checked
 **Then** the check rejects it and names the file, the stretch and what is wrong with its bend
 
+### AC-06b (US-02) — error
+
+**Given** a route file with a stretch whose climb or drop has a direction (up or down) but no height change or a height change of zero, a straight or flat stretch that also carries a sharpness or a height change, or a negative sharpness or height change
+**When** the file is checked
+**Then** the check rejects it and names the file, the stretch and what is wrong, and ignores nothing and repairs nothing
+
 ### AC-07 (US-03) — happy path
 
-**Given** a route file with a good, an average and a terrible damage-level zone, each a distance range, together covering the whole route without gap or overlap
+**Given** a route file with a good, an average and a terrible damage-level zone, each a distance range, listed in distance order, each range running from its start up to but not including its end, so that a range that starts where the one before ends joins it, together covering the whole route without gap or overlap, the last range ending at the route length
 **When** the file is checked
 **Then** the check accepts it and the damage level at any distance of the route is the level of the one zone that holds it
 
 ### AC-08 (US-03) — domain invariant
 
-**Given** a route file whose damage-level zones leave a gap, overlap, or reach beyond the end of the route
+**Given** a route file whose damage-level zones leave a gap, overlap, are not listed in distance order, or reach beyond the end of the route
 **When** the file is checked
 **Then** the check rejects it and names the zones, and does not extend, fill in, move or cut anything on its own
 
@@ -158,7 +170,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 **Given** a route file with landscape zones on the left of the road and on the right of it, each with a kind and a distance range, the zones of each side, together with the village zones that the settlements give (AC-12), covering the whole route without gap or overlap
 **When** the file is checked
-**Then** the check accepts it and the landscape kind on each side at any distance of the route is the kind of the one zone that holds it, a village zone of a settlement or a written zone
+**Then** the check accepts it (ranges mean the same as in AC-07) and the landscape kind on each side at any distance of the route is the kind of the one zone that holds it, a village zone of a settlement or a written zone
 
 ### AC-10 (US-04) — domain invariant
 
@@ -218,7 +230,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 **Given** a Route author adds a file for a second route to the content folder and changes no code
 **When** the game's checks and a build run
-**Then** the second route is accepted and the first route is unchanged in every character of its file and in its version
+**Then** the second route is accepted and the first route is unchanged in every character of its file and in its version, and the game still shows the first route, because choosing among routes is not part of this feature
 
 ### AC-20 (US-09) — domain invariant
 
@@ -226,11 +238,17 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 **When** the file is checked
 **Then** the check rejects it, because the route's identifier is the name of its file and has no second source that can disagree
 
+### AC-20b (US-09) — error
+
+**Given** a route file with a field the format does not list, such as a stated route version, a stated length or a misspelt field name
+**When** the file is checked
+**Then** the check rejects it and names the file and the field, because the length is the sum of the stretches and the version is computed, and ignores nothing
+
 ### AC-21 (US-10) — happy path
 
 **Given** the first route's file is committed
 **When** the checks run
-**Then** the route is between 3 and 5 kilometres long, has invented place names in both languages, contains a good, an average and a terrible damage-level zone, fields, forest, an avenue of trees and roadside rows on its sides, a start settlement, a finish settlement and at least one named settlement between them, left and right bends of different sharpness, a straight, a stretch that is both straight and flat within the flat-straight limit, a climb and a drop
+**Then** the route is between 3 and 5 kilometres long, has invented place names in both languages, contains a good, an average and a terrible damage-level zone, fields, forest, an avenue of trees and roadside rows on its sides, a start settlement, a finish settlement and at least one named settlement between them, left and right bends of different sharpness, a straight, a run of straight-and-flat stretches within the flat-straight limit, a climb and a drop
 
 ### AC-22 (US-10) — cross-context
 
@@ -249,10 +267,10 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 | Aspect | Target | Measurement |
 |---|---|---|
 | Repeatability of the road | 0 differences in the stretches, zones and settlements between 2 loads of the same file | automated test comparing two loads |
-| Error messages | 100% of rejections name the file and the field | one automated test per kind of mistake in AC-02, AC-03, AC-05, AC-06, AC-08, AC-10, AC-11, AC-13, AC-14, AC-20 |
+| Error messages | 100% of rejections name the file and the field | one automated test per kind of mistake in AC-02, AC-02b, AC-03, AC-05, AC-06, AC-06b, AC-08, AC-10, AC-11, AC-13, AC-14, AC-20, AC-20b |
 | Agreement of committed routes | 100% of committed routes pass the check before every deploy | the project's automated checks |
 | Size of the first route's file | ≤ 20 kilobytes (arithmetic, not measured: about 40 stretches, a few zones and settlements with names in two languages come to a few kilobytes) | file size of the committed first route |
-| Default values | every default value is a named constant with a unit test: the flat-straight limit of 200 metres for a stretch that is both straight and flat; two lanes of 3.5 metres | automated test of each constant |
+| Default values | every default value is a named constant with a unit test: the flat-straight limit of 200 metres for a run of consecutive straight-and-flat stretches; a lane width of 3.5 metres, fixed and not a field of the file; the lane count has no default and is written in every file | automated test of each constant |
 | Time to check a route on a phone | unknown (open question in §8) | measured on a real mid-range phone with the first route |
 
 ## 6.1 Security / privacy
@@ -269,7 +287,7 @@ Sources and limits. Owner decisions of 2026-12-19: the scope of this schema is t
 
 The game has no analytics, so the measures are verified by tests and playtests.
 
-- **Acceptance criteria covered by an automated test** — baseline: 0 of 23, target: 23 of 23 before the step is shipped.
+- **Acceptance criteria covered by an automated test** — baseline: 0 of 26, target: 26 of 26 before the step is shipped.
 - **Code files changed to add a second route** — baseline: not measured, target: 0, shown by an automated check that accepts a second route file added without a code change.
 - **Playing time of the first route at a typical drive** — baseline: not measured, target: between 2 and 4 minutes in the first playtest, observed by the Product owner (owner and date in §8).
 
