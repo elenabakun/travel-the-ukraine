@@ -78,7 +78,7 @@ The game renders with Phaser, so its pictures will not match the reference image
 | V28 | **Navigator** | road quality colours, warning line, best-run ring and the music strip as in the references (§6, §8) |
 | V29 | **Text** | every text in both languages fits its place; the title is «Подорож Україною» in Ukrainian |
 
-**A regression is any check that is worse than the reference.** A regression blocks the roadmap step, unless the product owner accepts it in writing; an accepted deviation is recorded as a requirement change in the relevant specification.
+**A regression is any check that is worse than the reference.** A regression blocks the feature, unless the product owner accepts it in writing; an accepted deviation is recorded as a requirement change in the relevant specification.
 
 ## 3. How to validate
 
@@ -96,7 +96,7 @@ The game renders with Phaser, so its pictures will not match the reference image
 
    A test fails when a value leaves the range in `scene-rules.md` / `texture-guide.md`.
 5. **Speed.** Frame time is not worse than the reference implementation's for the same scene at 1600×900: median 93 ms for the broken road and 21 ms for the village. The reference implementation redraws everything for a still picture, so the game is expected to be far faster. The phone target is not yet set (open question D3 in `docs/open-questions.md`).
-6. **When to run it.** At the end of every step that touches the picture: roadmap steps 2 (road), 3 (potholes), 4 (scenery), 5 (traffic), 6 (screen design) and 7 (phone). Also before every release.
+6. **When to run it.** At the end of every feature that touches the picture: `scene-backdrop`, `hazards`, `off-road`, `vehicle`, `scene-objects`, `control-panel` and the first run on a real phone. Also before every release.
 
 ## 4. Re-making the references
 

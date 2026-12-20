@@ -1,6 +1,6 @@
 # Game design notes — Travel the Ukraine
 
-> A living record of game-design decisions made **before** their features are specified, so `specify` can reuse them. Each entry is **decided** (owner-confirmed), **open** (not yet answered) or a **proposal** (suggested, not confirmed). An entry marked **arch** affects architecture: `docs/architecture-map.md` / `docs/adr/` are updated with it. Scope and order live in `docs/roadmap.md`; this file holds the *what*, not the *when*.
+> A living record of game-design decisions made **before** their features are specified, so `specify` can reuse them. Each entry is **decided** (owner-confirmed), **open** (not yet answered) or a **proposal** (suggested, not confirmed). An entry marked **arch** affects architecture: `docs/architecture-map.md` / `docs/adr/` are updated with it. Scope lives in `docs/features.md`; this file holds the *what*, not the *when*.
 
 > Rules for scene views (what is common in Ukraine, densities, distances) are in [`scene-rules.md`](scene-rules.md).
 

@@ -9,7 +9,7 @@ feature_size: "M"
 # Spec — scene-backdrop
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md)
-> **Reference module / docs / channels used:** `docs/scene-rules.md` (Part 1 road shape, Part 2 textures and damage levels, the ground by zone), `docs/texture-guide.md` (tile size and scale, far colour), `docs/visual-acceptance.md` (the six reference scenes, checks V1–V16), `docs/game-design.md` §8.2–8.3 (flying objects, far landscape), `docs/features/route-schema/spec.md` (the route skeleton this feature reads), `docs/features/object/spec.md`, `docs/roadmap.md` (steps 2 and 4), `docs/architecture-map.md`, `prototypes/scene-renderer/scene.html` (how the prototype builds the road, the ground and the marks), `src/core/route/route.ts` (the landscape kinds), `public/assets/` (the prepared textures and the one sky-and-hills picture).
+> **Reference module / docs / channels used:** `docs/scene-rules.md` (Part 1 road shape, Part 2 textures and damage levels, the ground by zone), `docs/texture-guide.md` (tile size and scale, far colour), `docs/visual-acceptance.md` (the six reference scenes, checks V1–V16), `docs/game-design.md` §8.2–8.3 (flying objects, far landscape), `docs/features/route-schema/spec.md` (the route skeleton this feature reads), `docs/features/object/spec.md`, `docs/features.md`, `docs/architecture-map.md`, `prototypes/scene-renderer/scene.html` (how the prototype builds the road, the ground and the marks), `src/core/route/route.ts` (the landscape kinds), `public/assets/` (the prepared textures and the one sky-and-hills picture).
 
 ## 1. Context
 

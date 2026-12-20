@@ -33,7 +33,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 - **Climbs and heights on the map** — the map is a traditional top-down map and shows left and right bends only.
 - **Individual holes and humps on the map** — the map shows the damage level of whole zones and never single hazards.
 - **Real map data, satellite images or road names** — the map is drawn from the invented route description only.
-- **The window, its tab bar and the Navigator tab** — they belong to the on-board computer's window (roadmap step 8). This step ships the compact map, the route card map and the large-map drawing (map, rows of «Попереду», legend) as a piece the window hosts; AC-08, AC-10 and AC-11 are checked when step 8 ships.
+- **The window, its tab bar and the Navigator tab** — they belong to the on-board computer's window. This step ships the compact map, the route card map and the large-map drawing (map, rows of «Попереду», legend) as a piece the window hosts; AC-08, AC-10 and AC-11 are checked when step 8 ships.
 - **Zooming, panning or tapping places on the map** — the map is a display and takes no input.
 
 ## 4. User stories
@@ -174,7 +174,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 | Recomputation | the map's shape is computed 1 time per loaded route and 0 times per frame | automated test counting computations during a simulated run |
 | Fit | 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the labels А and Б at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen | automated test of the path's bounds |
 | Text fit | every text of the navigator fits its place in both languages, desktop and phone | visual check V29 |
-| Look | the compact map no worse than the reference images when this step ships, and the Navigator tab no worse than the reference images when step 8 ships | visual check V28 in the visual test mode |
+| Look | the compact map no worse than the reference images when this step ships, and the Navigator tab no worse than the reference images when the window ships | visual check V28 in the visual test mode |
 | Warning range | 500 m, rounded down to 50 m (default values, named constants with unit tests) | automated test of the warning rule |
 
 ## 6.1 Security / privacy
@@ -193,7 +193,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 The game has no analytics, so the measures are verified by tests and playtests.
 
 - **Acceptance criteria covered by an automated test** — baseline: 0 of 15, target: 12 of 12 criteria testable without the on-board computer's window (all except AC-08, AC-10 and AC-11) before the step is shipped, and 3 of 3 for AC-08, AC-10 and AC-11 when the window and its tabs exist.
-- **Reference-image check V28 on the compact map, desktop and phone** — baseline: 0 of 2 passing, target: 2 of 2 passing before this step is shipped; on the Navigator tab, desktop and phone — baseline: 0 of 2 passing, target: 2 of 2 passing when step 8 ships.
+- **Reference-image check V28 on the compact map, desktop and phone** — baseline: 0 of 2 passing, target: 2 of 2 passing before this step is shipped; on the Navigator tab, desktop and phone — baseline: 0 of 2 passing, target: 2 of 2 passing when the window ships.
 - **First-time players who can say, after one run, where the worst stretch of the road was** — baseline: not observed, target: 3 of 3 in the first playtest, observed by the Product owner (owner and date in §8).
 
 ## 8. Open questions
@@ -201,6 +201,6 @@ The game has no analytics, so the measures are verified by tests and playtests.
 - [ ] How much simplification does the path need, that is, the smallest wiggle that stays on the map, and how is a route that folds over itself kept readable? Default now: wiggles shorter than 2% of the longer side of the path's own bounding box (not of any frame) are removed, and a folded route is drawn as it is within the frame. — owner: Tech Lead, due: before `/sdd:design navigator`
 - [ ] Are the road-word limits of 15% and 40% right when measured by the length of terrible zones, and the warning distance of 500 metres right on the first route? Default now: the values of AC-06 and AC-12. — owner: Product owner, due: after the first playtest of the first route
 - [ ] The average zone and the driven part are both yellow. How are they told apart on the map? Default now: as in the reference images of the navigator. — owner: Product owner, due: before `/sdd:design navigator`
-- [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: on the playable phone step of the roadmap, observed by the Product owner. — owner: Product owner, due: before the playable phone step starts
-- [ ] Which specification owns the best-run ring on the compact and the large map and in the legend (`docs/onboard-computer.md` §6.4, §6.5)? Default now: the specification of the on-board computer's window and tabs, roadmap step 8. — owner: Product owner, due: before roadmap step 8 starts
+- [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: at the first playtest on a real phone, observed by the Product owner. — owner: Product owner, due: before the playable phone step starts
+- [ ] Which specification owns the best-run ring on the compact and the large map and in the legend (`docs/onboard-computer.md` §6.4, §6.5)? Default now: the specification of the on-board computer's window and tabs. — owner: Product owner, due: before roadmap step 8 starts
 - [ ] When are the documents that this spec supersedes corrected: the welcome-screen spec AC-02, `docs/onboard-computer.md` §5, §6.2, §6.3, §12 and §13 O1, and route-schema-draft AC-22 with its open question on the navigator score? Default now: they stay unchanged until a follow-up edit. — owner: Tech Lead, due: before `/sdd:design navigator`

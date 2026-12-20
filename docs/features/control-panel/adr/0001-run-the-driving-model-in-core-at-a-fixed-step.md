@@ -15,14 +15,14 @@ ticket: "docs/features/control-panel/spec.md §6 (speed and curvature independen
 
 ## Context
 
-The control panel needs a speed and a curvature that come from the player's controls, and the road, hole, hit and traffic steps of the roadmap will read the very same values. The spec asks that the same controls held for the same time give the same speed and curvature on a 30 and on a 144 frames-per-second device (AC-15), within 0.1 km/h and 0.001 curvature after 10 s. It also says the simulation runs at a fixed step. Nothing in `src/core/` drives a car yet; the start screen's model lives in the shell.
+The control panel needs a speed and a curvature that come from the player's controls, and `scene-backdrop`, `hazards`, `collision` and `vehicle` will read the very same values. The spec asks that the same controls held for the same time give the same speed and curvature on a 30 and on a 144 frames-per-second device (AC-15), within 0.1 km/h and 0.001 curvature after 10 s. It also says the simulation runs at a fixed step. Nothing in `src/core/` drives a car yet; the start screen's model lives in the shell.
 
 ## Decision drivers
 
 - Spec §6: «difference ≤ 0.1 kilometres per hour and ≤ 0.001 curvature after 10 s of the same controls drawn at 30 and at 144 frames per second (the simulation runs at a fixed step)»; default values are named constants with a unit test.
 - Spec AC-07: the wheel turns faster the longer the key is held (`docs/engine-and-braking.md` §4) and the curvature is computed from that same wheel value.
 - `docs/architecture-map.md` §Conventions: the race scene calls the pure `core` `update(state, controls, dt)` at a fixed step and renders from the state; a new game rule goes in `src/core/` with a Vitest test beside it (repo ADR-0003).
-- The speed and curvature are the inputs of roadmap steps 2, 3 and 5, so the shape of the state is hard to change once they read it.
+- The speed and curvature are the inputs of `scene-backdrop`, `hazards` and `vehicle`, so the shape of the state is hard to change once they read it.
 
 ## Considered options
 

@@ -13,7 +13,7 @@ target_surfaces: [web-frontend]  # one surface: a static client-side browser gam
 
 ## 1. Introduction and goals
 
-**Intent.** After the start screen the Player must find themselves in the car: the whole control panel is drawn in the dark, the on-board computer sits in its place on the dashboard, every control moves the car and makes its sound, and the speed and the curvature are worked out from the controls by one rule that is the same on every device. This SAD describes how the start window's collapse, a small driving model, the panel view, the input adapter, the window-phase gate and the car sounds fit together so that the road scene of later roadmap steps can read the same speed and curvature.
+**Intent.** After the start screen the Player must find themselves in the car: the whole control panel is drawn in the dark, the on-board computer sits in its place on the dashboard, every control moves the car and makes its sound, and the speed and the curvature are worked out from the controls by one rule that is the same on every device. This SAD describes how the start window's collapse, a small driving model, the panel view, the input adapter, the window-phase gate and the car sounds fit together so that the road scene of later features can read the same speed and curvature.
 
 **Top-3 quality goals (1-liners; full scenarios in §10):**
 
@@ -31,7 +31,7 @@ target_surfaces: [web-frontend]  # one surface: a static client-side browser gam
 | Tech Lead | SAD approval | Yes |
 
 Decision override: pause lives in the shell's window-phase machine, not in `core` — rationale: [ADR-0002](adr/0002-gate-the-car-with-one-window-phase-machine-in-the-shell.md); the line of `docs/architecture-map.md` that lists «pause» among `core`'s duties is amended by this feature.
-Spec overrides carried forward (spec §1 ¶4): the panel is shown over a plain dark background, not over the approved scenes; this step is built before roadmap steps 2, 3 and 5 at the owner's request of 2026-12-19.
+Spec overrides carried forward (spec §1 ¶4): the panel is shown over a plain dark background, not over the approved scenes; this step is built before `scene-backdrop`, `hazards` and `vehicle` at the owner's request of 2026-12-19.
 
 ## 2. Constraints
 
@@ -44,7 +44,7 @@ Spec overrides carried forward (spec §1 ¶4): the panel is shown over a plain d
 - Targets: desktop browser with keyboard; phone in landscape with touch. Portrait is not drawn.
 
 **Organisational.**
-- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), which this step shares with the road, holes and traffic steps; `control-panel` is sized by the roadmap, and the spec asks for a playable first build before `/sdd:review`.
+- Effort budget: the project's one weekend (`docs/idea-brief.md` §5), which this step shares with the road, holes and traffic steps; `control-panel` is sized M, and the spec asks for a playable first build before `/sdd:review`.
 - Deadline: none stated in the spec; the gate is the owner's play-test of the first build (spec §7).
 - Team: one owner-developer plus the Product owner as reviewer.
 

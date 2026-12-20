@@ -19,4 +19,4 @@
 
 **Acceptance criteria delivered:** AC-01 – AC-23 including AC-02b, AC-06b, AC-20b (26 criteria).
 
-**Known limits:** the navigator half and the best-run-ring half of AC-18 and AC-22 have no code yet. They belong to the navigator feature and step 8 ([spec](spec.md) §8). The start-screen halves are done and were checked in screenshots, not by browser assertions. The scene-rules sentence about every stretch climbing and bending is for the owner to update (spec §8).
+**Known limits:** the navigator half and the best-run-ring half of AC-18 and AC-22 have no code yet. They belong to the `navigator` feature and the on-board computer's window ([spec](spec.md) §8). The start-screen halves are done and were checked in screenshots, not by browser assertions. The scene-rules sentence about every stretch climbing and bending is for the owner to update (spec §8).

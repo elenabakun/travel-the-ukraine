@@ -209,7 +209,7 @@ The game has no analytics, so the measures are verified by tests and playtests, 
 
 - [ ] What is the wording, in Ukrainian and English, of the message shown when the route data cannot be loaded (AC-07)? Default now: «Не вдалося завантажити маршрут» / «Could not load the route». — owner: Product owner, due: before `/sdd:design welcome-screen`
 - [ ] By which rule does the game choose the phone layout (two-line touch hint, AC-05) instead of the desktop layout (key table, AC-04)? Default now: a device whose primary input is touch gets the phone layout; the rule is the same one the driving screen uses. — owner: Tech Lead, due: before `/sdd:design welcome-screen`
-- [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: on the playable phone step of the roadmap, observed by the Product owner. — owner: Product owner, due: before `/sdd:design welcome-screen`
+- [ ] When is the first playtest of the KPI in §7 held and who observes it? Default now: at the first playtest on a real phone, observed by the Product owner. — owner: Product owner, due: before `/sdd:design welcome-screen`
 
 ## Test plan
 
