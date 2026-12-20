@@ -1,0 +1,229 @@
+{
+  "slug": "route-schema",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Define the route types, the value lists and the named constants",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`route.test.ts` pins `FLAT_STRAIGHT_LIMIT` = 200 and `LANE_WIDTH` = 3.5 and the two value lists",
+      "files_hint": [
+        "src/core/route/route.ts",
+        "src/core/route/route.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/route-types-and-constants.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Parse a route file: identity, lanes, names, whole-file field check",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-02b",
+        "AC-03",
+        "AC-14",
+        "AC-20",
+        "AC-20b"
+      ],
+      "dod": "Every AC listed here has a test that asserts its Then, including that the error text contains the file name and the field",
+      "files_hint": [
+        "src/core/route/parse-route.ts",
+        "src/core/route/parse-route.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/parse-route-core.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Check stretches: bends, climbs and the flat-straight limit",
+      "layer": "domain",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-06b"
+      ],
+      "dod": "Tests for AC-04, AC-05, AC-06, AC-06b pass, each rejection naming file and stretch",
+      "files_hint": [
+        "src/core/route/parse-stretches.ts",
+        "src/core/route/parse-stretches.test.ts",
+        "src/core/route/parse-route.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/parse-stretches.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Check damage-level zones and their coverage of the route",
+      "layer": "domain",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08",
+        "AC-11"
+      ],
+      "dod": "Tests for AC-07, AC-08, AC-11 pass",
+      "files_hint": [
+        "src/core/route/parse-zones.ts",
+        "src/core/route/parse-zones.test.ts",
+        "src/core/route/parse-route.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/parse-damage-zones.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Check settlements and landscape zones, merge village zones, attach the version",
+      "layer": "domain",
+      "deps": [
+        "T4",
+        "T7"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "Tests for AC-09, AC-10, AC-11, AC-12, AC-13 pass",
+      "files_hint": [
+        "src/core/route/parse-zones.ts",
+        "src/core/route/parse-zones.test.ts",
+        "src/core/route/parse-route.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/parse-settlements-and-landscape.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Add the lookups by distance: stretch, damage level, landscape per side, settlement",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-23"
+      ],
+      "dod": "Test for AC-23 passes with no unit conversion between zone kinds",
+      "files_hint": [
+        "src/core/route/route-lookup.ts",
+        "src/core/route/route-lookup.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/route-lookups.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Compute the route version from the canonical form (cyrb53)",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-17"
+      ],
+      "dod": "Test for AC-17 passes in both directions (moved and unmoved)",
+      "files_hint": [
+        "src/core/route/route-version.ts",
+        "src/core/route/route-version.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/route-version.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Check every route file in a folder, with file names in every error",
+      "layer": "infra",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "Test for AC-15 mechanism passes: a rejected file makes the returned list non-empty",
+      "files_hint": [
+        "src/core/route/check-routes-folder.ts",
+        "src/core/route/check-routes-folder.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/check-routes-folder.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Write the first complete route file and check every committed route",
+      "layer": "tests",
+      "deps": [
+        "T5",
+        "T6",
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-19",
+        "AC-21"
+      ],
+      "dod": "Tests for AC-16, AC-19, AC-21 pass",
+      "files_hint": [
+        "src/content/routes/sosonka-hai.json",
+        "src/core/route/routes-folder.test.ts",
+        "src/core/route/first-route.test.ts"
+      ],
+      "file": "docs/features/route-schema/tasks/first-route-file.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Derive the route summary from the parsed route and load it in Boot",
+      "layer": "wiring",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-18",
+        "AC-22"
+      ],
+      "dod": "Tests for AC-14 (game side), AC-18, AC-22 (welcome screen) pass",
+      "files_hint": [
+        "src/core/route-summary.ts",
+        "src/core/route-summary.test.ts",
+        "src/game/scenes/Boot.ts",
+        "src/content/routes/sosonka-hai.json"
+      ],
+      "file": "docs/features/route-schema/tasks/wire-route-into-game.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Update the architecture map and the spec follow-up lines",
+      "layer": "docs",
+      "deps": [
+        "T5"
+      ],
+      "acs": [],
+      "dod": "The two architecture-map passages no longer contradict `parse-route.ts`",
+      "files_hint": [
+        "docs/architecture-map.md",
+        "docs/features/route-schema/spec.md"
+      ],
+      "file": "docs/features/route-schema/tasks/update-docs.md",
+      "status": "todo"
+    }
+  ]
+}
