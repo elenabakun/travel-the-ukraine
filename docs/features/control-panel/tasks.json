@@ -802,6 +802,28 @@
       ],
       "file": "docs/features/control-panel/tasks/menu-sounds.md",
       "status": "done"
+    },
+    {
+      "id": "T39",
+      "title": "Start the engine at the first gas press and silence it after a braked stop",
+      "layer": "shell",
+      "deps": [
+        "T35",
+        "T37"
+      ],
+      "acs": [
+        "AC-16",
+        "AC-16b",
+        "AC-18b",
+        "AC-22"
+      ],
+      "dod": "a run begins in silence; the first gas press starts the engine; braking to a full stop silences it and the next gas press restarts it",
+      "files_hint": [
+        "src/game/audio/model/engine-start.ts",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/engine-start.md",
+      "status": "done"
     }
   ]
 }

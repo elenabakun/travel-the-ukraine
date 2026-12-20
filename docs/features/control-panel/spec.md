@@ -193,9 +193,15 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 ### AC-16 (US-06) — happy path
 
-**Given** the sound is on and the collapse of the window has just ended
-**When** the run begins
-**Then** the Player hears the engine start sound of a healthy car and then the engine running at an idle pitch; the engine gets higher in pitch with the speed, and it is clearly louder while the gas is held than after the gas is released
+**Given** the sound is on and the collapse of the window has just ended (the run has begun and the car stands in silence: the engine is not started yet)
+**When** the Player presses the gas for the first time (W or ↑, or the gas pedal on a phone)
+**Then** the Player hears the engine start sound of a healthy car and then the engine running at an idle pitch; before that press there is no engine sound; the engine gets higher in pitch with the speed, and it is clearly louder while the gas is held than after the gas is released
+
+### AC-16b (US-06) — braking to a full stop
+
+**Given** the engine is running and the Player holds the brake
+**When** the car comes to a full stop
+**Then** the engine falls silent, and the first gas press after that starts it again with the start sound, then idle (owner, 2026-12-20)
 
 ### AC-17 (US-06) — happy path
 
@@ -213,7 +219,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the sound is on and the browser allows sound only after a Player gesture
 **When** the Player presses the start button to begin the run
-**Then** that press is the gesture that lets the browser play sound, so the engine start sound is heard when the shrinking ends
+**Then** that press is the gesture that lets the browser play sound, so the engine start sound is heard at the first gas press
 
 ### AC-19 (US-07) — domain invariant violation
 
@@ -237,7 +243,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the pause window is open
 **When** the Player presses «ПОЇХАЛИ ДАЛІ!» (with the pointer or touch, or Enter or Space while it is focused, which it is when the window opens) or the pause key
-**Then** the window rolls back into its dashboard place, and only when it has finished the run continues from the same values with the controls released, and the engine sound starts again at the current speed
+**Then** the window rolls back into its dashboard place, and only when it has finished the run continues from the same values with the controls released, and the engine sound starts again at the current speed if the engine had been started; if the gas was not yet pressed, the car stays silent until the first gas press
 
 ### AC-24 (US-08) — restart
 

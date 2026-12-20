@@ -2,6 +2,7 @@
 //   resolve controls through the gate → fixed steps of the pure model → render from the state.
 // The renderer never changes the state; core never sees a device.
 
+import { createEngineStart } from '../audio/model/engine-start';
 import { Scene } from 'phaser';
 import { bestTimeFor } from '../../core/best-time';
 import { initialDriveState, SIM_STEP, update, type DriveState } from '../../core/drive';
@@ -40,7 +41,7 @@ export class Race extends Scene {
   private keyboard!: KeyboardInput;
   private touch: TouchInput | null = null;
   private keyHint!: KeyHint;
-  private engineStarted = false;
+  private readonly engine = createEngineStart();
   /** The saved best time of this route, read when the run is set up: it cannot change while a run goes on. */
   private best: number | null = null;
   private readonly resolver = createControlResolver();
@@ -145,7 +146,7 @@ export class Race extends Scene {
     this.touch?.clear();
     this.resolver.release();
     this.mixer.stopAll();
-    this.engineStarted = false;
+    this.engine.reset();
     this.state = initialDriveState();
     this.rest = 0;
   }
@@ -156,18 +157,13 @@ export class Race extends Scene {
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
     this.best = this.readBest();
-    // A pause that arrived during the shrink holds the run back: the engine starts when the Player resumes.
-    this.engineStarted = !this.computer.window.pausePending();
-    if (this.engineStarted) this.mixer.startEngine();
+    // The run begins in silence: the engine starts at the first gas press (AC-16).
+    this.engine.reset();
   }
 
   private onResumed(): void {
     if (this.computer.window.pausePending()) return;
-    if (this.engineStarted) this.mixer.resumeEngine();
-    else {
-      this.engineStarted = true;
-      this.mixer.startEngine();
-    }
+    if (this.engine.started()) this.mixer.resumeEngine();
   }
 
   override update(_time: number, delta: number): void {
@@ -180,8 +176,11 @@ export class Race extends Scene {
     if (accepts) {
       const stepped = advance(this.rest, dt);
       this.rest = stepped.remainder;
+      const before = this.state.speed;
       for (let i = 0; i < stepped.steps; i++) this.state = update(this.state, controls, SIM_STEP);
+      if (this.engine.brakedToStop(before, this.state.speed, controls.brake > 0)) this.mixer.stopAll();
       this.keyHint.observe(controls);
+      if (this.engine.observe(controls.gas > 0, true)) this.mixer.startEngine();
       this.mixer.update({ speed: this.state.speed, gas: controls.gas > 0 && controls.brake === 0, brake: controls.brake > 0, dt: stepped.steps * SIM_STEP });
     }
     this.keyHint.update(Math.min(dt, FRAME_CAP));

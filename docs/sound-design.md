@@ -67,7 +67,7 @@ All are seamless loops.
 
 | # | Requirement |
 |---|---|
-| S1 | A start sound plays at the start of a run and on every restart of a stalled engine. |
+| S1 | A run begins in silence. The start sound plays at the first gas press of the run (the owner, 2026-12-20: «спочатку тиша, двигун запускається при натисканні клавіші») and on every restart of a stalled engine: when braking brings the car to a full stop the engine falls silent and the next gas press starts it again (owner, 2026-12-20). |
 | S2 | By condition: 100–96% → `START_HEALTHY`; 95–36% → `start-01`; 35–0% → `start-02` (the 35% boundary follows the rattle boundary). |
 | S3 | A healthy car starts fast and clean: the base engine sound is running no later than 1 s after the start sound begins (the `START_HEALTHY` files already blend into the base). A damaged car starts longer, with misfires; the base starts when the start sound ends. |
 

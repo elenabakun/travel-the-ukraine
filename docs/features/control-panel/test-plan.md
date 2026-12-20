@@ -52,7 +52,8 @@ After «ПОЇХАЛИ!» the Player lands in a dark car with a complete control
 | AC-14 | curvature follows steering and speed | unit | zero when still or centred, grows in the steered direction with speed and never beyond ±1 |
 | AC-15 | same controls give the same result at 30 and 144 frames per second | unit | after 10 s the speed differs by at most 0.1 km/h and the curvature by at most 0.001 |
 | AC-15 | harder braking cannot break the bound | unit | the largest rate × step is at most 0.1 km/h |
-| AC-16 | engine start sound then idle at run begin | unit + e2e | the start sound is requested once at the end of the shrink, then the idle loop |
+| AC-16 | engine start sound then idle at the first gas press | unit + e2e | after the run begins there is no engine sound; the first gas press requests the start sound once, then the idle loop; later presses do not repeat it |
+| AC-16b | braking to a full stop silences the engine, the next gas press restarts it | unit | `engine-start.test.ts`: a braked stop resets the start; coasting, standing still and a silent car do not |
 | AC-16 | engine pitch rises with speed and is louder with gas held | unit | the engine rate increases with speed and the bus level is higher with gas than after release |
 | AC-17 | braking sound class follows the braking strength | unit | at 30 km/h or more and a brake held 0.5 s or longer: none for light, scrub for normal, quiet squeal for extreme |
 | AC-18 | muted game plays nothing | unit + e2e | no car sound is requested and the panel and car work as usual |
