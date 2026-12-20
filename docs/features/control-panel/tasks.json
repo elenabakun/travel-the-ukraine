@@ -656,6 +656,24 @@
       ],
       "file": "docs/features/control-panel/tasks/sad-drift.md",
       "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "Speed up the gas: about 5 s to 100 km/h",
+      "layer": "domain",
+      "deps": [
+        "T32"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "GAS_RATE is 100/5 with a unit test; SAD R4 and spec §8 say so",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/control-panel/tasks/faster-gas.md",
+      "status": "done"
     }
   ]
 }

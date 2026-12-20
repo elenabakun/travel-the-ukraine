@@ -27,7 +27,7 @@ const at = (speed: number, wheel = 0): DriveState => ({ ...initialDriveState(), 
 
 describe('default values (named constants)', () => {
   it('top speed is 160 km/h', () => expect(TOP_SPEED).toBe(160));
-  it('gas reaches 100 km/h in about 12 s', () => expect(100 / GAS_RATE).toBeCloseTo(12, 5));
+  it('gas reaches 100 km/h in about 5 s (the owner, after the first play)', () => expect(100 / GAS_RATE).toBeCloseTo(5, 5));
   it('full brake takes 100 km/h to 0 in about 4 s', () => expect(100 / BRAKE_RATE).toBeCloseTo(4, 5));
   it('coasting is slower than braking and slower than gas', () => {
     expect(COASTING_RATE).toBeGreaterThan(0);

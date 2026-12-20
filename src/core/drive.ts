@@ -22,8 +22,8 @@ export interface DriveState {
 /** Fixed simulation step, seconds: 25 km/h per second × 0.004 s = 0.1 km/h (ADR-0001, R2). */
 export const SIM_STEP = 0.004;
 export const TOP_SPEED = 160;
-/** km/h per second: about 12 s to 100 km/h (proposal, spec §8). */
-export const GAS_RATE = 100 / 12;
+/** km/h per second: about 5 s to 100 km/h, about 8 s to the top speed (set by the owner after the first play; spec §8). */
+export const GAS_RATE = 100 / 5;
 /** km/h per second: about 4 s from 100 to 0 (proposal, spec §8). */
 export const BRAKE_RATE = 25;
 /** km/h per second: the fall with neither gas nor brake. */

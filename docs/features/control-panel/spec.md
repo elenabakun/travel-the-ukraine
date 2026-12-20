@@ -270,7 +270,7 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 ## 8. Open questions
 
-- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (proposed about 12 s), the full-brake time from 100 to 0 (proposed about 4 s), the coasting fall and the curvature rule (proposed: steering × speed ÷ 160)? Default now: those proposals, each a named constant. — owner: Product owner, due: after the first playable build (before `/sdd:review`)
+- [ ] Are the default tuning values right in play — the time to 100 kilometres per hour (set to about 5 s after the first play; the owner found about 12 s far too slow), the full-brake time from 100 to 0 (proposed about 4 s), the coasting fall and the curvature rule (proposed: steering × speed ÷ 160)? Default now: those proposals, each a named constant. — owner: Product owner, due: after the first playable build (before `/sdd:review`)
 - [ ] Where and how does the temporary curvature indicator look on the dashboard without covering the instrument or centre screens? Default now: a small plain readout marked as temporary, placed free of both screens. — owner: Product owner, due: before `/sdd:screens control-panel`
 - [ ] Can the engine stall and stop, so that «stop» also means an engine-off sound? Default now: the engine never stops once started; «stop» means the braking sounds. — owner: Product owner, due: before the sound step is built
 - [ ] Does the saved steering-sensitivity setting apply to the keyboard ramp once the settings tab exists? Default now: not applied in this step. — owner: Product owner, due: before the settings tab is specified
