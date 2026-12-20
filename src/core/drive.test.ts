@@ -40,10 +40,10 @@ describe('default values (named constants)', () => {
     expect(COASTING_RATE).toBeLessThan(BRAKE_RATE);
   });
   it('the full brake lasts 1 s, the length of the brake-scrub sound', () => expect(FULL_BRAKE_SECONDS).toBe(1));
-  it('the wheel locks at 1.25 turns each way, so 2.5 turns from lock to lock', () => expect(WHEEL_LOCK_TURNS).toBe(1.25));
-  it('the wheel turns at 0.5 turns per second at first and 2 turns per second after a 1 s hold', () => {
-    expect(WHEEL_TURN_RATE_START).toBe(0.5);
-    expect(WHEEL_TURN_RATE_END).toBe(2);
+  it('the wheel locks at 0.75 turns each way, so 1.5 turns from lock to lock', () => expect(WHEEL_LOCK_TURNS).toBe(0.75));
+  it('the wheel turns at 0.3 turns per second at first and 1.2 turns per second after a 1 s hold', () => {
+    expect(WHEEL_TURN_RATE_START).toBe(0.3);
+    expect(WHEEL_TURN_RATE_END).toBe(1.2);
     expect(WHEEL_FULL_LOCK_SECONDS).toBe(1);
   });
   it('the hold that grows the rate to the full lock is the one the constants give', () => {
@@ -51,8 +51,8 @@ describe('default values (named constants)', () => {
     const T = WHEEL_FULL_LOCK_SECONDS;
     expect(WHEEL_TURN_RATE_START * T + ((WHEEL_TURN_RATE_END - WHEEL_TURN_RATE_START) * T * T) / (2 * T)).toBeCloseTo(WHEEL_LOCK_TURNS, 9);
   });
-  it('the wheel returns to the centre at 2.5 turns per second and is 40 % slower at the top speed', () => {
-    expect(WHEEL_RETURN_RATE).toBe(2.5);
+  it('the wheel returns to the centre at 1.5 turns per second and is 40 % slower at the top speed', () => {
+    expect(WHEEL_RETURN_RATE).toBe(1.5);
     expect(WHEEL_SPEED_SLOWDOWN).toBe(0.4);
   });
   it('curvature rule divides by 160', () => expect(CURVATURE_DIVISOR).toBe(160));
@@ -122,7 +122,7 @@ describe('wheel (AC-07, AC-08, AC-07b)', () => {
     const one = update(initialDriveState(), RIGHT, SIM_STEP);
     expect(one.wheel).toBeGreaterThan(0);
     expect(one.wheel).toBeLessThan(0.01);
-    expect(run(initialDriveState(), RIGHT, 0.15).wheel).toBeCloseTo(0.0735, 2); // 33° of 450°
+    expect(run(initialDriveState(), RIGHT, 0.15).wheel).toBeCloseTo(0.0735, 2); // 20° of 270°
   });
 
   it('the turn grows with the hold: the longer the key, the faster the wheel goes', () => {
@@ -147,7 +147,7 @@ describe('wheel (AC-07, AC-08, AC-07b)', () => {
     expect(run(at(80), RIGHT, 0.5).wheel).toBeLessThan(run(at(0), RIGHT, 0.5).wheel);
   });
 
-  it('centred steering brings the wheel back to the centre at 2.5 turns per second: 0.5 s from the lock', () => {
+  it('centred steering brings the wheel back to the centre at 1.5 turns per second: 0.5 s from the lock', () => {
     expect(run(at(50, 1), IDLE, 0.45).wheel).toBeGreaterThan(0);
     expect(run(at(50, 1), IDLE, 0.5).wheel).toBe(0);
     expect(run(at(50, -1), IDLE, 0.5).wheel).toBe(0);
@@ -166,7 +166,7 @@ describe('wheel (AC-07, AC-08, AC-07b)', () => {
     const released = run(turned, IDLE, 0.05);
     expect(released.steerHeld).toBe(0);
     const again = run(released, RIGHT, 0.1);
-    expect(again.wheel - released.wheel).toBeCloseTo((0.5 * 0.1 + 0.75 * 0.01) / WHEEL_LOCK_TURNS, 2);
+    expect(again.wheel - released.wheel).toBeCloseTo((0.3 * 0.1 + 0.45 * 0.01) / WHEEL_LOCK_TURNS, 2);
     expect(run(turned, LEFT, 0.01).steerHeld).toBe(0);
   });
 

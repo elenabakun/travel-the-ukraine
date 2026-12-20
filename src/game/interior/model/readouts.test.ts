@@ -9,10 +9,10 @@ import {
 } from './readouts';
 
 describe('wheel (AC-07, interior-ui.md §5.4)', () => {
-  it('the wheel share −1…+1 maps to ±1.25 turns (±450°)', () => {
-    expect(WHEEL_MAX_RADIANS).toBeCloseTo(1.25 * 2 * Math.PI, 9);
-    expect(wheelRotation(1)).toBeCloseTo((450 * Math.PI) / 180, 9);
-    expect(wheelRotation(-1)).toBeCloseTo((-450 * Math.PI) / 180, 9);
+  it('the wheel share −1…+1 maps to ±0.75 turns (±270°)', () => {
+    expect(WHEEL_MAX_RADIANS).toBeCloseTo(0.75 * 2 * Math.PI, 9);
+    expect(wheelRotation(1)).toBeCloseTo((270 * Math.PI) / 180, 9);
+    expect(wheelRotation(-1)).toBeCloseTo((-270 * Math.PI) / 180, 9);
     expect(wheelRotation(0)).toBe(0);
     expect(wheelRotation(0.5)).toBeCloseTo(WHEEL_MAX_RADIANS / 2, 9);
   });

@@ -2,7 +2,7 @@
 import { WHEEL_LOCK_TURNS } from '../../../core/drive';
 import { clamp } from '../../../core/math';
 
-/** The wheel share −1…+1 turns the painted wheel by up to ±WHEEL_LOCK_TURNS turns, 1.25 turns = 7.85 rad (docs/interior-ui.md §5.4). */
+/** The wheel share −1…+1 turns the painted wheel by up to ±WHEEL_LOCK_TURNS turns, 0.75 turns = 4.71 rad (docs/interior-ui.md §5.4). */
 export const WHEEL_MAX_RADIANS = WHEEL_LOCK_TURNS * 2 * Math.PI;
 /** A held pedal is drawn this many reference px lower and slightly darker (docs/interior-ui.md §5.7). */
 export const PEDAL_PRESS_OFFSET = 4;

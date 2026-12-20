@@ -141,13 +141,13 @@ Traceability: this spec turns roadmap step 6 (driving screen: dashboard indicato
 
 **Given** the car is driving
 **When** the Player holds a steering key to the right and then to the left
-**Then** the steering wheel turns to the right and then to the left, turning faster the longer the key is held, as set out in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §4 (a short tap turns it a little, a hold of 1 second reaches the lock of 1.25 turns), and the curvature is a right turn and then a left turn computed from that same wheel value; the saved steering-sensitivity setting is not applied in this step
+**Then** the steering wheel turns to the right and then to the left, turning faster the longer the key is held, as set out in [`docs/engine-and-braking.md`](../../engine-and-braking.md) §4 (a short tap turns it a little, a hold of 1 second reaches the lock of 0.75 turns), and the curvature is a right turn and then a left turn computed from that same wheel value; the saved steering-sensitivity setting is not applied in this step
 
 ### AC-07b (US-03) — release and counter-steering
 
 **Given** the wheel is turned
 **When** the Player releases the steering key, or presses the opposite one
-**Then** the wheel returns to the centre at 2.5 turns per second (0.5 s from the lock); with the opposite key it then turns the other way, the hold counted from zero at the centre
+**Then** the wheel returns to the centre at 1.5 turns per second (0.5 s from the lock); with the opposite key it then turns the other way, the hold counted from zero at the centre
 
 ### AC-08 (US-03) — error
 

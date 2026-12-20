@@ -856,7 +856,7 @@
         "AC-08",
         "AC-14"
       ],
-      "dod": "the wheel turns up to 1.25 turns, faster with the hold, slower with the speed, returns at a fixed rate; the curvature stays within -1..1; the painted wheel turns by the same angle",
+      "dod": "the wheel turns up to 0.75 turns, faster with the hold, slower with the speed, returns at a fixed rate; the curvature stays within -1..1; the painted wheel turns by the same angle",
       "files_hint": [
         "src/core/drive.ts",
         "src/game/interior/model/readouts.ts",

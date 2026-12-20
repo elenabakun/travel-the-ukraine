@@ -107,7 +107,7 @@ function carIcon(x, y, r) { // tiny painted car, the symbol of the condition gau
   paint([[x - 70 * s, y], [x - 60 * s, y - 25 * s], [x - 30 * s, y - 45 * s], [x + 30 * s, y - 45 * s], [x + 60 * s, y - 25 * s], [x + 70 * s, y], [x + 70 * s, y + 15 * s], [x - 70 * s, y + 15 * s]], P.danger, {wob: 1, step: 8, lineW: 1.5, dab: 4});
   paint(ellipse(x - 40 * s, y + 15 * s, 12 * s, 12 * s, 14), P.ink, {wob: 0.5, line: false}); paint(ellipse(x + 40 * s, y + 15 * s, 12 * s, 12 * s, 14), P.ink, {wob: 0.5, line: false});
 }
-function wheel(cx, cy, R, steer) { // steering wheel: thick painted rim, three spokes; turns with the steering
+function wheel(cx, cy, R, steer) { // steering wheel: thick painted rim, two spokes 120° apart pointing down-left and down-right; turns with the steering
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(steer);
   const outer = ellipse(0, 0, R, R, 90), inner = ellipse(0, 0, R - 44, R - 44, 90).reverse();
   const w = wobble(outer, 3, 18), wi = wobble(inner, 3, 18);
@@ -120,7 +120,7 @@ function wheel(cx, cy, R, steer) { // steering wheel: thick painted rim, three s
   const g = ctx.createRadialGradient(-R * 0.3, -R * 0.6, 10, 0, 0, R); g.addColorStop(0, 'rgba(255,245,220,0.35)'); g.addColorStop(0.5, 'rgba(255,245,220,0)');
   ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-R, -R, 2 * R, 2 * R);
   ctx.restore();
-  for (const a of [Math.PI, 0, Math.PI / 2]) { // spokes
+  for (const a of [Math.PI / 6, (5 * Math.PI) / 6]) { // spokes: 120° apart, both below the hub, the top of the rim stays clear
     ctx.save(); ctx.rotate(a);
     paint([[60, -26], [R - 40, -22], [R - 40, 22], [60, 26]], P.thatch, {wob: 2, step: 16, lineCol: P.ink, lineW: 3, light: 0.2, dab: 10});
     ctx.restore(); }

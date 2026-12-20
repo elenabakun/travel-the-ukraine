@@ -42,14 +42,14 @@ export const COASTING_RATE = 5;
  */
 export const FULL_BRAKE_SECONDS = 1;
 /** Turns of the wheel from the centre to the lock, each side (a car has 2.3-3 turns from lock to lock: docs/engine-and-braking.md §7). */
-export const WHEEL_LOCK_TURNS = 1.25;
+export const WHEEL_LOCK_TURNS = 0.75;
 /** Turns per second at the start of a hold, and after WHEEL_FULL_LOCK_SECONDS of it; the rate grows linearly in between. */
-export const WHEEL_TURN_RATE_START = 0.5;
-export const WHEEL_TURN_RATE_END = 2;
+export const WHEEL_TURN_RATE_START = 0.3;
+export const WHEEL_TURN_RATE_END = 1.2;
 /** The hold after which the wheel is at the lock: start·T + (end − start)·T / 2 = WHEEL_LOCK_TURNS. */
 export const WHEEL_FULL_LOCK_SECONDS = 1;
 /** Turns per second back to the centre when the steering is released or the opposite way is pressed: 0.5 s from the lock. */
-export const WHEEL_RETURN_RATE = 2.5;
+export const WHEEL_RETURN_RATE = 1.5;
 /** The share by which the wheel turns slower at TOP_SPEED than at a standstill; linear in between. */
 export const WHEEL_SPEED_SLOWDOWN = 0.4;
 /** curvature = wheel × speed ÷ CURVATURE_DIVISOR */
