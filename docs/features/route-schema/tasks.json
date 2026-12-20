@@ -106,7 +106,7 @@
         "src/core/route/parse-route.ts"
       ],
       "file": "docs/features/route-schema/tasks/parse-settlements-and-landscape.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

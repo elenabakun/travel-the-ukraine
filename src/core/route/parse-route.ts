@@ -3,7 +3,8 @@
 
 import type { Route, Settlement } from './route';
 import { readStretches } from './parse-stretches';
-import { readDamageZones } from './parse-zones';
+import { checkSettlements, readDamageZones, readLandscape } from './parse-zones';
+import { routeVersion } from './route-version';
 import {
   RouteError,
   POSITIVE_RULE,
@@ -47,14 +48,16 @@ function build(file: string, raw: unknown): Route {
   const settlements = readSettlements(file, root.settlements);
   const lengthMetres = stretches[stretches.length - 1]!.to;
   const damageZones = readDamageZones(file, root.damageZones, lengthMetres);
+  checkSettlements(file, settlements, lengthMetres);
+  const landscape = readLandscape(file, root.landscape, settlements, lengthMetres);
   return {
     id,
     lanes: root.lanes,
     lengthMetres,
-    version: '',
+    version: routeVersion({ lanes: root.lanes, stretches, damageZones }),
     stretches,
     damageZones,
-    landscape: { left: [], right: [] },
+    landscape,
     settlements,
   };
 }
