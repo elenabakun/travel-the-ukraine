@@ -12,6 +12,8 @@ export interface Controls {
 export interface DriveState {
   /** km/h, 0…TOP_SPEED */
   speed: number;
+  /** metres driven along the route since the start; never decreases (the navigator reads it) */
+  distance: number;
   /** the wheel as a share of its lock, −1…1 (+1 = WHEEL_LOCK_TURNS turns to the right) */
   wheel: number;
   /** turn indicator value, −1…1 */
@@ -56,7 +58,7 @@ export const WHEEL_SPEED_SLOWDOWN = 0.4;
 export const CURVATURE_DIVISOR = 160;
 
 export function initialDriveState(): DriveState {
-  return { speed: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0, steerHeld: 0 };
+  return { speed: 0, distance: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0, steerHeld: 0 };
 }
 
 /** One step of `dt` seconds. The brake wins over the gas; the wheel turns faster the longer the steering is held (docs/engine-and-braking.md §4). */
@@ -95,5 +97,5 @@ export function update(state: DriveState, controls: Controls, dt: number): Drive
   }
 
   const curvature = clamp((wheel * speed) / CURVATURE_DIVISOR, -1, 1);
-  return { speed, wheel, curvature, runSeconds: state.runSeconds + dt, brakeHeld, fullBrakeFrom, steerHeld };
+  return { speed, distance: state.distance + (speed / 3.6) * dt, wheel, curvature, runSeconds: state.runSeconds + dt, brakeHeld, fullBrakeFrom, steerHeld };
 }

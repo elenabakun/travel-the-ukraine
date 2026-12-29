@@ -71,7 +71,7 @@
         "src/core/drive.test.ts"
       ],
       "file": "docs/features/navigator/tasks/drive-distance.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

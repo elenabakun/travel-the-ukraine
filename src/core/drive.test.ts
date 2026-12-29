@@ -64,7 +64,7 @@ describe('default values (named constants)', () => {
 
 describe('initial state', () => {
   it('stands still with a centred wheel', () => {
-    expect(initialDriveState()).toEqual({ speed: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0, steerHeld: 0 });
+    expect(initialDriveState()).toEqual({ speed: 0, distance: 0, wheel: 0, curvature: 0, runSeconds: 0, brakeHeld: 0, fullBrakeFrom: 0, steerHeld: 0 });
   });
 });
 
@@ -267,5 +267,42 @@ describe('braking that grows while the key is held (owner, 2026-12-20; sound-des
   it('brake still wins over gas, and the car never goes below 0', () => {
     const s = run(at(100), { steering: 0, gas: 1, brake: 1 }, 3);
     expect(s.speed).toBe(0);
+  });
+});
+
+describe('distance driven (navigator AC-02)', () => {
+  it('starts at 0', () => {
+    expect(initialDriveState().distance).toBe(0);
+  });
+
+  it('advances by speed / 3.6 × dt in a fixed step', () => {
+    const before = { ...initialDriveState(), speed: 72 };
+    const after = update(before, IDLE, SIM_STEP);
+    expect(after.distance - before.distance).toBeCloseTo((after.speed / 3.6) * SIM_STEP, 12);
+    expect(after.distance).toBeGreaterThan(0);
+  });
+
+  it('does not advance at speed 0 or with dt = 0', () => {
+    expect(update(initialDriveState(), IDLE, SIM_STEP).distance).toBe(0);
+    expect(update({ ...initialDriveState(), speed: 100 }, IDLE, 0).distance).toBe(0);
+  });
+
+  it('never decreases, whatever the controls', () => {
+    let s = initialDriveState();
+    let last = 0;
+    const plan: Controls[] = [
+      { steering: 0, gas: 1, brake: 0 },
+      { steering: 1, gas: 0, brake: 0 },
+      { steering: 0, gas: 0, brake: 1 },
+      IDLE,
+    ];
+    for (const c of plan) {
+      for (let i = 0; i < 1500; i++) {
+        s = update(s, c, SIM_STEP);
+        expect(s.distance).toBeGreaterThanOrEqual(last);
+        last = s.distance;
+      }
+    }
+    expect(last).toBeGreaterThan(0);
   });
 });
