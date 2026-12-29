@@ -9,8 +9,8 @@ files_hint: ["src/core/route-map.test.ts"]
 owner: "Tech Lead"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — Fix the two misnamed route-map tests (F8)

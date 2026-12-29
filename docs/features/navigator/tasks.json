@@ -353,7 +353,7 @@
         "src/core/route-map.test.ts"
       ],
       "file": "docs/features/navigator/tasks/fix-route-map-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

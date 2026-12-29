@@ -25,7 +25,7 @@
 | T15 | Correct the documents the spec supersedes: the road word follows the damage-level zone | docs | Tech Lead | S | — | done | COMMIT |
 | T16 | Order the «Попереду» rows by raw distance, then round (F6) | domain | Tech Lead | S | T2 | done | COMMIT |
 | T17 | Make the Recomputation test real, use RouteMap.lengths, remove summariseRoute (F5, F12) | domain | Tech Lead | M | T3, T8 | done | COMMIT |
-| T18 | Fix the two misnamed route-map tests (F8) | tests | Tech Lead | S | T3 | todo | — |
+| T18 | Fix the two misnamed route-map tests (F8) | tests | Tech Lead | S | T3 | done | COMMIT |
 | T19 | Share the real frames with the Fit test and give field patches room on the card (F2, F10) | domain | Tech Lead | M | T5, T6, T12 | todo | — |
 | T20 | Draw village dots above the driven line; the large view reads map.terrible (F3, F11) | ui | Tech Lead | M | T10, T13 | todo | — |
 | T21 | Make the scripted run and the component-level checks real (F4, F7, F9) | tests | Tech Lead | M | T19, T20 | todo | — |

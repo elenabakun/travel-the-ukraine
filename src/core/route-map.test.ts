@@ -72,7 +72,7 @@ describe('buildRouteMap', () => {
     expect(Math.sign(mid(lm))).toBe(-Math.sign(mid(rm)));
   });
 
-  it('maps zones to fractions d / length and follows a changed zone, never an object', () => {
+  it('maps zones to fractions d / length and follows a changed zone', () => {
     const base = buildRouteMap(build(validRaw()));
     expect(base.zones).toEqual([
       { level: 'good', f0: 0, f1: 300 / 800 },
@@ -103,11 +103,22 @@ describe('buildRouteMap', () => {
     expect(map.fields).toEqual([{ side: 'left', f0: 100 / 800, f1: 350 / 800 }]);
   });
 
-  it('builds a route without villages in the middle, terrible zones or field zones with no error', () => {
+  it('reads only the first level of the route: a route carrying anything else gives the same map', () => {
+    const route = build(validRaw());
+    const withObjects = { ...route, objects: [{ at: 120, kind: 'hole' }, { at: 480, kind: 'hump' }] };
+    expect(buildRouteMap(withObjects)).toEqual(buildRouteMap(route));
+  });
+
+  it('builds a route with only the start and the finish villages, no terrible zone and no field zone, with no error', () => {
     const raw = validRaw();
+    raw.settlements.splice(1, 1);
     raw.damageZones = [{ from: 0, to: 800, level: 'good' }];
-    raw.landscape.left[0].kind = 'forest';
+    raw.landscape = {
+      left: [{ from: 100, to: 700, kind: 'forest' }],
+      right: [{ from: 100, to: 700, kind: 'rows' }],
+    };
     const map = buildRouteMap(build(raw));
+    expect(map.villages.map((v) => v.en)).toEqual(['Sosonka', 'Hai']);
     expect(map.terrible).toEqual([]);
     expect(map.fields).toEqual([]);
   });
