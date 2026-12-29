@@ -90,7 +90,7 @@ C4Context
 
 Tactical choices: one outline function in `src/core/` is used by both the art step and the tests; the list is strict JSON checked by `core`, like a route file; `bush` and `bush2` form the group `bush`.
 
-**Groups and the road.** Plants (the groups `tree`, `bush`, `crop` and `grass-tuft`) stand mainly beside the road and may rarely be on it: grass fairly often on a bad road, where it is almost harmless; branches above the road and roots across it. No tree grows in the middle of the road. Buildings stand only beside the road. `off-road` specifies plants and buildings; `hazards` decides about plants on the road.
+**Groups and the road.** Plants (the groups `tree`, `bush`, `crop` and `grass-tuft`) stand mainly beside the road and may rarely be on it: grass fairly often on a bad road, where it is almost harmless; branches above the road and roots across it. No tree grows in the middle of the road. Buildings stand only beside the road. `off-road` specifies plants and buildings, plants on the road included.
 
 ## 5. Building block view
 
