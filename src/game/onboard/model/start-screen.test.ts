@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
+import { loadRoute } from '../../../core/route-load';
+import { FIXTURE_FILE, validRaw } from '../../../core/route/route-fixture';
 import { createPreferences } from './preferences';
 import { createStartScreen, type RouteLoad, type StartScreenDeps } from './start-screen';
 import { contains, DIM_ALPHA, KEY_HINT_SCALE, MIN_HIT_REF_PX, startButtons, type ButtonId } from './start-layout';
 import { WINDOW_MOVE_SECONDS, createWindowPhase } from './window-phase';
 
+const loaded = loadRoute(FIXTURE_FILE, validRaw());
+if (!loaded.ok) throw new Error(loaded.error);
 const route: RouteLoad = {
   status: 'ready',
+  source: loaded.route,
+  map: loaded.map,
   route: {
     id: 'sosonka-hai',
     version: 'v1',

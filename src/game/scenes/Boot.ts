@@ -1,6 +1,6 @@
 import { Scene } from 'phaser';
 import { INTERIOR_SPRITES } from '../interior/InteriorView';
-import { summariseRoute } from '../../core/route-summary';
+import { loadRoute } from '../../core/route-load';
 import routeJson from '../../content/routes/sosonka-hai.json';
 import type { RouteLoad } from '../onboard/model/start-screen';
 
@@ -31,9 +31,9 @@ export class Boot extends Scene {
   create(): void {
     // Visual test mode: ?route=broken drops the required lane count so the error state can be photographed.
     const broken = new URLSearchParams(window.location.search).get('route') === 'broken';
-    const parsed = summariseRoute(ROUTE_FILE, broken ? { ...routeJson, lanes: undefined } : routeJson);
+    const parsed = loadRoute(ROUTE_FILE, broken ? { ...routeJson, lanes: undefined } : routeJson);
     let route: RouteLoad;
-    if (parsed.ok) route = { status: 'ready', route: parsed.route };
+    if (parsed.ok) route = { status: 'ready', route: parsed.summary, source: parsed.route, map: parsed.map };
     else {
       console.error(parsed.error);
       route = { status: 'failed' };

@@ -154,7 +154,7 @@
         "src/game/onboard/model/start-screen.ts"
       ],
       "file": "docs/features/navigator/tasks/load-route-and-build-map.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

@@ -3,7 +3,9 @@
 
 import { bestTimeFor, formatBestTime } from '../../../core/best-time';
 import { roadQualityWord, type RoadQualityWord } from '../../../core/road-quality';
+import type { RouteMap } from '../../../core/route-map';
 import type { RouteSummary } from '../../../core/route-summary';
+import type { Route } from '../../../core/route/route';
 import { t, type Lang } from '../../../content/i18n';
 import type { LayoutProfile } from '../../input/model/layout-profile';
 import { createFocus, type FocusIntent } from './focus';
@@ -12,8 +14,11 @@ import type { WindowPhase, WindowPhaseMachine } from './window-phase';
 import { contains, startButtons, type ButtonId, type Rect, type ScreenMode } from './start-layout';
 
 export type { RouteSummary };
-/** What `Boot` hands over: the validated route, or a failure (the file and field go to the console, not the screen). */
-export type RouteLoad = { status: 'ready'; route: RouteSummary } | { status: 'failed' };
+/**
+ * What `Boot` hands over: the validated route with its map (built once), or a failure (the file and field go to the console,
+ * not the screen). `source` is the parsed route, which the navigator rows read; `route` is the summary the start screen reads.
+ */
+export type RouteLoad = { status: 'ready'; route: RouteSummary; source: Route; map: RouteMap } | { status: 'failed' };
 
 export interface StartScreenDeps {
   route: RouteLoad;
