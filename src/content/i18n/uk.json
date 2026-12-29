@@ -31,5 +31,14 @@
   "common.back": "Назад",
   "music.slot": "місце під магнітолу",
   "pause.go": "ПОЇХАЛИ ДАЛІ!",
-  "pause.restart": "Почати знову"
+  "pause.restart": "Почати знову",
+  "nav.warnBad": "⚠ {m} м · дуже погана дорога",
+  "nav.brokenRoad": "дуже погана дорога",
+  "nav.metres": "{m} м",
+  "nav.ahead": "Попереду",
+  "nav.finish": "фініш, {to}",
+  "nav.legend": "Позначки",
+  "nav.good": "добра дорога",
+  "nav.soso": "так собі",
+  "nav.bad": "розбита"
 }

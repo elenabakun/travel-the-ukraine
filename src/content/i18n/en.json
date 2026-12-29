@@ -31,5 +31,14 @@
   "common.back": "Back",
   "music.slot": "room for the radio",
   "pause.go": "KEEP GOING!",
-  "pause.restart": "Start over"
+  "pause.restart": "Start over",
+  "nav.warnBad": "⚠ {m} m · very bad road",
+  "nav.brokenRoad": "very bad road",
+  "nav.metres": "{m} m",
+  "nav.ahead": "Ahead",
+  "nav.finish": "finish, {to}",
+  "nav.legend": "Legend",
+  "nav.good": "good road",
+  "nav.soso": "so-so",
+  "nav.bad": "broken"
 }

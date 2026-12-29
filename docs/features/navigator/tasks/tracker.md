@@ -14,7 +14,7 @@
 | T4 | Add DriveState.distance, integrated from the speed in the fixed step | domain | Tech Lead | S | — | done | COMMIT |
 | T5 | Add the map models: frame fit with insets, the three view modes and the overlay redraw rule | domain | Tech Lead | M | T1 | done | COMMIT |
 | T6 | Add the label places and the field-patch shapes as Phaser-free models | domain | Tech Lead | M | T3, T5 | done | COMMIT |
-| T7 | Add the navigator strings in Ukrainian and English | ui | Tech Lead | S | — | todo | — |
+| T7 | Add the navigator strings in Ukrainian and English | ui | Tech Lead | S | — | done | COMMIT |
 | T8 | Build the route map once in Boot and carry it with the loaded route | wiring | Tech Lead | M | T3 | todo | — |
 | T9 | Draw the fixed layers of RouteMapView: base line, zone colours, village dots and field patches, baked once | ui | Tech Lead | M | T5, T6, T8 | todo | — |
 | T10 | Draw the moving part of RouteMapView: the driven part, the marker and the labels | ui | Tech Lead | M | T7, T9 | todo | — |

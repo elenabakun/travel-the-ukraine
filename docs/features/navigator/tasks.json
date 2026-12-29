@@ -133,7 +133,7 @@
         "src/content/i18n/i18n.test.ts"
       ],
       "file": "docs/features/navigator/tasks/navigator-strings.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

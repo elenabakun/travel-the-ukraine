@@ -55,3 +55,29 @@ describe('t()', () => {
     expect(t('en', 'game.title')).toBe('Travel the Ukraine');
   });
 });
+
+describe('navigator strings (navigator AC-06, AC-08, AC-11)', () => {
+  const expected = {
+    'nav.warnBad': ['⚠ {m} м · дуже погана дорога', '⚠ {m} m · very bad road'],
+    'nav.brokenRoad': ['дуже погана дорога', 'very bad road'],
+    'nav.metres': ['{m} м', '{m} m'],
+    'nav.ahead': ['Попереду', 'Ahead'],
+    'nav.finish': ['фініш, {to}', 'finish, {to}'],
+    'nav.legend': ['Позначки', 'Legend'],
+    'nav.good': ['добра дорога', 'good road'],
+    'nav.soso': ['так собі', 'so-so'],
+    'nav.bad': ['розбита', 'broken'],
+  } as const;
+  it.each(Object.entries(expected))('%s in both languages', (key, [ukText, enText]) => {
+    expect((uk as Record<string, string>)[key]).toBe(ukText);
+    expect((en as Record<string, string>)[key]).toBe(enText);
+  });
+  it('fills the warning line', () => {
+    expect(t('uk', 'nav.warnBad', { m: 300 })).toBe('⚠ 300 м · дуже погана дорога');
+    expect(t('en', 'nav.warnBad', { m: 300 })).toBe('⚠ 300 m · very bad road');
+  });
+  it('fills the finish row', () => {
+    expect(t('uk', 'nav.finish', { to: 'Гай' })).toBe('фініш, Гай');
+    expect(t('en', 'nav.finish', { to: 'Hai' })).toBe('finish, Hai');
+  });
+});
