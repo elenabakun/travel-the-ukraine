@@ -21,6 +21,11 @@ const shots = Object.entries(sizes).flatMap(([layout, size]) =>
   Object.entries(states).map(([state, s]) => ({ name: `start-${layout}-${state}`, layout, ...size, ...s })),
 );
 
+// The large navigator alone (navigator T13): `?navigator=<metres>` is the visual test mode seed; it is not reachable by the player.
+for (const [layout, size] of Object.entries(sizes)) {
+  for (const lang of ['uk', 'en']) shots.push({ name: `navigator-${layout}-${lang}`, layout, ...size, query: '&navigator=1800', settings: { lang } });
+}
+
 const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
 const url = server.resolvedUrls.local[0];
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? [])] });

@@ -8,10 +8,10 @@ function fillPolygon(g: GameObjects.Graphics, pts: ReadonlyArray<readonly [numbe
   g.fillPath();
 }
 
-export type IconKind = 'play' | 'speaker' | 'speakerMuted' | 'gear' | 'note';
+export type IconKind = 'play' | 'speaker' | 'speakerMuted' | 'gear' | 'note' | 'warn' | 'pin' | 'flag';
 
-/** Draws an icon centred on (cx, cy) with the given size, filled and stroked in `color`. */
-export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy: number, size: number, color: number, alpha = 1): void {
+/** Draws an icon centred on (cx, cy) with the given size, filled and stroked in `color`; `hole` is the colour seen through cut-outs. */
+export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy: number, size: number, color: number, alpha = 1, hole = UI_HOLE): void {
   const s = size;
   g.fillStyle(color, alpha);
   g.lineStyle(Math.max(2, s * 0.09), color, alpha);
@@ -51,6 +51,33 @@ export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy
       g.lineTo(cx + s * 0.38, cy - s * 0.12);
       g.strokePath();
       break;
+    case 'warn':
+      // a triangle with an exclamation mark cut out
+      fillPolygon(g, [
+        [cx, cy - s * 0.44],
+        [cx + s * 0.48, cy + s * 0.38],
+        [cx - s * 0.48, cy + s * 0.38],
+      ]);
+      g.fillStyle(hole, 1);
+      g.fillRect(cx - s * 0.04, cy - s * 0.16, s * 0.08, s * 0.28);
+      g.fillCircle(cx, cy + s * 0.24, s * 0.05);
+      break;
+    case 'pin':
+      // a map pin: a disc on a point, with a hole
+      g.fillCircle(cx, cy - s * 0.12, s * 0.3);
+      g.fillTriangle(cx - s * 0.26, cy + s * 0.04, cx + s * 0.26, cy + s * 0.04, cx, cy + s * 0.46);
+      g.fillStyle(hole, 1);
+      g.fillCircle(cx, cy - s * 0.12, s * 0.11);
+      break;
+    case 'flag':
+      // a pole with a flag
+      g.lineBetween(cx - s * 0.3, cy - s * 0.44, cx - s * 0.3, cy + s * 0.44);
+      fillPolygon(g, [
+        [cx - s * 0.3, cy - s * 0.42],
+        [cx + s * 0.42, cy - s * 0.2],
+        [cx - s * 0.3, cy + s * 0.02],
+      ]);
+      break;
     case 'gear': {
       const pts: Array<[number, number]> = [];
       const teeth = 8;
@@ -60,7 +87,7 @@ export function drawIcon(g: GameObjects.Graphics, kind: IconKind, cx: number, cy
         pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
       }
       fillPolygon(g, pts);
-      g.fillStyle(UI_HOLE, 1); // the hole shows the button face through the gear
+      g.fillStyle(hole, 1); // the hole shows the button face through the gear
       g.fillCircle(cx, cy, s * 0.16);
       break;
     }

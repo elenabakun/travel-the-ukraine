@@ -4,6 +4,9 @@
 
 import { createEngineStart } from '../audio/model/engine-start';
 import { Scene } from 'phaser';
+import { UI } from '../ui/palette';
+import { LargeNavigatorView } from '../map/LargeNavigatorView';
+import { WINDOW } from '../onboard/model/start-layout';
 import { bestTimeFor } from '../../core/best-time';
 import { initialDriveState, SIM_STEP, update, type DriveState } from '../../core/drive';
 import { warningAhead } from '../../core/navigator';
@@ -87,6 +90,16 @@ export class Race extends Scene {
       document.removeEventListener('visibilitychange', this.onVisibility);
       window.removeEventListener('keydown', this.onPauseKey);
     });
+    // Visual test mode: ?navigator=<metres> shows the large navigator alone over the scene at that distance (the Navigator tab
+    // does not exist yet, so the player cannot reach it; it is hosted by the on-board computer's window in a later step).
+    const shown = new URLSearchParams(window.location.search).get('navigator');
+    if (shown !== null && this.route.status === 'ready') {
+      const win = WINDOW[this.profile];
+      this.add.rectangle(win.x, win.y, win.w, win.h, UI.screen).setOrigin(0, 0).setDepth(190);
+      const large = new LargeNavigatorView(this, win, this.route.map, this.route.source, 191);
+      large.update({ distance: Number(shown) || 0, lang: this.computer.language() });
+      this.events.on('postupdate', () => large.update({ distance: Number(shown) || 0, lang: this.computer.language() }));
+    }
     // Visual test mode (like ?layout= and ?route=broken): ?probe=1 lets the scripted browser run read what is drawn. It changes nothing.
     if (new URLSearchParams(window.location.search).has('probe')) {
       (window as unknown as { __travel: () => unknown }).__travel = () => ({

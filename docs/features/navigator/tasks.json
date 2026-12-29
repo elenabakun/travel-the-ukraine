@@ -255,7 +255,7 @@
         "src/game/map/LargeNavigatorView.ts"
       ],
       "file": "docs/features/navigator/tasks/large-navigator-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
