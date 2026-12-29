@@ -33,7 +33,7 @@ Each of these belongs to the named feature of `docs/features.md`.
 - **`hazards`** — which holes and humps exist and what each costs the car.
 - **`off-road`** — which roadside objects are solid, what each does on contact (a field that holds the car, a sign that is knocked down) and what leaving the road does to the car. It specifies both plants and buildings. Plants (the groups `tree`, `bush`, `crop` and `grass-tuft`) stand mainly beside the road and may rarely be on it: grass fairly often on a bad road, where it is almost harmless; branches above the road and roots across it. No tree grows in the middle of the road. Buildings stand only beside the road.
 - **`vehicle`** — how dynamic objects move.
-- **`scene-objects`** — drawing objects, placing them along a route (distance and offset), the check of a route's objects, what a route may not restate, how objects enter the route version, and what the route map shows.
+- **`scene-objects`** — drawing objects, placing them along a route (distance and offset), the check of a route's objects, what a route may not restate (`hazards` owns the scale of a placed hazard and the ban on overriding its facts), how objects enter the route version, and what the route map shows.
 - **`failure`** — the wrecked car and the result screen.
 
 Also out of scope:
