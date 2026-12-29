@@ -34,7 +34,7 @@ A player opens a link on a desktop or a phone, drives one Ukrainian route from A
 |---|---|:---:|---|
 | `scene-objects` | how objects are drawn on the ground blocks, and how they are written into the route file (the rest of `route-schema-draft`) | `hazards`, `off-road`, `vehicle` may wait for it (not decided) | a spec after `scene-backdrop` and `object` |
 | `hazards` | which holes and humps exist and what each costs the car | — | a spec after `object` |
-| `off-road` | which roadside objects are solid and what leaving the road does to the car | — | a spec after `object` |
+| `off-road` | which roadside objects are solid and what leaving the road does to the car; covers both plants (which may rarely be on the road) and buildings (`object` spec §3) | — | a spec after `object` |
 | `vehicle` | how vehicles move, and what is special about their collisions; built last | — | a spec after `object` |
 | `collision` | what exactly happens on a hit (damage, stopping, where the car stands afterwards) | `failure` | a spec after `object` |
 | `failure` | when and how a run ends with a wrecked car | — | a spec after `collision` |
