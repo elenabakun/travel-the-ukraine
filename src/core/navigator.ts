@@ -64,17 +64,22 @@ export function warningAhead(stretches: readonly Stretch[], distance: number): n
 
 /** Up to three rows, nearest first: the next broken stretch, the next village and the finish. */
 export function aheadRows(route: RouteForRows, stretches: readonly Stretch[], distance: number): AheadRow[] {
-  const rows: AheadRow[] = [];
+  // The order follows the true distance; only the shown value is rounded.
+  const found: { raw: number; row: AheadRow }[] = [];
   const broken = stretches.find((s) => s.from > distance);
-  if (broken !== undefined) rows.push({ kind: 'broken', distance: roundDown(broken.from - distance) });
+  if (broken !== undefined) {
+    const raw = broken.from - distance;
+    found.push({ raw, row: { kind: 'broken', distance: roundDown(raw) } });
+  }
   const village = route.settlements.find((s) => s.from > distance);
   if (village !== undefined) {
-    rows.push({
-      kind: 'village',
-      distance: roundDown(village.from - distance),
-      name: { uk: village.uk, en: village.en },
+    const raw = village.from - distance;
+    found.push({
+      raw,
+      row: { kind: 'village', distance: roundDown(raw), name: { uk: village.uk, en: village.en } },
     });
   }
-  rows.push({ kind: 'finish', distance: roundDown(route.lengthMetres - distance) });
-  return rows.sort((a, b) => a.distance - b.distance);
+  const left = route.lengthMetres - distance;
+  found.push({ raw: left, row: { kind: 'finish', distance: roundDown(left) } });
+  return found.sort((a, b) => a.raw - b.raw).map((f) => f.row);
 }

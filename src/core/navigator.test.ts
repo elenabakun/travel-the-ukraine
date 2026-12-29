@@ -89,6 +89,15 @@ describe('aheadRows', () => {
     expect(rows[1]!.name).toEqual({ uk: 'Вербівка', en: 'Verbivka' });
   });
 
+  it('keeps the true order when two distances round to the same value', () => {
+    const tied = aheadRows(route, [{ from: 830, to: 860 }], 690);
+    expect(tied.map((r) => [r.kind, r.distance])).toEqual([
+      ['village', 100],
+      ['broken', 100],
+      ['finish', 2300],
+    ]);
+  });
+
   it('sorts by distance, not by kind', () => {
     const rows = aheadRows(route, st, 750);
     expect(rows.map((r) => r.kind)).toEqual(['village', 'broken', 'finish']);

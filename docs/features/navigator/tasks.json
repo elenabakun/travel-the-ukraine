@@ -313,7 +313,7 @@
         "src/core/navigator.test.ts"
       ],
       "file": "docs/features/navigator/tasks/fix-row-order.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

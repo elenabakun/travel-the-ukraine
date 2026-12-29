@@ -9,8 +9,8 @@ files_hint: ["src/core/navigator.ts", "src/core/navigator.test.ts"]
 owner: "Tech Lead"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Order the «Попереду» rows by raw distance, then round (F6)

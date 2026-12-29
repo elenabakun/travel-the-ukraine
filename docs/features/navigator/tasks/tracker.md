@@ -23,7 +23,7 @@
 | T13 | Add LargeNavigatorView: the large map, the «Попереду» rows and the «Позначки» legend | ui | Tech Lead | M | T2, T7, T10 | done | COMMIT |
 | T14 | Add the scripted run and the visual checks V28 and V29 for the navigator | tests | Tech Lead | M | T11, T12, T13 | done | COMMIT |
 | T15 | Correct the documents the spec supersedes: the road word follows the damage-level zone | docs | Tech Lead | S | — | done | COMMIT |
-| T16 | Order the «Попереду» rows by raw distance, then round (F6) | domain | Tech Lead | S | T2 | todo | — |
+| T16 | Order the «Попереду» rows by raw distance, then round (F6) | domain | Tech Lead | S | T2 | done | COMMIT |
 | T17 | Make the Recomputation test real, use RouteMap.lengths, remove summariseRoute (F5, F12) | domain | Tech Lead | M | T3, T8 | todo | — |
 | T18 | Fix the two misnamed route-map tests (F8) | tests | Tech Lead | S | T3 | todo | — |
 | T19 | Share the real frames with the Fit test and give field patches room on the card (F2, F10) | domain | Tech Lead | M | T5, T6, T12 | todo | — |
