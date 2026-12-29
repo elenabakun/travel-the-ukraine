@@ -12,8 +12,8 @@
 - **Decided — damage model** (owner, 2026-12-18):
   - The car has a **condition in percent** (health), not whole lives. Small hits add up.
   - Damage depends on **the hazard's type, its own size/severity, and the car's speed**.
-  - Every hazard has its **own native damage level**. Small potholes and small humps do about **1%**.
-  - **Big** potholes and **big** humps can **destroy the car** (100%) at high speed.
+  - Every hazard has its **own native damage level**. Small potholes and small humps do little, about **1–5%**.
+  - **Big** potholes and **big** humps do heavy damage (50–100%); **the worst of them** can **destroy the car** (100%) at high speed. Values per picture: [`features/hazards/spec.md`](features/hazards/spec.md) §5.
   - **Some hazards are impossible to pass without damage**, even slowly.
   - **The main difference between the types:** at **very high speed** the car **flies over small potholes** (little or no damage), while a **hump at high speed hurts a lot**. So pothole damage rises with speed and then drops for small holes at very high speed, and hump damage keeps rising with speed.
 - **Arch (fits ADR-0003, no ADR change):** `core` holds a damage function `(hazard type, size, speed) → damage %`. Route data gives each hazard (or each hazard stretch) a type and size. The exact curves are tuning values, tested in `core` unit tests.
