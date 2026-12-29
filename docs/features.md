@@ -10,7 +10,7 @@ States: **shipped** (merged, changelog written; the date is the day it shipped) 
 | `control-panel` | the car interior over a dark background; every control drives the car and sounds | shipped 2026-12-20 |
 | `welcome-screen` | the start screen of the on-board computer, also the pause window | shipped 2026-12-19 |
 | `route-schema` | a route as one hand-written, checked file with no objects; the first route | shipped 2026-12-20 |
-| `navigator` | the compact and the large route map | designed |
+| `navigator` | the compact and the large route map | shipped 2026-12-29 |
 | `scene-backdrop` | the road scene without objects: the road, the ground, the sky | designed |
 | `object` | what an object is; the parent of the three kinds below | specified |
 | `hazards` | the holes and humps in the road: their damage facts and scale | specified |
