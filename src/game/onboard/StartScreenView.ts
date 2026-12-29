@@ -220,8 +220,11 @@ export class StartScreenView {
   }
 
   /** What the route card's map draws, for the scripted browser run (`?probe=1`); read-only. */
-  probe(): { cardMap: ReturnType<RouteMapView['probe']> | null } {
-    return { cardMap: this.mapView?.probe() ?? null };
+  probe(): { cardMap: ReturnType<RouteMapView['probe']> | null; cardTexts: { route: string; road: string } } {
+    return {
+      cardMap: this.mapView?.probe() ?? null,
+      cardTexts: { route: this.texts.get('route')?.text ?? '', road: this.texts.get('road')?.text ?? '' },
+    };
   }
 
   /** The frame of the card's map in the window container's own coordinates. */

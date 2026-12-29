@@ -527,15 +527,19 @@ for (let i = 0; i < 20; i++) {
 ok(deskFps >= 30 && reactionOk(keyTimes), `key: the wheel starts to turn within 100 ms, 20 times (${summary(keyTimes)}, page ${deskFps} fps)`);
 ok(noErrors(p), 'desktop: no console errors');
 await p.close();
-// 18 navigator: the maps, the warning line and the places the large map is not reachable from (navigator AC-02, AC-05, AC-06, AC-07, AC-10, AC-13)
+// 18 navigator: the maps, the warning line, the large map and the second route (navigator AC-02, AC-05, AC-06, AC-07, AC-08, AC-10, AC-11, AC-13)
 {
   p = await open('?layout=desktop');
   const start = await probe(p);
   ok(start.cardMap && start.compactMap && start.cardMap.sig === start.compactMap.sig, 'navigator AC-03/AC-12: the route card and the compact map have the same shape');
   ok(start.cardMap?.end === null, 'navigator AC-12: the route card has no player marker and no driven part');
-  ok(start.largeNavigator === false, 'navigator AC-10: the large map and its tabs are not reachable from the start screen');
+  ok(start.largeNavigator === null, 'navigator AC-10: no large navigator exists on the start screen, so no large map is reachable from it');
+  const d = start.compactMap.depths;
+  ok(d.villages > d.driven && d.driven > d.base && d.marker > d.villages, `navigator AC-01b: the village dots are drawn over the driven part, the marker last (${JSON.stringify(d)})`);
+  ok(['Сосонка', 'Вербівка', 'Гай'].every((n) => start.compactMap.labels.includes(n)), `navigator AC-01/AC-01b: the compact map names the start, the middle and the finish villages (${JSON.stringify(start.compactMap.labels)})`);
+  ok(start.cardMap.labels.includes('Гай') && start.cardMap.labels.includes('Вербівка'), `navigator AC-12: the route card names its villages (${JSON.stringify(start.cardMap.labels)})`);
   await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
-  ok((await probe(p)).largeNavigator === false, 'navigator AC-10: nor during the run, until the window hosts it');
+  ok((await probe(p)).largeNavigator === null, 'navigator AC-10: nor during the run: there is no large navigator until the window hosts it');
   await p.keyboard.down('KeyW'); await sleep(3000);
   const a = (await probe(p)).compactMap.end;
   await sleep(3000);
@@ -569,9 +573,38 @@ await p.close();
   r = await warning('?layout=desktop&distance=3400', { lang: 'uk' });
   ok(r.text === '' && r.good, `navigator AC-07: after the stretch the line is empty and there is no error (${JSON.stringify(r.text)})`);
 
-  p = await open('?layout=desktop&navigator=1800');
-  ok((await probe(p)).largeNavigator === true && noErrors(p), 'navigator: the visual test seed shows the large map alone, with no console error');
+  // the large map alone (the visual test seed), checked through what it draws: headings, rows, legend, names and the draw order
+  for (const [lang, headings, rows0, finish] of [['uk', ['Попереду', 'Позначки'], ['300 м', 'дуже погана дорога'], 'фініш, Гай'], ['en', ['Ahead', 'Legend'], ['300 m', 'very bad road'], 'finish, Hai']]) {
+    p = await open('?layout=desktop&navigator=1800', { settings: { lang } });
+    const large = (await probe(p)).largeNavigator;
+    ok(large !== null && JSON.stringify(large.headings) === JSON.stringify(headings), `navigator AC-08/AC-11 (${lang}): the headings (${JSON.stringify(large?.headings)})`);
+    ok(large?.rows.length === 3 && JSON.stringify(large.rows[0]) === JSON.stringify(rows0) && large.rows[2][1] === finish, `navigator AC-08 (${lang}): three rows, the broken road first, the finish last (${JSON.stringify(large?.rows)})`);
+    ok(large?.legend.length === 3 && large.legend.every((t) => t !== ''), `navigator AC-08 (${lang}): the legend of the three road colours (${JSON.stringify(large?.legend)})`);
+    const names = lang === 'uk' ? ['Сосонка', 'Вербівка', 'Гай'] : ['Sosonka', 'Verbivka', 'Hai'];
+    ok(large !== null && names.every((n) => large.map.labels.includes(n)), `navigator AC-08/AC-11 (${lang}): the villages are named on the large map (${JSON.stringify(large?.map.labels)})`);
+    ok(large !== null && large.map.depths.villages > large.map.depths.driven && large.map.depths.marker > large.map.depths.villages, `navigator AC-08 (${lang}): the dots are over the driven part, the dot marker on top`);
+    ok(noErrors(p), `navigator (${lang}): the large map shows with no console error`);
+    await p.close();
+  }
+
+  // a second route gives its own map, warning and road word with no change to the game (AC-05, AC-13); the card is read on the start screen
+  p = await open('?layout=desktop');
+  const firstRoute = await probe(p);
   await p.close();
+  p = await open('?layout=desktop&route=second');
+  const second = await probe(p);
+  ok(second.cardMap && second.compactMap && second.cardMap.sig !== firstRoute.cardMap.sig, 'navigator AC-13: the second route has its own shape on the route card');
+  ok(second.compactMap?.sig === second.cardMap?.sig, 'navigator AC-13: the compact map has the second route\'s shape too');
+  ok(['Яр', 'Дуб'].every((n) => second.compactMap?.labels.includes(n)), `navigator AC-13: the compact map names the second route's start and finish villages (a middle name may be left out, §6.1) (${JSON.stringify(second.compactMap?.labels)})`);
+  ok(second.cardTexts.route.startsWith('Яр → Дуб') && second.cardTexts.road === 'дорога: дуже погана', `navigator AC-05/AC-12/AC-13: the card line and the road word follow the second route's zones (${JSON.stringify(second.cardTexts)})`);
+  ok(firstRoute.cardTexts.road === 'дорога: так собі', `navigator AC-05/AC-12: the first route keeps its own word (${JSON.stringify(firstRoute.cardTexts)})`);
+  ok(noErrors(p), 'navigator AC-13: no console error on the second route');
+  await p.close();
+  r = await warning('?layout=desktop&route=second&distance=0', { lang: 'uk' });
+  ok(r.text === '⚠ 300 м · дуже погана дорога', `navigator AC-05/AC-13: the warning follows the second route's zones (${JSON.stringify(r.text)})`);
+  r = await warning('?layout=desktop&route=second&distance=1000', { lang: 'uk' });
+  ok(r.text === '⚠ 100 м · дуже погана дорога', `navigator AC-05/AC-07: after the average village zone the next terrible zone is 100 m ahead (${JSON.stringify(r.text)})`);
+
   p = await open('?layout=desktop&route=broken');
   const failed = await probe(p);
   ok(failed.cardMap === null && failed.compactMap === null && failed.warningText === '', 'navigator AC-14: a route that cannot be loaded draws no map and no warning');

@@ -39,6 +39,8 @@ export class Race extends Scene {
   private seedDistance = 0;
   private profile: LayoutProfile = 'desktop';
   private route: RouteLoad = { status: 'failed' };
+  /** The large navigator of the visual test seed `?navigator=`; the player has no way to it yet. */
+  private large: LargeNavigatorView | null = null;
   private computer!: OnBoardComputer;
   private interior!: InteriorView;
   private gauges!: Gauges;
@@ -102,6 +104,7 @@ export class Race extends Scene {
       const win = WINDOW[this.profile];
       this.add.rectangle(win.x, win.y, win.w, win.h, UI.screen).setOrigin(0, 0).setDepth(190);
       const large = new LargeNavigatorView(this, win, this.route.map, this.route.source, 191);
+      this.large = large;
       large.update({ distance: Number(shown) || 0, lang: this.computer.language() });
       this.events.on('postupdate', () => large.update({ distance: Number(shown) || 0, lang: this.computer.language() }));
     }
@@ -121,7 +124,7 @@ export class Race extends Scene {
         ...this.computer.probe(),
         ...this.compact.probe(),
         distance: this.state.distance,
-        largeNavigator: shown !== null,
+        largeNavigator: this.large?.probe() ?? null,
         canvasW: this.scale.width,
       });
     }

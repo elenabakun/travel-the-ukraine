@@ -419,7 +419,7 @@
         "src/game/scenes/Race.ts"
       ],
       "file": "docs/features/navigator/tasks/real-e2e-and-component-checks.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

@@ -1,0 +1,187 @@
+{
+  "lanes": 2,
+  "settlements": [
+    {
+      "from": 0,
+      "to": 300,
+      "uk": "Яр",
+      "en": "Yar",
+      "ukGenitive": "Яру"
+    },
+    {
+      "from": 900,
+      "to": 1100,
+      "uk": "Лука",
+      "en": "Luka"
+    },
+    {
+      "from": 1700,
+      "to": 2000,
+      "uk": "Дуб",
+      "en": "Dub",
+      "ukGenitive": "Дубу"
+    }
+  ],
+  "stretches": [
+    {
+      "length": 200,
+      "bend": {
+        "turn": "none"
+      },
+      "climb": {
+        "slope": "none"
+      }
+    },
+    {
+      "length": 250,
+      "bend": {
+        "turn": "right",
+        "radius": 120
+      },
+      "climb": {
+        "slope": "up",
+        "height": 10
+      }
+    },
+    {
+      "length": 150,
+      "bend": {
+        "turn": "none"
+      },
+      "climb": {
+        "slope": "none"
+      }
+    },
+    {
+      "length": 200,
+      "bend": {
+        "turn": "right",
+        "radius": 160
+      },
+      "climb": {
+        "slope": "down",
+        "height": 8
+      }
+    },
+    {
+      "length": 200,
+      "bend": {
+        "turn": "left",
+        "radius": 90
+      },
+      "climb": {
+        "slope": "none"
+      }
+    },
+    {
+      "length": 200,
+      "bend": {
+        "turn": "left",
+        "radius": 140
+      },
+      "climb": {
+        "slope": "up",
+        "height": 6
+      }
+    },
+    {
+      "length": 200,
+      "bend": {
+        "turn": "none"
+      },
+      "climb": {
+        "slope": "up",
+        "height": 5
+      }
+    },
+    {
+      "length": 250,
+      "bend": {
+        "turn": "right",
+        "radius": 110
+      },
+      "climb": {
+        "slope": "down",
+        "height": 9
+      }
+    },
+    {
+      "length": 200,
+      "bend": {
+        "turn": "none"
+      },
+      "climb": {
+        "slope": "down",
+        "height": 4
+      }
+    },
+    {
+      "length": 150,
+      "bend": {
+        "turn": "right",
+        "radius": 200
+      },
+      "climb": {
+        "slope": "none"
+      }
+    }
+  ],
+  "damageZones": [
+    {
+      "from": 0,
+      "to": 300,
+      "level": "good"
+    },
+    {
+      "from": 300,
+      "to": 900,
+      "level": "terrible"
+    },
+    {
+      "from": 900,
+      "to": 1100,
+      "level": "average"
+    },
+    {
+      "from": 1100,
+      "to": 1500,
+      "level": "terrible"
+    },
+    {
+      "from": 1500,
+      "to": 1700,
+      "level": "average"
+    },
+    {
+      "from": 1700,
+      "to": 2000,
+      "level": "good"
+    }
+  ],
+  "landscape": {
+    "left": [
+      {
+        "from": 300,
+        "to": 900,
+        "kind": "forest"
+      },
+      {
+        "from": 1100,
+        "to": 1700,
+        "kind": "field"
+      }
+    ],
+    "right": [
+      {
+        "from": 300,
+        "to": 900,
+        "kind": "field"
+      },
+      {
+        "from": 1100,
+        "to": 1700,
+        "kind": "rows"
+      }
+    ]
+  }
+}

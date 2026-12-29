@@ -29,9 +29,18 @@ export class Boot extends Scene {
   }
 
   create(): void {
-    // Visual test mode: ?route=broken drops the required lane count so the error state can be photographed.
-    const broken = new URLSearchParams(window.location.search).get('route') === 'broken';
-    const parsed = loadRoute(ROUTE_FILE, broken ? { ...routeJson, lanes: undefined } : routeJson);
+    // Visual test mode: ?route=broken drops the required lane count so the error state can be photographed;
+    // ?route=second loads a second route (a fixture in src/content/test-routes, never one the game loads on its own).
+    const seed = new URLSearchParams(window.location.search).get('route');
+    if (seed === 'second') {
+      void import('../../content/test-routes/second-route.json').then((m) => this.begin('second-route.json', m.default));
+      return;
+    }
+    this.begin(ROUTE_FILE, seed === 'broken' ? { ...routeJson, lanes: undefined } : routeJson);
+  }
+
+  private begin(fileName: string, raw: unknown): void {
+    const parsed = loadRoute(fileName, raw);
     let route: RouteLoad;
     if (parsed.ok) route = { status: 'ready', route: parsed.summary, source: parsed.route, map: parsed.map };
     else {

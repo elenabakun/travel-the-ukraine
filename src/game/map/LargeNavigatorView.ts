@@ -95,6 +95,17 @@ export class LargeNavigatorView {
     this.drawRows(texts, u.lang);
   }
 
+  /** What the large map shows now, for the scripted browser run (`?probe=1`); read-only. */
+  probe(): { map: ReturnType<RouteMapView['probe']>; headings: string[]; rows: string[][]; legend: string[] } {
+    const shown = (o: GameObjects.Text): boolean => o.visible;
+    return {
+      map: this.mapView.probe(),
+      headings: [this.headingAhead.text, this.headingLegend.text],
+      rows: this.rowTexts.filter((r) => shown(r.distance)).map((r) => [r.distance.text, r.caption.text]),
+      legend: this.legendTexts.map((l) => l.text),
+    };
+  }
+
   destroy(): void {
     this.mapView.destroy();
     this.icons.destroy();

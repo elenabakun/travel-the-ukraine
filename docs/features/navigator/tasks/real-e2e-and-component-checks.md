@@ -9,8 +9,8 @@ files_hint: ["scripts/e2e-start.mjs", "scripts/shots.mjs", "src/game/scenes/Race
 owner: "Tech Lead"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Make the scripted run and the component-level checks real (F4, F7, F9)
