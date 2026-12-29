@@ -296,6 +296,151 @@
       ],
       "file": "docs/features/navigator/tasks/correct-superseded-docs.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Order the «Попереду» rows by raw distance, then round (F6)",
+      "layer": "domain",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "two things at 110 m and 140 m ahead keep their true order although both show 100 m; a tie test exists",
+      "files_hint": [
+        "src/core/navigator.ts",
+        "src/core/navigator.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/fix-row-order.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Make the Recomputation test real, use RouteMap.lengths, remove summariseRoute (F5, F12)",
+      "layer": "domain",
+      "deps": [
+        "T3",
+        "T8"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-13"
+      ],
+      "dod": "the per-frame navigator work runs in the simulated run and the build count stays 1; pointAtFraction no longer rebuilds lengths; summariseRoute is gone with its tests moved to loadRoute",
+      "files_hint": [
+        "src/core/route-load.test.ts",
+        "src/core/route-map.ts",
+        "src/core/route-summary.ts",
+        "src/core/route-summary.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/recompute-and-cleanup.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Fix the two misnamed route-map tests (F8)",
+      "layer": "tests",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "the AC-09 test uses a route with start and finish villages only; the AC-05 test name says what it checks",
+      "files_hint": [
+        "src/core/route-map.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/fix-route-map-tests.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Share the real frames with the Fit test and give field patches room on the card (F2, F10)",
+      "layer": "domain",
+      "deps": [
+        "T5",
+        "T6",
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-12"
+      ],
+      "dod": "map-fit test uses the shipped compact frame and card frames on the real route, both layouts, both languages, and asserts the start and finish labels are placed inside the frame (the desktop card start name is the one accepted exception, F1); a patch is not clipped at the bottom of the phone card",
+      "files_hint": [
+        "src/game/map/model/map-fit.ts",
+        "src/game/map/model/map-fit.test.ts",
+        "src/game/map/RouteMapView.ts",
+        "src/game/onboard/CompactScreenView.ts",
+        "src/game/onboard/StartScreenView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/real-frames-fit-test.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Draw village dots above the driven line; the large view reads map.terrible (F3, F11)",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T13"
+      ],
+      "acs": [
+        "AC-01b",
+        "AC-08"
+      ],
+      "dod": "a passed village dot is not cut by the yellow driven line; LargeNavigatorView has no second computation of the terrible stretches",
+      "files_hint": [
+        "src/game/map/RouteMapView.ts",
+        "src/game/map/LargeNavigatorView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/dots-layer-and-terrible-source.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "Make the scripted run and the component-level checks real (F4, F7, F9)",
+      "layer": "tests",
+      "deps": [
+        "T19",
+        "T20"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-10",
+        "AC-13"
+      ],
+      "dod": "the AC-10 probe reports whether a large navigator is visible; a second-route seed shows its own shape and warning; probe checks cover visible label ids, draw order and row texts",
+      "files_hint": [
+        "scripts/e2e-start.mjs",
+        "scripts/shots.mjs",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/navigator/tasks/real-e2e-and-component-checks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Correct the documents that still describe the replaced rules; record the F1 exception (F13, F1)",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-12"
+      ],
+      "dod": "a search finds no А/Б navigator labels, no per-100 m hazard list in the navigator and no per-hazard navigator score as a live question; spec records that the desktop route card may drop the start village's name",
+      "files_hint": [
+        "docs/onboard-computer.md",
+        "docs/features/navigator/sad.md",
+        "docs/features/navigator/adr/0002-simplify-the-path-with-ramer-douglas-peucker-at-two-percent-of-its-box.md",
+        "docs/features/object/spec.md",
+        "docs/features/route-schema-draft/spec.md",
+        "docs/features/navigator/spec.md"
+      ],
+      "file": "docs/features/navigator/tasks/correct-replaced-rules-docs.md",
+      "status": "todo"
     }
   ]
 }
