@@ -190,6 +190,113 @@ sequenceDiagram
     end
 ```
 
+### Make an outline from a shipped picture (US-02)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Author as Art author
+    participant C as client
+    participant S as service
+    participant D as data store
+    Note over Author,C: Precondition: the entry states the picture and its size
+    Author->>C: prepares the art
+    C->>S: asks to prepare the pictures of the list
+    S->>D: reads the entry and the source picture
+    D-->>S: size and source picture
+    S->>D: writes the shipped picture in the asked size
+    S->>D: reads the shipped picture back
+    D-->>S: pixels with their opacity
+    S->>S: keeps pixels with opacity above 127 as runs for each row
+    alt the picture has an opaque pixel
+        S->>D: writes the outline
+        Note over S,D: persists outline, keyed by object kind
+        S-->>C: prepared
+    else the picture has no opaque pixel
+        S-->>C: names the object kind and the picture
+    end
+    C-->>Author: result
+    Note over S,D: Postcondition: the same picture gives the same outline on every preparation, and the image rectangle stays the whole picture
+```
+
+### Check the object list and report every mistake (US-01, US-03, US-04)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Author as Art author
+    participant C as client
+    participant S as service
+    participant D as data store
+    Author->>C: runs the check
+    C->>S: asks to check the object list
+    S->>D: reads the list, the outlines and the shipped pictures
+    D-->>S: entries, outlines and pictures
+    loop for each entry
+        alt a hand-written outline or solid part
+            S->>S: notes that both are made only from the picture
+        else a required value is missing or the object kind is used twice
+            S->>S: notes the kind and field, fills in no default
+        else a size or rating out of range or an empty outline
+            S->>S: notes the kind, field and problem
+        else the entry is valid
+            S->>S: keeps solidity and rating as stated, no lying-flat mark means standing
+        end
+    end
+    S->>S: compares the stored outlines with the pictures
+    alt no mistake noted and the outlines match
+        S-->>C: accepted
+    else at least one mistake
+        S-->>C: every mistake, nothing repaired
+    end
+    C-->>Author: result
+    Note over C,S: Postcondition: a list with a mistake is rejected as a whole, and the game is not published
+```
+
+### Work out the hard and light parts for a car height (US-02)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as client
+    participant S as service
+    participant D as data store
+    Note over C,S: Precondition: the object list was accepted
+    C->>S: asks for the solid part of a kind at a car height
+    S->>D: reads the entry and its outline
+    D-->>S: group, size, lying-flat mark and outline
+    alt the object lies flat
+        S-->>C: whole outline as hard part, no light part
+    else a standing tree
+        S->>S: cuts the outline at the car height, keeping only rows wholly within it
+        S->>S: follows the trunk upward from above the root height
+        S-->>C: trunk as hard part, branches and roots as light part
+    else a standing building
+        S->>S: cuts the outline at the car height or 2.5 m, whichever is greater
+        S-->>C: the cut as hard part, no light part
+    else any other standing object
+        S->>S: cuts the outline at the car height
+        S-->>C: the cut as hard part, no light part
+    end
+    Note over C,S: Postcondition: no transparent pixel and nothing above the solid height is solid, measured in metres at any drawing distance
+```
+
+**Coverage.** US-01: the flows «prepare the art and check the list», «a feature asks for an object kind» and «check the object list». US-02: «make an outline» and «work out the hard and light parts». US-03: «a feature asks» and «check the object list». US-04: «check the object list».
+
+| AC | Shown in |
+|---|---|
+| AC-01 | check the object list, valid entry |
+| AC-02 | a feature asks for an object kind, both branches |
+| AC-03 | make an outline |
+| AC-04 | work out the hard and light parts |
+| AC-05 | make an outline (same result); work out the parts (metres); prepare the art (recompute test) |
+| AC-06 | check the object list, hand-written branch |
+| AC-07 | check the object list, valid entry |
+| AC-08 | check the object list, out-of-range branch; make an outline, empty picture |
+| AC-09 | check the object list, missing or duplicate branch |
+
+The three detailed flows use generic participants. None is asynchronous, and the feature has no screen, so no flow has a user interface participant.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses the existing static deployment on GitHub Pages, no infrastructure change -->
