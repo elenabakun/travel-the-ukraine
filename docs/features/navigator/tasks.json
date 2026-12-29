@@ -33,7 +33,7 @@
         "src/core/navigator.test.ts"
       ],
       "file": "docs/features/navigator/tasks/navigator-rules.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
