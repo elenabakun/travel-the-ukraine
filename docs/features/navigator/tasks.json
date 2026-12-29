@@ -116,7 +116,7 @@
         "src/game/map/model/*.test.ts"
       ],
       "file": "docs/features/navigator/tasks/map-labels-and-patches.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
