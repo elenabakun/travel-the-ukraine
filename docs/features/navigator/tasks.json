@@ -397,7 +397,7 @@
         "src/game/map/LargeNavigatorView.ts"
       ],
       "file": "docs/features/navigator/tasks/dots-layer-and-terrible-source.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T21",

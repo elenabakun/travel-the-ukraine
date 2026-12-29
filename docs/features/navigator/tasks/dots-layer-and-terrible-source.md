@@ -9,8 +9,8 @@ files_hint: ["src/game/map/RouteMapView.ts", "src/game/map/LargeNavigatorView.ts
 owner: "Tech Lead"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Draw village dots above the driven line; the large view reads map.terrible (F3, F11)

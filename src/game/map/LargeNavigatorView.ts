@@ -4,7 +4,7 @@
 
 import type { GameObjects, Scene } from 'phaser';
 import { t, type Lang } from '../../content/i18n';
-import { aheadRows, terribleStretches } from '../../core/navigator';
+import { aheadRows } from '../../core/navigator';
 import type { RouteMap } from '../../core/route-map';
 import type { Route } from '../../core/route/route';
 import { drawIcon } from '../ui/icons';
@@ -45,11 +45,11 @@ export class LargeNavigatorView {
     scene: Scene,
     frame: Frame,
     map: RouteMap,
-    private readonly route: Pick<Route, 'lengthMetres' | 'settlements' | 'damageZones'>,
+    private readonly route: Pick<Route, 'lengthMetres' | 'settlements'>,
     depth: number,
   ) {
     this.frame = frame;
-    this.stretches = terribleStretches(route.damageZones);
+    this.stretches = map.terrible; // found once with the map (SAD §4 choice 4)
     const last = route.settlements[route.settlements.length - 1];
     this.finish = { uk: last?.uk ?? '', en: last?.en ?? '' };
     const { x, y, w, h } = frame;

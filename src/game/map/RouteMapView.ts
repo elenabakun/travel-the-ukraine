@@ -11,6 +11,7 @@ import type { RouteMap } from '../../core/route-map';
 import { hex, UI } from '../ui/palette';
 import { needsRedraw } from './model/driven-overlay';
 import { fieldPatches } from './model/field-patches';
+import { LAYER } from './model/map-layers';
 import { fitPath, insetsFor, markerRadius, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
 import { placeVillageNames } from './model/map-frames';
 import {
@@ -65,8 +66,11 @@ export class RouteMapView {
   protected readonly depth: number;
   private readonly container: GameObjects.Container | null;
   private readonly textureKey: string;
+  private readonly dotsKey: string;
   private readonly image: GameObjects.Image;
+  private readonly dots: GameObjects.Image;
   private readonly overlay: GameObjects.Graphics;
+  private readonly markerDot: GameObjects.Graphics;
   private readonly car: GameObjects.Image | null;
   private labels: GameObjects.Text[] = [];
   private lastEnd: Point | null = null;
@@ -87,10 +91,15 @@ export class RouteMapView {
     this.fit = fitPath(map.path, frame, this.insets);
     this.path = map.path.map((p) => toFrame(this.fit, p));
     this.textureKey = `route-map-${mode}-${++views}`;
+    this.dotsKey = `${this.textureKey}-dots`;
     this.bake();
-    this.image = this.join(scene.add.image(frame.x, frame.y, this.textureKey).setOrigin(0, 0).setScale(1 / BAKE_SCALE).setDepth(depth));
-    this.overlay = this.join(scene.add.graphics().setDepth(depth + 1));
-    this.car = this.style.marker === 'car' ? this.join(scene.add.image(0, 0, 'map-car').setDepth(depth + 3).setVisible(false)) : null;
+    const baked = (key: string, layer: number): GameObjects.Image =>
+      this.join(scene.add.image(frame.x, frame.y, key).setOrigin(0, 0).setScale(1 / BAKE_SCALE).setDepth(depth + layer));
+    this.image = baked(this.textureKey, LAYER.base);
+    this.overlay = this.join(scene.add.graphics().setDepth(depth + LAYER.driven));
+    this.dots = baked(this.dotsKey, LAYER.villages);
+    this.markerDot = this.join(scene.add.graphics().setDepth(depth + LAYER.marker));
+    this.car = this.style.marker === 'car' ? this.join(scene.add.image(0, 0, 'map-car').setDepth(depth + LAYER.marker).setVisible(false)) : null;
   }
 
   /**
@@ -109,6 +118,7 @@ export class RouteMapView {
     this.lastEnd = end;
     const g = this.overlay;
     g.clear();
+    this.markerDot.clear();
     if (this.style.drivenPart) {
       const pts = slice(this.path, 0, fraction, this.map.lengths);
       g.lineStyle(this.style.drivenWidth, UI.accent, 1);
@@ -120,10 +130,10 @@ export class RouteMapView {
     }
     if (this.style.marker === 'dot') {
       const r = markerRadius(this.style);
-      g.fillStyle(UI.danger, 1);
-      g.fillCircle(end.x, end.y, r);
-      g.lineStyle(3, UI.paper, 1);
-      g.strokeCircle(end.x, end.y, r);
+      this.markerDot.fillStyle(UI.danger, 1);
+      this.markerDot.fillCircle(end.x, end.y, r);
+      this.markerDot.lineStyle(3, UI.paper, 1);
+      this.markerDot.strokeCircle(end.x, end.y, r);
     }
     this.car?.setPosition(end.x, end.y).setVisible(true);
   }
@@ -146,7 +156,7 @@ export class RouteMapView {
             color: hex(UI.paper),
           })
           .setOrigin(0.5, 0.5)
-          .setDepth(this.depth + 2)),
+          .setDepth(this.depth + LAYER.labels)),
       );
     });
   }
@@ -155,11 +165,20 @@ export class RouteMapView {
    * What the view draws, for the scripted browser run (`?probe=1`); read-only. `sig` is the path in the path's own proportions,
    * so two views of one route give the same text whatever their size; `end` is the driven end last drawn, `warningText` is not here.
    */
-  probe(): { sig: string; bounds: { minX: number; maxX: number; minY: number; maxY: number }; end: Point | null } {
+  probe(): {
+    sig: string;
+    bounds: { minX: number; maxX: number; minY: number; maxY: number };
+    end: Point | null;
+    /** The depth of each layer: the base line, the driven part, the village dots and the marker, bottom to top. */
+    depths: { base: number; driven: number; villages: number; marker: number };
+    /** The names placed now, by text. */
+    labels: string[];
+  } {
     const b = pathBounds(this.path);
     const unit = b.maxX - b.minX > 0 ? b.maxX - b.minX : b.maxY - b.minY || 1;
     const sig = this.path.map((p) => `${((p.x - b.minX) / unit).toFixed(3)},${((p.y - b.minY) / unit).toFixed(3)}`).join(';');
-    return { sig, bounds: b, end: this.lastEnd };
+    const depths = { base: this.image.depth, driven: this.overlay.depth, villages: this.dots.depth, marker: this.markerDot.depth };
+    return { sig, bounds: b, end: this.lastEnd, depths, labels: this.labels.map((l) => l.text) };
   }
 
   private join<T extends GameObjects.GameObject>(obj: T): T {
@@ -175,10 +194,12 @@ export class RouteMapView {
 
   destroy(): void {
     this.image.destroy();
+    this.dots.destroy();
     this.overlay.destroy();
+    this.markerDot.destroy();
     this.car?.destroy();
     for (const label of this.labels) label.destroy();
-    if (this.scene.textures.exists(this.textureKey)) this.scene.textures.remove(this.textureKey);
+    for (const key of [this.textureKey, this.dotsKey]) if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
   }
 
   private bake(): void {
@@ -214,16 +235,21 @@ export class RouteMapView {
     line(this.path, style.baseWidth, BASE_LINE_COLOUR);
     for (const zone of this.map.zones) line(slice(this.path, zone.f0, zone.f1, this.map.lengths), style.zoneWidth, ZONE_COLOURS[zone.level]);
 
+    g.generateTexture(this.textureKey, Math.ceil(frame.w * k), Math.ceil(frame.h * k));
+    g.destroy();
+
+    // The village dots are a layer of their own, over the driven part.
+    const d = this.scene.add.graphics();
     for (const v of this.map.villages) {
       const p = local(pointAtFraction(this.path, v.fMid, this.map.lengths));
       const r = style.baseWidth * VILLAGE_DOT_WIDTHS * k;
-      g.fillStyle(VILLAGE_DOT_COLOUR, 1);
-      g.fillCircle(p.x, p.y, r);
-      g.lineStyle(1.5 * k, UI.paper, 1);
-      g.strokeCircle(p.x, p.y, r);
+      d.fillStyle(VILLAGE_DOT_COLOUR, 1);
+      d.fillCircle(p.x, p.y, r);
+      d.lineStyle(1.5 * k, UI.paper, 1);
+      d.strokeCircle(p.x, p.y, r);
     }
 
-    g.generateTexture(this.textureKey, Math.ceil(frame.w * k), Math.ceil(frame.h * k));
-    g.destroy();
+    d.generateTexture(this.dotsKey, Math.ceil(frame.w * k), Math.ceil(frame.h * k));
+    d.destroy();
   }
 }
