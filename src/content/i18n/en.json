@@ -3,8 +3,6 @@
   "hud.best": "BEST",
   "hud.speedUnit": "km/h",
   "hud.condition": "CONDITION",
-  "hud.routeFrom": "A",
-  "hud.routeTo": "B",
   "keys.or": "or",
   "keys.gas": "gas",
   "keys.brake": "brake",

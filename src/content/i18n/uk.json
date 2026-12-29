@@ -3,8 +3,6 @@
   "hud.best": "РЕКОРД",
   "hud.speedUnit": "км/год",
   "hud.condition": "СТАН",
-  "hud.routeFrom": "А",
-  "hud.routeTo": "Б",
   "keys.or": "або",
   "keys.gas": "газ",
   "keys.brake": "гальмо",

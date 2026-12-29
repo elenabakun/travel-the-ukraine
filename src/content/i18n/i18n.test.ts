@@ -29,8 +29,6 @@ describe('control panel strings (AC-04, interior-ui.md §6)', () => {
   const expected = {
     'hud.speedUnit': ['км/год', 'km/h'],
     'hud.condition': ['СТАН', 'CONDITION'],
-    'hud.routeFrom': ['А', 'A'],
-    'hud.routeTo': ['Б', 'B'],
     'pause.go': ['ПОЇХАЛИ ДАЛІ!', 'KEEP GOING!'],
     'pause.restart': ['Почати знову', 'Start over'],
     'music.slot': ['місце під магнітолу', 'room for the radio'],
