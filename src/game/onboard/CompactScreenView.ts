@@ -82,6 +82,11 @@ export class CompactScreenView {
       .on('pointerdown', () => onTap());
   }
 
+  /** What the compact map and its warning line show, for the scripted browser run (`?probe=1`); read-only. */
+  probe(): { compactMap: ReturnType<RouteMapView['probe']> | null; warningText: string } {
+    return { compactMap: this.mapView?.probe() ?? null, warningText: this.warning.text };
+  }
+
   update(f: CompactFrame): void {
     if (f.lang !== this.lastLang) {
       this.lastLang = f.lang;

@@ -64,9 +64,9 @@ export class OnBoardComputer {
   }
 
   /** What the window shows now, for the scripted browser run (`?probe=1`); read-only. Rectangles are in game pixels. */
-  probe(): { screenMode: string; screenButtons: Record<string, { x: number; y: number; w: number; h: number }> } {
+  probe(): { screenMode: string; screenButtons: Record<string, { x: number; y: number; w: number; h: number }> } & ReturnType<StartScreenView['probe']> {
     const v = this.screen.view();
-    return { screenMode: v.mode, screenButtons: Object.fromEntries(v.buttons.map((b) => [b.id, b.hit])) };
+    return { screenMode: v.mode, screenButtons: Object.fromEntries(v.buttons.map((b) => [b.id, b.hit])), ...this.view.probe() };
   }
 
   /** The interface language chosen on the start screen. */

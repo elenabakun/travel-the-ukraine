@@ -527,6 +527,56 @@ for (let i = 0; i < 20; i++) {
 ok(deskFps >= 30 && reactionOk(keyTimes), `key: the wheel starts to turn within 100 ms, 20 times (${summary(keyTimes)}, page ${deskFps} fps)`);
 ok(noErrors(p), 'desktop: no console errors');
 await p.close();
+// 18 navigator: the maps, the warning line and the places the large map is not reachable from (navigator AC-02, AC-05, AC-06, AC-07, AC-10, AC-13)
+{
+  p = await open('?layout=desktop');
+  const start = await probe(p);
+  ok(start.cardMap && start.compactMap && start.cardMap.sig === start.compactMap.sig, 'navigator AC-03/AC-12: the route card and the compact map have the same shape');
+  ok(start.cardMap?.end === null, 'navigator AC-12: the route card has no player marker and no driven part');
+  ok(start.largeNavigator === false, 'navigator AC-10: the large map and its tabs are not reachable from the start screen');
+  await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
+  ok((await probe(p)).largeNavigator === false, 'navigator AC-10: nor during the run, until the window hosts it');
+  await p.keyboard.down('KeyW'); await sleep(3000);
+  const a = (await probe(p)).compactMap.end;
+  await sleep(3000);
+  const c = (await probe(p)).compactMap.end;
+  await p.keyboard.up('KeyW');
+  ok(a && c && Math.hypot(c.x - a.x, c.y - a.y) >= 1, `navigator AC-02: the driven end and the marker advance with the car (${JSON.stringify(a)} → ${JSON.stringify(c)})`);
+  ok(noErrors(p), 'navigator: no console errors in a run');
+  await p.close();
+
+  // the warning line at a set distance; the first terrible stretch of sosonka-hai is 2100–3300 m
+  const warning = async (q, settings) => {
+    const w = await open(q, { settings });
+    await w.keyboard.press('Enter'); await waitPhase(w, 'driving'); await sleep(400);
+    const s = await probe(w);
+    const good = noErrors(w);
+    await w.close();
+    return { text: s.warningText, shape: s.compactMap?.sig, good };
+  };
+  let r = await warning('?layout=desktop&distance=1800', { lang: 'uk' });
+  ok(r.text === '⚠ 300 м · дуже погана дорога', `navigator AC-06: 300 m before the stretch the line reads «⚠ 300 м · дуже погана дорога» (${JSON.stringify(r.text)})`);
+  const shapeUk = r.shape;
+  r = await warning('?layout=desktop&distance=1800', { lang: 'en' });
+  ok(r.text === '⚠ 300 m · very bad road', `navigator AC-06/AC-11: in English «⚠ 300 m · very bad road» (${JSON.stringify(r.text)}), same shape (${r.shape === shapeUk})`);
+  ok(r.shape === shapeUk, 'navigator AC-11: the shape does not change with the language');
+  r = await warning('?layout=desktop&distance=2051', { lang: 'uk' });
+  ok(r.text === '⚠ 50 м · дуже погана дорога', `navigator AC-06: 49 m ahead shows 50 (${JSON.stringify(r.text)})`);
+  r = await warning('?layout=desktop&distance=1500', { lang: 'uk' });
+  ok(r.text === '', `navigator AC-06: more than 500 m ahead shows nothing (${JSON.stringify(r.text)})`);
+  r = await warning('?layout=desktop&distance=2500', { lang: 'uk' });
+  ok(r.text === '', `navigator AC-07: inside the terrible stretch the line is empty (${JSON.stringify(r.text)})`);
+  r = await warning('?layout=desktop&distance=3400', { lang: 'uk' });
+  ok(r.text === '' && r.good, `navigator AC-07: after the stretch the line is empty and there is no error (${JSON.stringify(r.text)})`);
+
+  p = await open('?layout=desktop&navigator=1800');
+  ok((await probe(p)).largeNavigator === true && noErrors(p), 'navigator: the visual test seed shows the large map alone, with no console error');
+  await p.close();
+  p = await open('?layout=desktop&route=broken');
+  const failed = await probe(p);
+  ok(failed.cardMap === null && failed.compactMap === null && failed.warningText === '', 'navigator AC-14: a route that cannot be loaded draws no map and no warning');
+  await p.close();
+}
 await b.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

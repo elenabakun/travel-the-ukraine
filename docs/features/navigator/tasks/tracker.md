@@ -21,7 +21,7 @@
 | T11 | Host the compact map and the warning line on the dashboard and feed them the distance from the race scene | ui | Tech Lead | M | T2, T4, T7, T10 | done | COMMIT |
 | T12 | Draw the map in the start screen's route card | ui | Tech Lead | S | T10 | done | COMMIT |
 | T13 | Add LargeNavigatorView: the large map, the «Попереду» rows and the «Позначки» legend | ui | Tech Lead | M | T2, T7, T10 | done | COMMIT |
-| T14 | Add the scripted run and the visual checks V28 and V29 for the navigator | tests | Tech Lead | M | T11, T12, T13 | todo | — |
+| T14 | Add the scripted run and the visual checks V28 and V29 for the navigator | tests | Tech Lead | M | T11, T12, T13 | done | COMMIT |
 | T15 | Correct the documents the spec supersedes: the road word follows the damage-level zone | docs | Tech Lead | S | — | todo | — |
 
 **Total:** 15 tasks, ~13 person-days.

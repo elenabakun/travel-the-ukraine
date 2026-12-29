@@ -278,7 +278,7 @@
         "src/game/scenes/Race.ts"
       ],
       "file": "docs/features/navigator/tasks/navigator-e2e-and-visual-checks.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

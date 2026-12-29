@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadRoute } from './route-load';
+import { warningAhead } from './navigator';
+import { roadQualityWord } from './road-quality';
 import { buildRouteMap } from './route-map';
 import { FIXTURE_FILE, validRaw } from './route/route-fixture';
 import { SIM_STEP, initialDriveState, update } from './drive';
@@ -53,5 +55,39 @@ describe('loadRoute', () => {
     if (!a.ok || !b.ok) throw new Error('route');
     expect(b.map.path).not.toEqual(a.map.path);
     expect(b.map.zones).toEqual([{ level: 'terrible', f0: 0, f1: 1 }]);
+  });
+});
+
+describe('a changed zone moves the colours, the warning and the road word together (AC-05)', () => {
+  const load = (raw: ReturnType<typeof validRaw>) => {
+    const r = loadRoute(FIXTURE_FILE, raw);
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  };
+  const view = (r: ReturnType<typeof load>) => ({
+    colours: r.map.zones.map((z) => z.level),
+    warning: warningAhead(r.map.terrible, 200),
+    word: roadQualityWord(r.summary.zones, r.summary.lengthMetres),
+  });
+
+  it('follows the damage level of a zone', () => {
+    const base = view(load(validRaw()));
+    const better = validRaw();
+    better.damageZones[2].level = 'good';
+    const after = view(load(better));
+    expect(base.colours).toEqual(['good', 'average', 'terrible']);
+    expect(base.warning).toBe(300);
+    expect(base.word).toBe('soso');
+    expect(after.colours).toEqual(['good', 'average', 'good']);
+    expect(after.warning).toBeNull();
+    expect(after.word).toBe('good');
+  });
+
+  it('follows the distance range of a zone', () => {
+    const moved = validRaw();
+    moved.damageZones[1].to = 600;
+    moved.damageZones[2].from = 600;
+    expect(load(moved).map.terrible[0]!.from).toBe(600);
+    expect(warningAhead(load(moved).map.terrible, 200)).toBe(400);
   });
 });

@@ -224,6 +224,11 @@ export class StartScreenView {
     for (const [id, txt] of this.texts) if (!this.used.has(id)) txt.setVisible(false);
   }
 
+  /** What the route card's map draws, for the scripted browser run (`?probe=1`); read-only. */
+  probe(): { cardMap: ReturnType<RouteMapView['probe']> | null } {
+    return { cardMap: this.mapView?.probe() ?? null };
+  }
+
   /** The frame of the card's map in the window container's own coordinates. */
   private cardMapFrame(): Rect {
     const r = cardMapRect(contentBox(this.profile), this.profile === 'phone');

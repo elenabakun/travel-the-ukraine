@@ -6,7 +6,7 @@
 import type { GameObjects, Scene } from 'phaser';
 import { t, type Lang } from '../../content/i18n';
 import { clamp } from '../../core/math';
-import { pointAtFraction, slice, type Point } from '../../core/polyline';
+import { bounds as pathBounds0, pointAtFraction, slice, type Point } from '../../core/polyline';
 import type { RouteMap } from '../../core/route-map';
 import { hex, UI } from '../ui/palette';
 import { needsRedraw } from './model/driven-overlay';
@@ -39,6 +39,11 @@ const NAME_MAX = 22;
 /** A label may be this share of the frame width at the widest (a longer name is cut with «…»). */
 const LABEL_ROOM_SHARE = 0.22;
 const FONT = 'sans-serif';
+
+const pathBounds = (path: readonly Point[]): { minX: number; maxX: number; minY: number; maxY: number } => {
+  const { minX, maxX, minY, maxY } = pathBounds0(path);
+  return { minX, maxX, minY, maxY };
+};
 
 let views = 0;
 
@@ -171,6 +176,17 @@ export class RouteMapView {
           .setDepth(this.depth + 2)),
       );
     });
+  }
+
+  /**
+   * What the view draws, for the scripted browser run (`?probe=1`); read-only. `sig` is the path in the path's own proportions,
+   * so two views of one route give the same text whatever their size; `end` is the driven end last drawn, `warningText` is not here.
+   */
+  probe(): { sig: string; bounds: { minX: number; maxX: number; minY: number; maxY: number }; end: Point | null } {
+    const b = pathBounds(this.path);
+    const unit = b.maxX - b.minX > 0 ? b.maxX - b.minX : b.maxY - b.minY || 1;
+    const sig = this.path.map((p) => `${((p.x - b.minX) / unit).toFixed(3)},${((p.y - b.minY) / unit).toFixed(3)}`).join(';');
+    return { sig, bounds: b, end: this.lastEnd };
   }
 
   private join<T extends GameObjects.GameObject>(obj: T): T {

@@ -35,6 +35,8 @@ const NO_INPUT: RawInput = { left: false, right: false, gas: false, brake: false
 export class Race extends Scene {
   private state: DriveState = initialDriveState();
   private rest = 0;
+  /** The distance a run starts at: 0, or the visual test mode seed `?distance=`. */
+  private seedDistance = 0;
   private profile: LayoutProfile = 'desktop';
   private route: RouteLoad = { status: 'failed' };
   private computer!: OnBoardComputer;
@@ -60,7 +62,10 @@ export class Race extends Scene {
   }
 
   create(): void {
-    this.state = initialDriveState();
+    // Visual test mode: ?distance=<metres> starts the run that far along the route; nothing else uses it.
+    const seed = Number(new URLSearchParams(window.location.search).get('distance'));
+    this.seedDistance = Number.isFinite(seed) && seed > 0 ? seed : 0;
+    this.state = this.freshState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
     this.best = this.readBest();
@@ -114,6 +119,9 @@ export class Race extends Scene {
         engineStarted: this.engine.started(),
         engineLoopPlaying: this.mixer.engineLoopPlaying(),
         ...this.computer.probe(),
+        ...this.compact.probe(),
+        distance: this.state.distance,
+        largeNavigator: shown !== null,
         canvasW: this.scale.width,
       });
     }
@@ -163,13 +171,17 @@ export class Race extends Scene {
     this.resolver.release();
     this.mixer.stopAll();
     this.engine.reset();
-    this.state = initialDriveState();
+    this.state = this.freshState();
     this.rest = 0;
+  }
+
+  private freshState(): DriveState {
+    return { ...initialDriveState(), distance: this.seedDistance };
   }
 
   /** The shrink ended: a fresh state at zero speed with the wheel centred (AC-20). */
   protected beginRun(): void {
-    this.state = initialDriveState();
+    this.state = this.freshState();
     this.rest = 0;
     this.keyHint = createKeyHint(this.profile);
     this.best = this.readBest();

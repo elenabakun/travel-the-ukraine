@@ -79,6 +79,28 @@ async function driveRun(layout, size, seconds) {
   return problems;
 }
 
+// The compact map with the warning line at 300 m before the first terrible stretch (V28, V29): `?distance=` seeds the run.
+async function compactShot(layout, size, lang) {
+  const name = `compact-${layout}-${lang}`;
+  const problems = [];
+  const page = await browser.newPage();
+  page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`));
+  page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
+  await page.setViewport({ ...size, hasTouch: layout === 'phone' });
+  await page.evaluateOnNewDocument((v) => localStorage.setItem('travel.settings', JSON.stringify(v)), { lang });
+  await page.goto(`${url}?layout=${layout}&probe=1&distance=1800`, { waitUntil: 'load' });
+  await page.waitForSelector('canvas', { timeout: 10_000 });
+  await sleep(1500);
+  if (layout === 'phone') await page.touchscreen.tap(200, 335);
+  else await page.keyboard.press('Enter');
+  if (!(await waitPhase(page, 'driving'))) problems.push(`${name}: the run did not begin`);
+  await sleep(600);
+  await page.screenshot({ path: `shots/${name}.png` });
+  console.log(`shots/${name}.png (${problems.length} problem(s))`);
+  await page.close();
+  return problems;
+}
+
 try {
   mkdirSync('shots', { recursive: true });
   for (const s of shots) {
@@ -101,6 +123,7 @@ try {
   // CHROME_FLAGS adds browser flags (for example `--use-gl=egl --ignore-gpu-blocklist` on a machine with a GPU). DRIVE_SECONDS (default 30).
   const seconds = Number(process.env.DRIVE_SECONDS ?? 30);
   for (const [layout, size] of Object.entries(sizes)) errors.push(...(await driveRun(layout, size, seconds)));
+  for (const [layout, size] of Object.entries(sizes)) for (const lang of ['uk', 'en']) errors.push(...(await compactShot(layout, size, lang)));
 } finally {
   await browser.close();
   await server.close();
