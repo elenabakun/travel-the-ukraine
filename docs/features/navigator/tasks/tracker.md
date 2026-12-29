@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Add the polyline geometry: rotate, bounds, Ramer–Douglas–Peucker, cumulative lengths, point at a fraction | domain | Tech Lead | M | — | todo | — |
+| T1 | Add the polyline geometry: rotate, bounds, Ramer–Douglas–Peucker, cumulative lengths, point at a fraction | domain | Tech Lead | M | — | done | COMMIT |
 | T2 | Add the navigator rules: merged terrible stretches, the warning and the «Попереду» rows | domain | Tech Lead | M | — | todo | — |
 | T3 | Add buildRouteMap: chain the stretches into the simplified path with zone, village and field fractions | domain | Tech Lead | M | T1, T2 | todo | — |
 | T4 | Add DriveState.distance, integrated from the speed in the fixed step | domain | Tech Lead | S | — | todo | — |

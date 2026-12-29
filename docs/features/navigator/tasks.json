@@ -15,7 +15,7 @@
         "src/core/polyline.test.ts"
       ],
       "file": "docs/features/navigator/tasks/polyline-geometry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
