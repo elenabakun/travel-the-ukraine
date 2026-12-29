@@ -26,6 +26,15 @@ export interface MapStyle {
 /** A zone colour is drawn thinner than the base line at this share of its width (default value). */
 export const ZONE_WIDTH_RATIO = 0.75;
 
+/** The base line is the marking colour. */
+export const BASE_LINE_COLOUR = UI.marking;
+/** Village dots: the roof red of the palette's buildings group. */
+export const VILLAGE_DOT_COLOUR = 0xbf0000;
+/** Field patches alternate between these two (the palette's foliage and wheat). */
+export const PATCH_COLOURS: readonly number[] = [0x63b567, 0xffd82b];
+/** Opacity of a field patch, so the patches sit behind the line without competing with the road colours. */
+export const PATCH_ALPHA = 0.45;
+
 export const ZONE_COLOURS: Record<DamageLevel, number> = {
   good: UI.ok,
   average: UI.accent,

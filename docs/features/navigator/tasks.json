@@ -175,7 +175,7 @@
         "src/game/map/RouteMapView.ts"
       ],
       "file": "docs/features/navigator/tasks/route-map-view-fixed-layers.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
