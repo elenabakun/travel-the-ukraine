@@ -18,7 +18,6 @@ All menus of the game live in this window. There are no separate menu scenes.
 - **Window** — the on-board computer in the expanded state.
 - **Tab** — one of the window's three pages shown during a run: Navigator, Music, Settings.
 - **Run** — one drive from the start (A) to the finish (B) or to a wrecked car (0%).
-- **Segment** — a 100 m piece of the route, used to list the hazards by segment in the navigator (route-schema-draft AC-22).
 - **Default value** — a number to start with; it may be tuned without changing this spec.
 
 ## 1. Requirements
@@ -241,7 +240,9 @@ New keys, added to the string table of [`interior-ui.md`](interior-ui.md) §6.
 | `set.steering.low` / `.mid` / `.high` | низька / середня / висока | low / medium / high |
 | `set.reduceMotion` | Менше руху на екрані | Reduce motion |
 | `set.lang` | Мова | Language |
-| `nav.warnBad` | {m} м · дуже погана дорога | {m} m · very bad road |
+| `nav.warnBad` | ⚠ {m} м · дуже погана дорога | ⚠ {m} m · very bad road |
+| `nav.brokenRoad` | дуже погана дорога | very bad road |
+| `nav.metres` | {m} м | {m} m |
 | `nav.ahead` | Попереду | Ahead |
 | `nav.finish` | фініш, {to} | finish, {to} |
 | `nav.legend` | Позначки | Legend |
