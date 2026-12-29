@@ -152,7 +152,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 
 **Given** the start screen is open
 **When** the Player looks at the route card
-**Then** the card shows the same map shape as the navigator with the field patches of AC-08, without the player's dot and without a driven part, with the road coloured by the damage-level zones, the line «<from> → <to> · <length> км», and the road word «дорога: добра» («road: good») when terrible zones make up less than 15% of the route's length, «дорога: так собі» («road: so-so») when they make up less than 40%, and «дорога: дуже погана» («road: very bad») otherwise; these limits are default values
+**Then** the card shows the same map shape as the navigator with the field patches of AC-08, without the player's dot and without a driven part, with the road coloured by the damage-level zones, the names of the villages (on the desktop card the name of the start village may be left out when it finds no clear place), the line «<from> → <to> · <length> км», and the road word «дорога: добра» («road: good») when terrible zones make up less than 15% of the route's length, «дорога: так собі» («road: so-so») when they make up less than 40%, and «дорога: дуже погана» («road: very bad») otherwise; these limits are default values
 
 ### AC-13 (US-06) — happy path
 
@@ -172,7 +172,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 |---|---|---|
 | Repeatability of the map | 0 differences between 2 computations of the same route | automated test of the path computation |
 | Recomputation | the map's shape is computed 1 time per loaded route and 0 times per frame | automated test counting computations during a simulated run |
-| Fit | 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the names of the start and the finish villages at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen | automated test of the path's bounds |
+| Fit | 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the names of the start and the finish villages at their drawn size; on the desktop route card the start village's name may be left out) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen | automated test of the path's bounds |
 | Text fit | every text of the navigator fits its place in both languages, desktop and phone | visual check V29 |
 | Look | the compact map no worse than the reference images when this step ships, and the Navigator tab no worse than the reference images when the window ships | visual check V28 in the visual test mode |
 | Warning range | 500 m, rounded down to 50 m (default values, named constants with unit tests) | automated test of the warning rule |

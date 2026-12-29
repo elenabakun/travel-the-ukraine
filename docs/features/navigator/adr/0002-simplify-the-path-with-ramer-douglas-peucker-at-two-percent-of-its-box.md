@@ -22,7 +22,7 @@ The stretches are chained into a path in which a bent stretch turns the path by 
 - Spec §1: simplification happens once per route, in the path's own coordinates, never per frame and never in the frame's.
 - Spec AC-03 and §6 Repeatability: the same route gives the same path, with 0 differences.
 - Spec §8 default: a tolerance of 2% of the longer side of the path's own bounding box.
-- The start A and the finish B must stay where they are, because the path's A to B line is horizontal by construction and the labels А and Б sit on them.
+- The start A and the finish B must stay where they are, because the path's A to B line is horizontal by construction and the names of the start and the finish villages are placed at them.
 - Zone and village places use the fraction of the simplified path's own length, so the simplified path has to be a plain polyline with cumulative lengths.
 
 ## Considered options

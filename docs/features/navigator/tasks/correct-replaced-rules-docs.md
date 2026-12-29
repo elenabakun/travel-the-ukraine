@@ -9,8 +9,8 @@ files_hint: ["docs/onboard-computer.md", "docs/features/navigator/sad.md", "docs
 owner: "Tech Lead"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — Correct the documents that still describe the replaced rules; record the F1 exception (F13, F1)

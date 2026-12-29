@@ -18,7 +18,7 @@ target_surfaces: [web-frontend]  # one surface: a static client-side browser gam
 **Top-3 quality goals (1-liners; full scenarios in §10):**
 
 1. **The same map for the same route, from the description alone** — the shape is computed 1 time per loaded route, never per frame, with 0 differences between two computations; a second route needs 0 code changes (spec AC-03, AC-13, §6 Repeatability and Recomputation).
-2. **Everything fits its frame, in both languages** — the whole path with its stroke, the marker and the labels А and Б lie inside the compact map, the large map and the route card; every text fits (spec AC-01, AC-08, AC-12, §6 Fit and Text fit).
+2. **Everything fits its frame, in both languages** — the whole path with its stroke, the marker and the names of the start and the finish villages lie inside the compact map, the large map and the route card; every text fits (spec AC-01, AC-08, AC-12, §6 Fit and Text fit).
 3. **A map that does not slow the drive and looks like the references** — the map adds no more drawing cost per frame than a short overlay, so the project's ≥ 30 frames per second on a mid-range phone holds; the compact map is no worse than the reference images (spec §6 Look; control-panel spec §6).
 
 **Stakeholders.**
@@ -130,7 +130,7 @@ src/
 └── game/
     ├── map/
     │   ├── model/map-fit.ts           new  one scale for both directions, offset, insets for stroke, marker, labels
-    │   ├── model/map-labels.ts        new  places of А, Б and village names; ellipsis cut; later overlapping label dropped
+    │   ├── model/map-labels.ts        new  places of the village names, the start and the finish first; ellipsis cut; later overlapping label dropped
     │   ├── model/field-patches.ts     new  patch shapes beside the path, by side, along the zone's fractions, never over the line
     │   ├── model/map-style.ts         new  the three modes: widths, features on or off, colours from the palette
     │   ├── model/driven-overlay.ts    new  when the overlay must be redrawn (the driven end moved by 1 px or more)
@@ -351,7 +351,7 @@ ADR files live under `docs/features/navigator/adr/NNNN-<title>.md`.
 
 **QG-2. Everything fits its frame, in both languages**
 - **When:** a route is shown on the compact map, the large map or the route card, at 1600×900 and 1688×780, in Ukrainian and in English.
-- **Then:** 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the labels А and Б at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen; every text of the navigator fits its place in both languages, desktop and phone.
+- **Then:** 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the names of the start and the finish villages at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen (on the desktop route card the start village's name may be left out when it finds no clear place); every text of the navigator fits its place in both languages, desktop and phone.
 - **How verify:** a Vitest test of the fitted path's bounds for the first route and for folded and very long test routes, with the marker at 0, 0.5 and 1 of the path and the labels at their drawn size; visual check V29 with `npm run shots` (spec §6 Fit, Text fit).
 
 **QG-3. A map that does not slow the drive and looks like the references**

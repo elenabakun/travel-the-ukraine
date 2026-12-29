@@ -140,7 +140,7 @@ Inside the compact screen, top to bottom (share of the screen height):
 
 ### 6.5 Navigator tab (expanded)
 
-- **Left, 62% of the width:** the large map — field patches, the route with road quality colours, villages with names, А and Б, the driven part, the player's dot and the best-run ring.
+- **Left, 62% of the width:** the large map — field patches, the route with road quality colours, villages with names (the start and the finish are villages, named like the others), the driven part, the player's dot and the best-run ring.
 - **Right, «Попереду»:** up to three rows, nearest first, each with an icon, the distance and a caption: the next broken road («дуже погана дорога»), the next village (its name), the finish («фініш, {to}»).
 - **Below, «Позначки»:** the legend of the three quality colours and of the ring («де ти був у рекордному заїзді»).
 
