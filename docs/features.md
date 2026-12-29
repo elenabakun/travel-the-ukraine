@@ -13,7 +13,7 @@ States: **shipped** (merged, changelog written; the date is the day it shipped) 
 | `navigator` | the compact and the large route map | designed |
 | `scene-backdrop` | the road scene without objects: the road, the ground, the sky | designed |
 | `object` | what an object is; the parent of the three kinds below | specified |
-| `hazards` | holes, humps and other things that damage the car | idea |
+| `hazards` | the holes and humps in the road: their damage facts and scale | specified |
 | `off-road` | objects beside the road | idea |
 | `vehicle` | other vehicles on the road; built last | idea |
 | `scene-objects` | drawing the objects, and placing them along the route in the route file (the remainder of `route-schema-draft`) | idea |
