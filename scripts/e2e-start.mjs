@@ -538,6 +538,23 @@ await p.close();
   ok(d.villages > d.driven && d.driven > d.base && d.marker > d.villages, `navigator AC-01b: the village dots are drawn over the driven part, the marker last (${JSON.stringify(d)})`);
   ok(['Сосонка', 'Вербівка', 'Гай'].every((n) => start.compactMap.labels.includes(n)), `navigator AC-01/AC-01b: the compact map names the start, the middle and the finish villages (${JSON.stringify(start.compactMap.labels)})`);
   ok(start.cardMap.labels.includes('Гай') && start.cardMap.labels.includes('Вербівка'), `navigator AC-12: the route card names its villages (${JSON.stringify(start.cardMap.labels)})`);
+  // what the baked layers hold: the road colours by zone, the same width for every zone, the field patches on the card and the large map only
+  const GOOD = 0x45af56, AVERAGE = 0xffd82b, TERRIBLE = 0xed0008, ROUTE_ORDER = [GOOD, AVERAGE, TERRIBLE, AVERAGE, GOOD];
+  const zoneColours = (m) => JSON.stringify(m.drawn.zones.map((z) => z.colour));
+  const sameWidth = (m) => m.drawn.zones.length > 0 && m.drawn.zones.every((z) => z.width === m.drawn.zones[0].width && z.width > 0);
+  ok(zoneColours(start.compactMap) === JSON.stringify(ROUTE_ORDER) && zoneColours(start.cardMap) === zoneColours(start.compactMap), `navigator AC-04: the zones are drawn green, yellow, red, yellow, green in route order on the compact map and the card (${zoneColours(start.compactMap)})`);
+  ok(sameWidth(start.compactMap) && sameWidth(start.cardMap), 'navigator AC-04: every zone is drawn with one width on each map');
+  ok(start.cardMap.drawn.patches > 0 && start.compactMap.drawn.patches === 0, `navigator AC-12: the route card has field patches, the compact map has none (${start.cardMap.drawn.patches} / ${start.compactMap.drawn.patches})`);
+  // a language switch with the maps on the screen changes the names and the line at once, never the shape
+  await p.close();
+  p = await open('?layout=desktop');
+  await px(p, 1030, 727); await sleep(400); // ENG segment (a click moves the focus, so this page is not used to start the run)
+  const eng = await probe(p);
+  ok(['Sosonka', 'Verbivka', 'Hai'].every((n) => eng.compactMap.labels.includes(n)) && eng.cardMap.labels.includes('Hai'), `navigator AC-11: on the switch to English the compact map and the card show the English names (${JSON.stringify(eng.compactMap.labels)} / ${JSON.stringify(eng.cardMap.labels)})`);
+  ok(eng.cardMap.sig === start.cardMap.sig && eng.compactMap.sig === start.compactMap.sig, 'navigator AC-11: the switch leaves the shapes as they were');
+  ok(eng.cardTexts.route !== start.cardTexts.route && !/[А-Яа-яІіЇїЄє]/.test(eng.cardTexts.route), `navigator AC-11: the card line changes language at once (${JSON.stringify(eng.cardTexts.route)})`);
+  await p.close();
+  p = await open('?layout=desktop');
   await p.keyboard.press('Enter'); await waitPhase(p, 'driving');
   ok((await probe(p)).largeNavigator === null, 'navigator AC-10: nor during the run: there is no large navigator until the window hosts it');
   await p.keyboard.down('KeyW'); await sleep(3000);
@@ -604,6 +621,14 @@ await p.close();
   ok(r.text === '⚠ 300 м · дуже погана дорога', `navigator AC-05/AC-13: the warning follows the second route's zones (${JSON.stringify(r.text)})`);
   r = await warning('?layout=desktop&route=second&distance=1000', { lang: 'uk' });
   ok(r.text === '⚠ 100 м · дуже погана дорога', `navigator AC-05/AC-07: after the average village zone the next terrible zone is 100 m ahead (${JSON.stringify(r.text)})`);
+
+  p = await open('?layout=desktop&route=second&navigator=0');
+  const largeSecond = (await probe(p)).largeNavigator;
+  ok(largeSecond !== null && ['Яр', 'Дуб'].every((n) => largeSecond.map.labels.includes(n)), `navigator AC-13: the large map of the second route names its own villages (${JSON.stringify(largeSecond?.map.labels)})`);
+  ok(largeSecond !== null && largeSecond.map.sig === second.compactMap.sig && largeSecond.map.sig !== firstRoute.cardMap.sig, 'navigator AC-13: the large map has the second route\'s shape');
+  ok(largeSecond !== null && JSON.stringify(largeSecond.rows[0]) === JSON.stringify(['300 м', 'дуже погана дорога']) && largeSecond.map.drawn.patches > 0, `navigator AC-08/AC-13: its first row is the second route's own terrible stretch and its patches are drawn (${JSON.stringify(largeSecond?.rows[0])})`);
+  ok(noErrors(p), 'navigator AC-13: no console error on the large map of the second route');
+  await p.close();
 
   p = await open('?layout=desktop&route=broken');
   const failed = await probe(p);

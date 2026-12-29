@@ -75,6 +75,8 @@ export class RouteMapView {
   private labels: GameObjects.Text[] = [];
   private lastEnd: Point | null = null;
   private lastLang: Lang | null = null;
+  /** How many field patches the baked texture holds. */
+  private patchCount = 0;
 
   /**
    * `container` is given when the map is part of a window that moves as one: the frame is then in the container's own
@@ -173,12 +175,15 @@ export class RouteMapView {
     depths: { base: number; driven: number; villages: number; marker: number };
     /** The names placed now, by text. */
     labels: string[];
+    /** What the baked layers hold: the road colour and width of each zone, and the number of field patches. */
+    drawn: { zones: { level: string; colour: number; width: number }[]; patches: number };
   } {
     const b = pathBounds(this.path);
     const unit = b.maxX - b.minX > 0 ? b.maxX - b.minX : b.maxY - b.minY || 1;
     const sig = this.path.map((p) => `${((p.x - b.minX) / unit).toFixed(3)},${((p.y - b.minY) / unit).toFixed(3)}`).join(';');
     const depths = { base: this.image.depth, driven: this.overlay.depth, villages: this.dots.depth, marker: this.markerDot.depth };
-    return { sig, bounds: b, end: this.lastEnd, depths, labels: this.labels.map((l) => l.text) };
+    const zones = this.map.zones.map((z) => ({ level: z.level, colour: ZONE_COLOURS[z.level], width: this.style.zoneWidth }));
+    return { sig, bounds: b, end: this.lastEnd, depths, labels: this.labels.map((l) => l.text), drawn: { zones, patches: this.patchCount } };
   }
 
   private join<T extends GameObjects.GameObject>(obj: T): T {
@@ -223,6 +228,7 @@ export class RouteMapView {
         gap: style.baseWidth * PATCH_GAP_WIDTHS,
         depth: style.baseWidth * PATCH_DEPTH_WIDTHS,
       });
+      this.patchCount = patches.length;
       patches.forEach((patch, i) => {
         g.fillStyle(PATCH_COLOURS[i % PATCH_COLOURS.length]!, PATCH_ALPHA);
         g.beginPath();

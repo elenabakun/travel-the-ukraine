@@ -441,6 +441,64 @@
       ],
       "file": "docs/features/navigator/tasks/correct-replaced-rules-docs.md",
       "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Count the map builds with a module-level spy (F14)",
+      "layer": "domain",
+      "deps": [
+        "T17"
+      ],
+      "acs": [],
+      "dod": "a direct buildRouteMap call inside the simulated run fails the Recomputation test",
+      "files_hint": [
+        "src/core/route-load.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/count-builds-module-spy.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Drop the label kind and the frame alias; correct the А/Б, hazards and empty-panel wording (F18–F21)",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-01b",
+        "AC-05",
+        "AC-12"
+      ],
+      "dod": "no А/Б end labels in interior-ui.md, no hazards in onboard-computer.md §start screen, no stale comments, no one-value kind field",
+      "files_hint": [
+        "docs/interior-ui.md",
+        "docs/onboard-computer.md",
+        "src/game/onboard/CompactScreenView.ts",
+        "src/game/map/model/map-labels.ts",
+        "src/game/onboard/StartScreenView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/round-2-cleanup.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Probe the drawn colours, widths and patches; check a live language switch and the second route's large map (F17)",
+      "layer": "tests",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "probe() reports zone colours, widths and the patch count; the scripted run switches language with the maps on screen and opens ?route=second&navigator=0",
+      "files_hint": [
+        "src/game/map/RouteMapView.ts",
+        "scripts/e2e-start.mjs"
+      ],
+      "file": "docs/features/navigator/tasks/probe-drawn-checks.md",
+      "status": "done"
     }
   ]
 }

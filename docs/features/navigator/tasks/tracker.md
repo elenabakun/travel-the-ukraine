@@ -30,5 +30,8 @@
 | T20 | Draw village dots above the driven line; the large view reads map.terrible (F3, F11) | ui | Tech Lead | M | T10, T13 | done | COMMIT |
 | T21 | Make the scripted run and the component-level checks real (F4, F7, F9) | tests | Tech Lead | M | T19, T20 | done | COMMIT |
 | T22 | Correct the documents that still describe the replaced rules; record the F1 exception (F13, F1) | docs | Tech Lead | S | — | done | COMMIT |
+| T23 | Count the map builds with a module-level spy (F14) | domain | Tech Lead | S | T17 | done | COMMIT |
+| T24 | Drop the label kind and the frame alias; correct the wording (F18–F21) | docs | Tech Lead | S | — | done | COMMIT |
+| T25 | Probe the drawn colours, widths and patches; live language switch; second route's large map (F17) | tests | Tech Lead | M | T21 | done | COMMIT |
 
-**Total:** 22 tasks (T1–T15 the feature, T16–T22 the fixes of review-2026-12-29).
+**Total:** 25 tasks (T1–T15 the feature, T16–T22 the fixes of review-2026-12-29, T23–T25 the fixes of round 2).
