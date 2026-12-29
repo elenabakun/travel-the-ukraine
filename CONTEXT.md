@@ -1,6 +1,6 @@
 ---
 status: Living
-updated_at: "2026-12-20"
+updated_at: "2026-12-29"
 ---
 
 # Domain Context — travel (Travel the Ukraine)
@@ -25,17 +25,19 @@ updated_at: "2026-12-20"
 - Full brake — the brake held for 0.5 s or longer at 30 km/h or more: the braking grows and the car is at a full stop exactly 1 s later, when the `brake-scrub` sound ends. NOT a short press, which only drops the speed. Rules: `docs/engine-and-braking.md` §2.
 - Ground block — a piece of the ground beside the road on one side, with a distance range and a crop or ground kind that decides its ground texture and far colour; the blocks of a field zone make its patchwork. NOT a landscape zone, which sets only the kind, and NOT an object; plants and trees stand on a block.
 - Ground line — for a distance along the route, the highest line on the screen that the nearer ground already covers; anything farther and lower than it is hidden behind a crest. NOT the horizon.
+- Group — a set of object kinds of one sort, such as trees or buildings (the `kind` field of `public/assets/sprites.json`). NOT an object kind, which is a single entry with its own picture.
 - Hazard — a pothole or a hump lying in the road, with a type and a position. NOT a roadside object; hazards sit in the road and roadside objects stand beside it.
 - Hit — the moment the solid part of an object and the solid part of the car overlap; it carries the object, the overlap share and the car's speed. NOT a near miss, where only the image rectangles overlap.
 - Image rectangle — the full rectangular area of an object's picture in pixels, transparent corners included, used to place and size the picture and for a quick first check. NOT the outline; a hit is never decided by the rectangle alone.
 - Landscape zone — a part of the route, on the left or the right side of the road, with one landscape kind (field, forest, village, avenue of trees or roadside rows) over a distance range. The village zones are the settlements. NOT a damage-level zone, which sets the state of the road surface, and NOT a single object; a landscape zone stands for many.
 - Object — anything in the game world that has its own picture: a hole or hump in the road, a roadside object, a vehicle. NOT a road-surface mark (patch, broken edge, marking) or a ground texture, which have no picture of their own.
-- Object list — the one list of every kind of object the game knows, each with its picture, size in metres, solidity, damage rating, outline, contact effects (named by the group specifications) and whether the route version covers it. NOT the route detail, which lists the objects of one route.
+- Object kind — one entry of the object list, with one picture, such as `house2`. NOT a group, which gathers several object kinds.
+- Object list — the one list of every object kind the game knows, each with its names in both languages, picture, size in metres, ground point, lying-flat mark, static or dynamic, solidity, damage rating, outline and whether the route version covers it. NOT the route detail, which lists the objects of one route.
 - On-board computer — the centre screen of the car's dashboard, which shows the navigator while the car drives and grows into the window for every menu. NOT a separate menu scene; the game has none.
 - Outline — the real shape of an object, made from the opaque pixels of its picture. NOT the image rectangle.
 - Overlap share — how far the solid part of an object and the solid part of the car overlap in a hit, from a graze to a full overlap. NOT the speed difference.
 - Pause window — the start screen in its pause mode: the same content with the main button «ПОЇХАЛИ ДАЛІ!» and a smaller «Почати знову». NOT a separate screen with its own content.
-- Place — where an object is: its distance along the route and its offset sideways from the road centre; the route map and the scene are both drawn from it. NOT a position on the screen, which the scene works out from the place.
+- Place — where an object is: its distance along the route and its offset sideways from the road centre; the scene is drawn from it, and the route map shows no single objects. NOT a position on the screen, which the scene works out from the place.
 - Player — the person who plays the game on a desktop or a phone in landscape. NOT the car or its driver in the picture; the player controls the car from the driver's seat.
 - Route author — the person who writes and checks a route's files. NOT the player; the author never plays through the route's checks.
 - Route card — the part of the start screen that shows the route map, its length, the best time and the overall road quality word. NOT the navigator, which is shown during a run.
