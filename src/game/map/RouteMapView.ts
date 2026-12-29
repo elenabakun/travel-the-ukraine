@@ -67,6 +67,7 @@ export class RouteMapView {
   protected readonly scene: Scene;
   protected readonly map: RouteMap;
   protected readonly depth: number;
+  private readonly container: GameObjects.Container | null;
   private readonly textureKey: string;
   private readonly image: GameObjects.Image;
   private readonly overlay: GameObjects.Graphics;
@@ -75,8 +76,13 @@ export class RouteMapView {
   private lastEnd: Point | null = null;
   private lastLang: Lang | null = null;
 
-  constructor(scene: Scene, frame: Frame, mode: MapMode, map: RouteMap, depth: number) {
+  /**
+   * `container` is given when the map is part of a window that moves as one: the frame is then in the container's own
+   * coordinates and every object of the view joins the container (the draw order is the order of creation).
+   */
+  constructor(scene: Scene, frame: Frame, mode: MapMode, map: RouteMap, depth: number, container?: GameObjects.Container) {
     this.scene = scene;
+    this.container = container ?? null;
     this.frame = frame;
     this.style = MAP_STYLES[mode];
     this.map = map;
@@ -86,13 +92,9 @@ export class RouteMapView {
     this.path = map.path.map((p) => toFrame(this.fit, p));
     this.textureKey = `route-map-${mode}-${++views}`;
     this.bake();
-    this.image = scene.add
-      .image(frame.x, frame.y, this.textureKey)
-      .setOrigin(0, 0)
-      .setScale(1 / BAKE_SCALE)
-      .setDepth(depth);
-    this.overlay = scene.add.graphics().setDepth(depth + 1);
-    this.car = this.style.marker === 'car' ? scene.add.image(0, 0, 'map-car').setDepth(depth + 3).setVisible(false) : null;
+    this.image = this.join(scene.add.image(frame.x, frame.y, this.textureKey).setOrigin(0, 0).setScale(1 / BAKE_SCALE).setDepth(depth));
+    this.overlay = this.join(scene.add.graphics().setDepth(depth + 1));
+    this.car = this.style.marker === 'car' ? this.join(scene.add.image(0, 0, 'map-car').setDepth(depth + 3).setVisible(false)) : null;
   }
 
   /**
@@ -158,7 +160,7 @@ export class RouteMapView {
       if (!label.visible) return;
       const req = requests[i]!;
       this.labels.push(
-        this.scene.add
+        this.join(this.scene.add
           .text(label.x, label.y, label.text, {
             fontFamily: FONT,
             fontStyle: 'bold',
@@ -166,9 +168,14 @@ export class RouteMapView {
             color: hex(UI.paper),
           })
           .setOrigin(0.5, 0.5)
-          .setDepth(this.depth + 2),
+          .setDepth(this.depth + 2)),
       );
     });
+  }
+
+  private join<T extends GameObjects.GameObject>(obj: T): T {
+    this.container?.add(obj);
+    return obj;
   }
 
   /** The scene point at the fraction f (0…1) of the path's own length. */

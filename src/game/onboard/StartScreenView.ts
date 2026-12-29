@@ -3,6 +3,8 @@
 
 import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
+import type { RouteMap } from '../../core/route-map';
+import { RouteMapView } from '../map/RouteMapView';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
 import { hex, ROAD_WORD_DOT, ROAD_WORD_TEXT, UI } from '../ui/palette';
@@ -39,6 +41,15 @@ interface TextOpts {
   wrapWidth?: number;
 }
 
+/** The map's place inside the route card, in screen pixels. */
+function cardMapRect(c: Rect, ph: boolean): Rect {
+  const cx = c.x + c.w * 0.04;
+  const cy = c.y + c.h * 0.29;
+  const cw = c.w * (ph ? 0.5 : 0.48);
+  const ch = c.h * (ph ? 0.4 : 0.44);
+  return { x: cx + cw * 0.05, y: cy + ch * 0.07, w: cw * 0.9, h: ch * 0.6 };
+}
+
 export class StartScreenView {
   private readonly dim: GameObjects.Rectangle;
   private readonly root: GameObjects.Container;
@@ -47,11 +58,14 @@ export class StartScreenView {
   private readonly used = new Set<string>();
   private readonly win: Rect;
   private readonly keyHint: Record<'uk' | 'en', GameObjects.Image>;
+  private readonly mapView: RouteMapView | null;
 
   constructor(
     private readonly scene: Scene,
     private readonly screen: StartScreen,
     private readonly profile: LayoutProfile,
+    /** The route map of a loaded route; null when the route could not be loaded (no map is drawn). */
+    map: RouteMap | null,
     /** A press on the main button of the pause mode has been released: the gesture that starts a suspended audio context again (AC-22, R6). */
     private readonly onRelease: () => void = () => undefined,
   ) {
@@ -66,6 +80,7 @@ export class StartScreenView {
       return img;
     };
     this.keyHint = { uk: hint('uk'), en: hint('en') };
+    this.mapView = map === null ? null : new RouteMapView(scene, this.cardMapFrame(), 'card', map, 0, this.root);
     this.enableInput();
     this.redraw();
   }
@@ -209,6 +224,12 @@ export class StartScreenView {
     for (const [id, txt] of this.texts) if (!this.used.has(id)) txt.setVisible(false);
   }
 
+  /** The frame of the card's map in the window container's own coordinates. */
+  private cardMapFrame(): Rect {
+    const r = cardMapRect(contentBox(this.profile), this.profile === 'phone');
+    return { x: r.x - this.win.x, y: r.y - this.win.y, w: r.w, h: r.h };
+  }
+
   private drawCard(v: StartView, c: Rect, ph: boolean, L: (r: Rect) => Rect): void {
     const g = this.g;
     const cx = c.x + c.w * 0.04;
@@ -218,8 +239,9 @@ export class StartScreenView {
     const card = L({ x: cx, y: cy, w: cw, h: ch });
     g.fillStyle(shade(UI.screen, 1.25), 1).fillRoundedRect(card.x, card.y, card.w, card.h, 18);
     g.lineStyle(2, shade(UI.marking, 0.5), 1).strokeRoundedRect(card.x, card.y, card.w, card.h, 18);
-    const map = L({ x: cx + cw * 0.05, y: cy + ch * 0.07, w: cw * 0.9, h: ch * 0.6 });
+    const map = L(cardMapRect(c, ph));
     g.fillStyle(UI.map, 1).fillRoundedRect(map.x, map.y, map.w, map.h, 10);
+    this.mapView?.update({ distance: 0, lang: v.lang });
     this.label('route', v.routeLine ?? '', cx + cw * 0.05, cy + ch * 0.79, { size: ch * 0.09, color: UI.paper, bold: true, align: 'left', maxWidth: cw * 0.9 });
     this.label('best', v.bestLine ?? '', cx + cw * 0.05, cy + ch * 0.92, { size: ch * 0.075, color: UI.accent, bold: true, align: 'left', maxWidth: cw * 0.45 });
     if (v.roadWord) {

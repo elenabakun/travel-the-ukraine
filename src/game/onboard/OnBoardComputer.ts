@@ -59,7 +59,7 @@ export class OnBoardComputer {
       profile,
     );
     this.screen = screen;
-    this.view = new StartScreenView(scene, screen, profile, hooks.onRelease);
+    this.view = new StartScreenView(scene, screen, profile, route.status === 'ready' ? route.map : null, hooks.onRelease);
     // No page-lifecycle listeners here: the race scene registers them once and feeds the machine (ADR-0002).
   }
 
