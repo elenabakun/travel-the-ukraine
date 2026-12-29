@@ -6,6 +6,7 @@ import { createEngineStart } from '../audio/model/engine-start';
 import { Scene } from 'phaser';
 import { bestTimeFor } from '../../core/best-time';
 import { initialDriveState, SIM_STEP, update, type DriveState } from '../../core/drive';
+import { warningAhead } from '../../core/navigator';
 import { advance, FRAME_CAP } from '../../core/stepper';
 import { storage } from '../storage/browser-storage';
 import { CompactScreenView } from '../onboard/CompactScreenView';
@@ -64,7 +65,7 @@ export class Race extends Scene {
     this.interior = new InteriorView(this, this.profile);
     const layout = this.interior.layout;
     this.gauges = new Gauges(this, layout.cluster);
-    this.compact = new CompactScreenView(this, layout.centreScreen, () => this.onComputerTap());
+    this.compact = new CompactScreenView(this, layout.centreScreen, this.route.status === 'ready' ? this.route.map : null, () => this.onComputerTap());
     this.keyboard = new KeyboardInput();
     this.touch = this.profile === 'phone' ? new TouchInput(this) : null;
     this.mixer = new CarMixer(this, carSoundSets(this.cache.json.get('sounds') as Parameters<typeof carSoundSets>[0]));
@@ -203,6 +204,13 @@ export class Race extends Scene {
     const lang = this.computer.language();
     this.interior.update({ lang, wheel: this.state.wheel, hintAlpha: this.keyHint.alpha(), pressed });
     this.gauges.update(this.state.speed, lang);
-    this.compact.update({ lang, runSeconds: this.state.runSeconds, bestSeconds: this.best });
+    const map = this.route.status === 'ready' ? this.route.map : null;
+    this.compact.update({
+      lang,
+      runSeconds: this.state.runSeconds,
+      bestSeconds: this.best,
+      distance: this.state.distance,
+      warning: map === null ? null : warningAhead(map.terrible, this.state.distance),
+    });
   }
 }
