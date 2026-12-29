@@ -19,7 +19,7 @@ A player opens a link on a desktop or a phone, drives one Ukrainian route from A
 | `scene-backdrop` | [`docs/features/scene-backdrop/spec.md`](features/scene-backdrop/spec.md); `docs/scene-rules.md` Parts 1–2 | M | spec'd |
 | `object` | [`docs/features/object/spec.md`](features/object/spec.md); `docs/game-design.md` §1 | M | spec'd |
 | `scene-objects` → see [Not yet specified](#not-yet-specified) | [`docs/features/route-schema-draft/spec.md`](features/route-schema-draft/spec.md); [`docs/features/scene-backdrop/sad.md`](features/scene-backdrop/sad.md) | fog | idea |
-| `hazards` → see [Not yet specified](#not-yet-specified) | `docs/idea-brief.md` §2; `docs/game-design.md` §1; `docs/scene-rules.md` Part 3 | fog | idea |
+| `hazards` | [`docs/features/hazards/spec.md`](features/hazards/spec.md); `docs/game-design.md` §1 | S | spec'd |
 | `off-road` → see [Not yet specified](#not-yet-specified) | `docs/game-design.md` §1; `docs/scene-rules.md` Part 3 | fog | idea |
 | `vehicle` → see [Not yet specified](#not-yet-specified) | `docs/game-design.md` §1; [`docs/features/object/spec.md`](features/object/spec.md) | fog | idea |
 | `collision` → see [Not yet specified](#not-yet-specified) | `docs/game-design.md` §1 | fog | idea |
@@ -33,7 +33,6 @@ A player opens a link on a desktop or a phone, drives one Ukrainian route from A
 | Area | What we'd have to learn | Blocks | How it gets sharpened |
 |---|---|:---:|---|
 | `scene-objects` | how objects are drawn on the ground blocks, and how they are written into the route file (the rest of `route-schema-draft`) | `hazards`, `off-road`, `vehicle` may wait for it (not decided) | a spec after `scene-backdrop` and `object` |
-| `hazards` | which holes and humps exist and what each costs the car | — | a spec after `object` |
 | `off-road` | which roadside objects are solid and what leaving the road does to the car; covers both plants (which may rarely be on the road) and buildings (`object` spec §3) | — | a spec after `object` |
 | `vehicle` | how vehicles move, and what is special about their collisions; built last | — | a spec after `object` |
 | `collision` | what exactly happens on a hit (damage, stopping, where the car stands afterwards) | `failure` | a spec after `object` |
