@@ -34,7 +34,7 @@ updated_at: "2026-12-29"
 - Light part — the part of a solid part that hits more weakly than the hard part: the branches and roots of a tree. NOT a transparent area, which is never hit; how much weaker it is belongs to `collision`.
 - Object — anything in the game world that has its own picture: a hole or hump in the road, a roadside object, a vehicle. NOT a road-surface mark (patch, broken edge, marking) or a ground texture, which have no picture of their own.
 - Object kind — one entry of the object list, with one picture, such as `house2`. NOT a group, which gathers several object kinds.
-- Object list — the one list of every object kind the game knows, each with its names in both languages, group, picture, size in metres, ground point, lying-flat mark, static or dynamic, solidity, damage rating, outline and whether the route version covers it. NOT the route detail, which lists the objects of one route.
+- Object list — the one list of every object kind the game knows, each with its names in both languages, group, picture, size in metres, ground point, lying-flat mark, static or dynamic, solidity, damage rating, for a hazard its least damage, size class and flyable mark, outline and whether the route version covers it. NOT the route detail, which lists the objects of one route.
 - On-board computer — the centre screen of the car's dashboard, which shows the navigator while the car drives and grows into the window for every menu. NOT a separate menu scene; the game has none.
 - Outline — the real shape of an object, made from the opaque pixels of its picture. NOT the image rectangle.
 - Overlap share — how far the solid part of an object and the solid part of the car overlap in a hit, from a graze to a full overlap. NOT the speed difference.
@@ -60,3 +60,7 @@ updated_at: "2026-12-29"
 - Stretch — a piece of road with its own length, bend and climb or drop. Curved or hilly stretches are 80 to 180 m long by default; a straight may be longer, but a run of consecutive straight-and-flat stretches is limited in total length (200 m by default). NOT a zone, which is a distance range with one damage level or one landscape kind.
 - Texture — the look of a flat surface, such as asphalt, sand or grass, made from a seamless tile with no place of its own and no height. NOT an object; the car never hits a texture.
 - Window — the on-board computer in the expanded state; while it is open the game is paused. NOT the browser window.
+- Least damage — a number from 0 to the damage rating, stored for a hazard: the harm it does to the car even when passed at a crawl, where 0 means a slow driver passes unharmed. NOT the damage rating, which is the worst the hazard can do.
+- Flyable hazard — a small pothole that the car can fly over at very high speed with little or no damage; a hump is never flyable. NOT a passable object such as grass, which does no harm at any speed.
+- Size class — whether a hazard kind is small or big, a fact of the kind that a scale does not change. NOT the width in metres of the picture or of a placed hazard.
+- Scale — how many times larger or smaller than its painted size a hazard is placed in a route, from 0.5 to 1.5, where 1 is the painted size; its damage rating and least damage grow in proportion and never exceed 100. NOT the drawing size, which shrinks with distance.
