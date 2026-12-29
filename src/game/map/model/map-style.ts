@@ -20,7 +20,6 @@ export interface MapStyle {
   marker: MarkerKind;
   drivenPart: boolean;
   villageNames: boolean;
-  endLabels: boolean;
 }
 
 /** A zone colour is drawn thinner than the base line at this share of its width (default value). */
@@ -48,7 +47,6 @@ function style(mode: MapMode, baseWidth: number, features: Pick<MapStyle, 'field
     zoneWidth: baseWidth * ZONE_WIDTH_RATIO,
     drivenWidth: baseWidth,
     villageNames: true,
-    endLabels: true,
     ...features,
   };
 }

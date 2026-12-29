@@ -1,5 +1,5 @@
 // Fitting the finished path into a frame: one scale for both directions, so proportions are kept (spec §1).
-// The insets keep the stroke, the player's marker and the labels А and Б inside the frame (spec §6 Fit).
+// The insets keep the stroke, the player's marker and the names of the start and the finish inside the frame (spec §6 Fit).
 
 import { bounds, type Point } from '../../../core/polyline';
 import type { MapStyle } from './map-style';
@@ -28,14 +28,15 @@ export interface Fit {
 export const CAR_MARKER_RADIUS = 18;
 /** The marker dot of the large map is this many times the line width across. */
 export const DOT_MARKER_WIDTHS = 1.9;
-const LABEL_MIN = 12;
-const LABEL_MAX = 36;
-/** The labels А and Б stand above their point at this many label heights. */
-export const LABEL_LIFT = 1.25;
+const NAME_SIZE_SHARE = 0.14;
+const NAME_MIN = 12;
+const NAME_MAX = 22;
+/** A name label stands this many label heights above its point, at the most. */
+const NAME_LIFT = 0.5;
 
-/** Size of the labels А and Б in a frame: 16% of its height, kept between 12 and 36 reference pixels. */
-export function endLabelSize(frame: Frame): number {
-  return Math.min(LABEL_MAX, Math.max(LABEL_MIN, frame.h * 0.16));
+/** Size of the village names in a frame: 14% of its height, kept between 12 and 22 reference pixels. */
+export function nameLabelSize(frame: Frame): number {
+  return Math.min(NAME_MAX, Math.max(NAME_MIN, frame.h * NAME_SIZE_SHARE));
 }
 
 export function markerRadius(style: MapStyle): number {
@@ -44,16 +45,16 @@ export function markerRadius(style: MapStyle): number {
   return 0;
 }
 
-/** Room the path needs around it: half the stroke, the marker, and the labels А and Б above the ends. */
+/** Room the path needs around it: half the stroke, the marker, and the village names above the ends (the start and the finish are villages). */
 export function insetsFor(style: MapStyle, frame: Frame): Insets {
   const half = style.baseWidth / 2;
   const marker = markerRadius(style);
-  const label = style.endLabels ? endLabelSize(frame) : 0;
+  const label = style.villageNames ? nameLabelSize(frame) : 0;
   const side = Math.max(half, marker, label / 2);
   return {
     left: side,
     right: side,
-    top: Math.max(half, marker, style.endLabels ? label * LABEL_LIFT + label / 2 : 0),
+    top: Math.max(half, marker, label * (1.2 + NAME_LIFT)),
     bottom: Math.max(half, marker),
   };
 }

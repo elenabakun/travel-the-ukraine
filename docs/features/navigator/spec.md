@@ -80,13 +80,13 @@ Decision override: road quality follows the damage-level zone and replaces the c
 
 **Given** a run is going on on a route whose stretches bend to the left and to the right
 **When** the Player looks at the compact map
-**Then** the Player sees the whole route from start to finish as a base line in the marking colour, always drawn complete, that turns left and right where the road turns, the road from the start A to the finish B running from the left of the map to its right, fully inside the frame (the line with its stroke, the player's marker at any place on it, and the labels А and Б), with no climbs shown
+**Then** the Player sees the whole route from start to finish as a base line in the marking colour, always drawn complete, that turns left and right where the road turns, the road from the start A to the finish B running from the left of the map to its right, fully inside the frame (the line with its stroke, the player's marker at any place on it, and the names of the start and the finish villages), with no climbs shown
 
 ### AC-01b (US-01) — happy path
 
 **Given** a run is going on on a route that has villages
 **When** the Player looks at the compact map
-**Then** besides the lines of AC-01, AC-02 and AC-04 the Player sees the villages as red dots with their names, the labels А and Б («A» and «B» in English) at the start and the finish, and the player's marker, which is the `map-car` picture; the compact map shows no field patches, no rows of «Попереду» («Ahead») and no legend
+**Then** besides the lines of AC-01, AC-02 and AC-04 the Player sees the villages as red dots with their names (the start and the finish are villages and are named like the others), and the player's marker, which is the `map-car` picture; the compact map shows no field patches, no rows of «Попереду» («Ahead») and no legend
 
 ### AC-02 (US-01) — happy path
 
@@ -128,7 +128,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 
 **Given** the Player opens the Navigator tab during a run
 **When** the window shows the large map
-**Then** the Player sees on the left, 62% of the width, the route with the colours of AC-04, the field patches where the route description has landscape zones of the field kind (each patch beside the line, on the left of the direction of travel for a zone on the left side of the road and on the right for a zone on the right side, along the part of the line between the zone's start and end by the rule of §1, and never covering the line), the villages with their names, the labels А and Б («A» and «B» in English), the driven part, the player's dot; on the right, headed «Попереду» («Ahead»), up to three rows nearest first, each with an icon, the distance and a caption: the next broken road («дуже погана дорога»), the next village (its name) and the finish («фініш, <to>»), where each distance is measured along the route from the car to the start of the village's distance range, to the start of the next separate terrible stretch (zones that follow each other are one stretch, as in AC-07) and to the end of the route for the finish, in metres rounded down to a multiple of 50 metres and 50 metres at the smallest, and where a village or a terrible stretch the car is inside is skipped, the row showing the next one of its kind or being left out if there is none; and below, headed «Позначки» («Legend»), the legend of the three road colours
+**Then** the Player sees on the left, 62% of the width, the route with the colours of AC-04, the field patches where the route description has landscape zones of the field kind (each patch beside the line, on the left of the direction of travel for a zone on the left side of the road and on the right for a zone on the right side, along the part of the line between the zone's start and end by the rule of §1, and never covering the line), the villages with their names, the driven part, the player's dot; on the right, headed «Попереду» («Ahead»), up to three rows nearest first, each with an icon, the distance and a caption: the next broken road («дуже погана дорога»), the next village (its name) and the finish («фініш, <to>»), where each distance is measured along the route from the car to the start of the village's distance range, to the start of the next separate terrible stretch (zones that follow each other are one stretch, as in AC-07) and to the end of the route for the finish, in metres rounded down to a multiple of 50 metres and 50 metres at the smallest, and where a village or a terrible stretch the car is inside is skipped, the row showing the next one of its kind or being left out if there is none; and below, headed «Позначки» («Legend»), the legend of the three road colours
 
 ### AC-09 (US-04) — domain invariant
 
@@ -172,7 +172,7 @@ Decision override: road quality follows the damage-level zone and replaces the c
 |---|---|---|
 | Repeatability of the map | 0 differences between 2 computations of the same route | automated test of the path computation |
 | Recomputation | the map's shape is computed 1 time per loaded route and 0 times per frame | automated test counting computations during a simulated run |
-| Fit | 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the labels А and Б at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen | automated test of the path's bounds |
+| Fit | 100% of the route's path (the centre line widened by half the stroke width, the player's marker at any place on it, and the names of the start and the finish villages at their drawn size) lies inside the frame of the compact map and of the large map at 1600×900 and 1688×780, and in the route card of the start screen | automated test of the path's bounds |
 | Text fit | every text of the navigator fits its place in both languages, desktop and phone | visual check V29 |
 | Look | the compact map no worse than the reference images when this step ships, and the Navigator tab no worse than the reference images when the window ships | visual check V28 in the visual test mode |
 | Warning range | 500 m, rounded down to 50 m (default values, named constants with unit tests) | automated test of the warning rule |
@@ -223,8 +223,8 @@ Every acceptance criterion of §5 maps to at least one test below. The levels pe
 
 | AC (spec §5) | Test name (intent-based) | Level | Expected outcome |
 |---|---|---|---|
-| AC-01 happy path | a route with left and right bends gives a base line that bends the same way, runs from left to right and lies fully inside the frame | unit + component + visual-regression + e2e-through-UI | the whole route is drawn as one complete line with the labels А and Б inside the frame, no climbs shown |
-| AC-01b happy path | the compact map shows villages with names, the labels, the marker and nothing else | unit + component + visual-regression + e2e-through-UI | red dots with names, А and Б, the `map-car` marker; no field patches, no rows, no legend |
+| AC-01 happy path | a route with left and right bends gives a base line that bends the same way, runs from left to right and lies fully inside the frame | unit + component + visual-regression + e2e-through-UI | the whole route is drawn as one complete line with the names of the start and the finish villages inside the frame, no climbs shown |
+| AC-01b happy path | the compact map shows villages with names, the marker and nothing else | unit + component + visual-regression + e2e-through-UI | red dots with names, the `map-car` marker; no field patches, no rows, no legend |
 | AC-02 happy path | the driven part and the marker follow the distance driven | unit + component + visual-regression + e2e-through-UI | the part driven is accent yellow, the marker sits on the line at that distance and advances with the car |
 | AC-03 domain invariant | two routes with the same bends and different climbs give the same shape, and one route loaded twice gives the same shape | unit + component + visual-regression + e2e-through-UI | the shapes are identical |
 | AC-04 happy path | the part ahead is coloured by damage zone, thinner than and over the base line | unit + component + visual-regression + e2e-through-UI | green, yellow and red for good, average and terrible; the driven part stays accent yellow |
@@ -257,7 +257,7 @@ Every acceptance criterion of §5 maps to at least one test below. The levels pe
 |---|---|---|---|
 | Repeatability | the path of the same route is computed twice and compared | unit | 0 differences |
 | Recomputation | a simulated run counts the path computations | unit | 1 per loaded route, 0 per frame |
-| Fit | the path, widened by half the stroke, the marker at any place and the labels А and Б, is checked against the frame of the compact map, the large map and the route card at 1600×900 and 1688×780 | unit | 100% inside the frame |
+| Fit | the path, widened by half the stroke, the marker at any place and the names of the start and the finish villages, is checked against the frame of the compact map, the large map and the route card at 1600×900 and 1688×780 | unit | 100% inside the frame |
 | Text fit | every text in both languages, desktop and phone | visual-regression (V29) | every text fits its place |
 | Look | the compact map against the reference images (V28); the Navigator tab when the window ships | visual-regression | no worse than the reference images |
 | Warning range | the warning range and its rounding as named constants | unit | 500 m, rounded down to 50 m |

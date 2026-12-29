@@ -30,7 +30,7 @@ describe('cutToWidth', () => {
 
 describe('placeLabels', () => {
   it('puts a label above its point and inside the frame, never over the line', () => {
-    const [a] = placeLabels([req('A', 'А', 20, 'end')], line, base);
+    const [a] = placeLabels([req('v0', 'Сосна', 20)], line, base);
     expect(a!.visible).toBe(true);
     expect(a!.y + a!.h / 2).toBeLessThan(120 - base.clearance);
     expect(a!.x - a!.w / 2).toBeGreaterThanOrEqual(0);
@@ -71,9 +71,9 @@ describe('placeLabels', () => {
     expect(out.every((l) => l.visible)).toBe(true);
   });
 
-  it('keeps the place of А and Б, placed first, over a village', () => {
-    const out = placeLabels([req('A', 'А', 20, 'end'), req('v1', 'Сосонка', 30)], line, base);
-    expect(out.find((l) => l.id === 'A')!.visible).toBe(true);
+  it('keeps the place of an earlier label over a later one', () => {
+    const out = placeLabels([req('v0', 'Сосна', 20), req('v1', 'Сосонка', 30)], line, base);
+    expect(out.find((l) => l.id === 'v0')!.visible).toBe(true);
     expect(out.find((l) => l.id === 'v1')!.visible).toBe(false);
   });
 
@@ -83,8 +83,8 @@ describe('placeLabels', () => {
     expect(l!.w).toBeLessThanOrEqual(base.roomWidth);
   });
 
-  it('gives only the end labels for a route with no villages, and nothing for no requests', () => {
+  it('gives nothing for no requests and one label per request', () => {
     expect(placeLabels([], line, base)).toEqual([]);
-    expect(placeLabels([req('A', 'А', 20, 'end'), req('B', 'Б', 380, 'end')], line, base).map((l) => l.id)).toEqual(['A', 'B']);
+    expect(placeLabels([req('v0', 'Сосна', 20), req('v9', 'Гай', 380)], line, base).map((l) => l.id)).toEqual(['v0', 'v9']);
   });
 });

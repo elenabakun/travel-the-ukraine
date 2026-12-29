@@ -4,14 +4,14 @@
 // The view only reads the route map and the distance it is given; it never changes game state.
 
 import type { GameObjects, Scene } from 'phaser';
-import { t, type Lang } from '../../content/i18n';
+import type { Lang } from '../../content/i18n';
 import { clamp } from '../../core/math';
 import { bounds as pathBounds0, pointAtFraction, slice, type Point } from '../../core/polyline';
 import type { RouteMap } from '../../core/route-map';
 import { hex, UI } from '../ui/palette';
 import { needsRedraw } from './model/driven-overlay';
 import { fieldPatches } from './model/field-patches';
-import { endLabelSize, fitPath, insetsFor, LABEL_LIFT, markerRadius, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
+import { fitPath, insetsFor, markerRadius, nameLabelSize, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
 import { placeLabels, type LabelRequest } from './model/map-labels';
 import {
   BASE_LINE_COLOUR,
@@ -32,10 +32,6 @@ const PATCH_DEPTH_WIDTHS = 3.5;
 /** A village dot has this many line widths as its radius. */
 const VILLAGE_DOT_WIDTHS = 0.9;
 
-/** The village names are this share of the frame height, kept between 12 and 22 reference pixels. */
-const NAME_SIZE_SHARE = 0.14;
-const NAME_MIN = 12;
-const NAME_MAX = 22;
 /** A label may be this share of the frame width at the widest (a longer name is cut with «…»). */
 const LABEL_ROOM_SHARE = 0.22;
 const FONT = 'sans-serif';
@@ -141,14 +137,9 @@ export class RouteMapView {
     for (const label of this.labels) label.destroy();
     this.labels = [];
     const { style, frame } = this;
-    if (!style.endLabels && !style.villageNames) return;
-    const endSize = endLabelSize(frame);
-    const nameSize = clamp(frame.h * NAME_SIZE_SHARE, NAME_MIN, NAME_MAX);
+    if (!style.villageNames) return;
+    const nameSize = nameLabelSize(frame);
     const requests: LabelRequest[] = [];
-    if (style.endLabels) {
-      requests.push({ id: 'A', text: t(lang, 'hud.routeFrom'), at: this.pointAt(0), kind: 'end', size: endSize });
-      requests.push({ id: 'B', text: t(lang, 'hud.routeTo'), at: this.pointAt(1), kind: 'end', size: endSize });
-    }
     if (style.villageNames) {
       this.map.villages.forEach((v, i) => {
         requests.push({ id: `v${i}`, text: lang === 'uk' ? v.uk : v.en, at: this.pointAt(v.fMid), kind: 'village', size: nameSize });
@@ -158,7 +149,7 @@ export class RouteMapView {
       frame,
       measure: measureText,
       roomWidth: frame.w * LABEL_ROOM_SHARE,
-      lift: Math.max(style.baseWidth * VILLAGE_DOT_WIDTHS + 2, endSize * (LABEL_LIFT - 1)),
+      lift: style.baseWidth * VILLAGE_DOT_WIDTHS + 2,
       clearance: style.baseWidth / 2,
     });
     placed.forEach((label, i) => {

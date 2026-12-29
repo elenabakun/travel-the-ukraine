@@ -25,10 +25,10 @@ describe('colours and widths', () => {
 describe('the three modes switch only their features', () => {
   const { compact, large, card } = MAP_STYLES;
   it('compact: no field patches, the map-car picture, driven part, names', () => {
-    expect(compact).toMatchObject({ fieldPatches: false, marker: 'car', drivenPart: true, villageNames: true, endLabels: true });
+    expect(compact).toMatchObject({ fieldPatches: false, marker: 'car', drivenPart: true, villageNames: true });
   });
   it('large: patches and a dot', () => {
-    expect(large).toMatchObject({ fieldPatches: true, marker: 'dot', drivenPart: true, villageNames: true, endLabels: true });
+    expect(large).toMatchObject({ fieldPatches: true, marker: 'dot', drivenPart: true, villageNames: true });
   });
   it('card: patches, no marker, no driven part', () => {
     expect(card).toMatchObject({ fieldPatches: true, marker: 'none', drivenPart: false });

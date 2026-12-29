@@ -1,4 +1,4 @@
-// Places of the labels А and Б and the village names (navigator spec AC-01b, §6.1 abuse cases).
+// Places of the village names (navigator spec AC-01b, §6.1 abuse cases).
 // A name that does not fit its room is cut with «…»; a label never covers the line; of two overlapping labels
 // the later one is left out, while the red dot of its village stays. Text widths come in as a function, so the
 // model needs no Phaser.
@@ -10,7 +10,7 @@ export interface LabelRequest {
   id: string;
   text: string;
   at: Point;
-  kind: 'end' | 'village';
+  kind: 'village';
   size: number;
 }
 
@@ -39,6 +39,8 @@ export interface PlaceOptions {
 }
 
 const ELLIPSIS = '…';
+/** The farther places lift the label this many times as far. */
+const FAR_LIFT = 2.5;
 /** Height of a label box as a multiple of its text size. */
 const LINE_HEIGHT = 1.2;
 
@@ -116,10 +118,12 @@ export function placeLabels(requests: readonly LabelRequest[], path: readonly Po
     const hidden: PlacedLabel = { id: r.id, kind: r.kind, text: '', x: r.at.x, y: r.at.y, w: 0, h, visible: false };
     if (text === '') return hidden;
     // Centred above, centred below, then above and below shifted sideways by half the label width and the clearance.
-    const tries: Array<[number, number]> = [[-1, 0], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]];
-    for (const [dir, shift] of tries) {
+    // Then the same, farther from the point, for a start or finish where the line leaves at an awkward angle.
+    const near: Array<[number, number, number]> = [[-1, 0, 1], [1, 0, 1], [-1, -1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, 1]];
+    const tries = [...near, ...near.map(([d, sh]): [number, number, number] => [d, sh, FAR_LIFT])];
+    for (const [dir, shift, far] of tries) {
       const cx = r.at.x + shift * (w / 2 + options.clearance + 1);
-      const cy = r.at.y + dir * (options.lift + h / 2);
+      const cy = r.at.y + dir * (options.lift * far + h / 2);
       const box = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
       if (!insideFrame(box, options.frame) || coversLine(box, path, options.clearance)) continue;
       // A clear place that an earlier label already holds means this later label is left out.
