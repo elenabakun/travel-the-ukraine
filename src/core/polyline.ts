@@ -20,6 +20,9 @@ export interface Bounds {
   longerSide: number;
 }
 
+/** Two points closer than this (path units) count as one place. */
+const COINCIDE = 1e-9;
+
 function dist(a: Point, b: Point): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
 }
@@ -31,7 +34,7 @@ export function rotateAtoB(points: readonly Point[]): Polyline {
   if (first === undefined || last === undefined) return [];
   const dx = last.x - first.x;
   const dy = last.y - first.y;
-  if (dx === 0 && dy === 0) return points.map((p) => ({ ...p }));
+  if (Math.hypot(dx, dy) < COINCIDE) return points.map((p) => ({ ...p }));
   const angle = -Math.atan2(dy, dx);
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
