@@ -7,6 +7,12 @@ import { buildRouteMap } from './route-map';
 import { FIXTURE_FILE, validRaw } from './route/route-fixture';
 import { SIM_STEP, initialDriveState, update } from './drive';
 
+// the real buildRouteMap, wrapped at module level: a call from any code, in the test or not, is counted
+vi.mock('./route-map', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./route-map')>();
+  return { ...actual, buildRouteMap: vi.fn(actual.buildRouteMap) };
+});
+
 describe('loadRoute', () => {
   it('rejects a stretch of zero length with the route checks message and builds no map', () => {
     const build = vi.fn(buildRouteMap);
@@ -30,10 +36,10 @@ describe('loadRoute', () => {
   });
 
   it('builds the map once for a valid route and 0 more times across a simulated run', () => {
-    const build = vi.fn(buildRouteMap);
-    const r = loadRoute(FIXTURE_FILE, validRaw(), build);
+    vi.mocked(buildRouteMap).mockClear();
+    const r = loadRoute(FIXTURE_FILE, validRaw());
     expect(r.ok).toBe(true);
-    expect(build).toHaveBeenCalledTimes(1);
+    expect(buildRouteMap).toHaveBeenCalledTimes(1);
     let s = initialDriveState();
     const loaded = r.ok ? r : null;
     if (loaded === null) return;
@@ -47,7 +53,7 @@ describe('loadRoute', () => {
       slice(map.path, 0, s.distance / map.lengthMetres, map.lengths);
     }
     expect(s.distance).toBeGreaterThan(0);
-    expect(build).toHaveBeenCalledTimes(1);
+    expect(buildRouteMap).toHaveBeenCalledTimes(1);
   });
 
   it('carries the summary, the parsed route and the map', () => {
