@@ -1,0 +1,354 @@
+{
+  "slug": "scene-backdrop",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Measure Mesh2D: tile repeat, haze, per-mesh tint, frame cost and the no-WebGL case",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-20"
+      ],
+      "dod": "`spike-mesh2d.md` gives a measured yes or no for repeat, haze method, crop colour and desktop frame time, and the WebGL decision",
+      "files_hint": [
+        "src/game/scene/",
+        "src/main.ts",
+        "docs/features/scene-backdrop/spike-mesh2d.md"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/mesh2d-spike.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add the surface types, the one list of crops, ground kinds and mark kinds, and the ground look of each",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-13"
+      ],
+      "dod": "`ground-look.test.ts` passes for every landscape kind and crop",
+      "files_hint": [
+        "src/core/surface/surface.ts",
+        "src/core/surface/ground-look.ts",
+        "src/core/surface/ground-look.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/surface-types-and-ground-look.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Add the scene constants, the density defaults, the haze function and the slice plan",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-20"
+      ],
+      "dod": "Every default value of spec §6 has a unit test",
+      "files_hint": [
+        "src/core/scene/scene-constants.ts",
+        "src/core/scene/haze.ts",
+        "src/core/scene/slice-plan.ts",
+        "src/core/surface/density-defaults.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/scene-constants-haze-slices.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Parse a surface file: seed, densities and hand-written marks, rejecting every bad value by name",
+      "layer": "domain",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "One test per mistake of AC-13 and AC-14 shows the file and the field in the message",
+      "files_hint": [
+        "src/core/surface/parse-surface.ts",
+        "src/core/surface/parse-surface.test.ts",
+        "src/core/surface/surface-fixture.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/parse-surface.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Check ground block coverage by depth layer and add the block lookups",
+      "layer": "domain",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-11",
+        "AC-19"
+      ],
+      "dod": "One test each for gap, overlap, order and reach, naming side and blocks",
+      "files_hint": [
+        "src/core/surface/ground-blocks.ts",
+        "src/core/surface/ground-blocks.test.ts",
+        "src/core/surface/parse-surface.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/ground-blocks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Check both content folders as pairs and write the first route's surface file",
+      "layer": "infra",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-12",
+        "AC-15",
+        "AC-17"
+      ],
+      "dod": "`npm test` fails when a committed surface file is invalid or unpaired",
+      "files_hint": [
+        "src/core/surface/check-surfaces-folder.ts",
+        "src/core/surface/surfaces-folder.test.ts",
+        "src/content/surfaces/sosonka-hai.json"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/check-surfaces-folder.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Build the eased road profile from the route stretches",
+      "layer": "domain",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Stretch totals equal the route's sums in a unit test, short stretches included",
+      "files_hint": [
+        "src/core/scene/road-profile.ts",
+        "src/core/scene/road-profile.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/road-profile.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Project the frame near to far and give the road height and the ground line",
+      "layer": "domain",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-18"
+      ],
+      "dod": "Tests show height and ground line for a place behind and before the same crest",
+      "files_hint": [
+        "src/core/scene/road-frame.ts",
+        "src/core/scene/road-frame.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/road-frame-ground-line.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Build patches, edge breaks and markings from the seed, one stream per kind, side and segment",
+      "layer": "domain",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-10",
+        "AC-16"
+      ],
+      "dod": "Comparing two loads gives 0 differences",
+      "files_hint": [
+        "src/core/surface/build-marks.ts",
+        "src/core/surface/build-marks.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/build-marks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Compute the picture shift from the road ahead and the far tint of each half",
+      "layer": "domain",
+      "deps": [
+        "T7",
+        "T2"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "Tint difference between samples 1 m apart is bounded across every border",
+      "files_hint": [
+        "src/core/scene/horizon.ts",
+        "src/core/scene/horizon.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/horizon-model.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Lay out the ground, shoulder and asphalt quads per texture and layer as a Phaser-free model",
+      "layer": "ui",
+      "deps": [
+        "T5",
+        "T8"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-20"
+      ],
+      "dod": "Model tests pass for textures, borders and far colours",
+      "files_hint": [
+        "src/game/scene/model/mesh-layout.ts",
+        "src/game/scene/model/mesh-layout.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/mesh-layout-ground-road.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Add patch, edge break and marking quads to the mesh layout",
+      "layer": "ui",
+      "deps": [
+        "T9",
+        "T11"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "`mark-quads.test.ts` passes",
+      "files_hint": [
+        "src/game/scene/model/mesh-layout.ts",
+        "src/game/scene/model/mark-quads.ts",
+        "src/game/scene/model/mark-quads.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/mesh-layout-marks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Draw the mesh layout with Phaser in BackdropView",
+      "layer": "ui",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-20"
+      ],
+      "dod": "Textured road and ground appear with no console error on both layouts",
+      "files_hint": [
+        "src/game/scene/BackdropView.ts",
+        "src/game/interior/InteriorView.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/backdrop-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Draw the sky and hills picture with its shift and far tint",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T13"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "Screenshots at a bend, a climb, a drop and the finish show no edge or band",
+      "files_hint": [
+        "src/game/scene/BackdropView.ts",
+        "src/game/scene/HorizonView.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/horizon-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Load the surface file with the route and draw the backdrop in the race scene",
+      "layer": "wiring",
+      "deps": [
+        "T6",
+        "T14"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-17"
+      ],
+      "dod": "`route-load.test.ts` covers the bad-surface case",
+      "files_hint": [
+        "src/core/route-load.ts",
+        "src/core/route-load.test.ts",
+        "src/game/scenes/Boot.ts",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/wire-backdrop-into-game.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Write the six reference scenes' roads as test route and surface files",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-21"
+      ],
+      "dod": "The six pairs pass the checks",
+      "files_hint": [
+        "src/content/test-routes/",
+        "src/content/test-surfaces/",
+        "src/core/surface/test-scenes.test.ts"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/reference-test-routes.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Add the scene test mode, the six shots with timing and the side-by-side sheet",
+      "layer": "tests",
+      "deps": [
+        "T15",
+        "T16"
+      ],
+      "acs": [
+        "AC-20",
+        "AC-21"
+      ],
+      "dod": "`npm run shots` writes the six scene shots and prints their timing",
+      "files_hint": [
+        "src/game/scenes/Boot.ts",
+        "src/game/scenes/Race.ts",
+        "scripts/shots.mjs",
+        "docs/features/scene-backdrop/_review/"
+      ],
+      "file": "docs/features/scene-backdrop/tasks/visual-test-mode-and-review.md",
+      "status": "todo"
+    }
+  ]
+}
