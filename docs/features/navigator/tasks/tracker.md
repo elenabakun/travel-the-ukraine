@@ -17,7 +17,7 @@
 | T7 | Add the navigator strings in Ukrainian and English | ui | Tech Lead | S | — | done | COMMIT |
 | T8 | Build the route map once in Boot and carry it with the loaded route | wiring | Tech Lead | M | T3 | done | COMMIT |
 | T9 | Draw the fixed layers of RouteMapView: base line, zone colours, village dots and field patches, baked once | ui | Tech Lead | M | T5, T6, T8 | done | COMMIT |
-| T10 | Draw the moving part of RouteMapView: the driven part, the marker and the labels | ui | Tech Lead | M | T7, T9 | todo | — |
+| T10 | Draw the moving part of RouteMapView: the driven part, the marker and the labels | ui | Tech Lead | M | T7, T9 | done | COMMIT |
 | T11 | Host the compact map and the warning line on the dashboard and feed them the distance from the race scene | ui | Tech Lead | M | T2, T4, T7, T10 | todo | — |
 | T12 | Draw the map in the start screen's route card | ui | Tech Lead | S | T10 | todo | — |
 | T13 | Add LargeNavigatorView: the large map, the «Попереду» rows and the «Позначки» legend | ui | Tech Lead | M | T2, T7, T10 | todo | — |

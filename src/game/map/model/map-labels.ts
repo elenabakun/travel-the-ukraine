@@ -115,14 +115,17 @@ export function placeLabels(requests: readonly LabelRequest[], path: readonly Po
     const h = r.size * LINE_HEIGHT;
     const hidden: PlacedLabel = { id: r.id, kind: r.kind, text: '', x: r.at.x, y: r.at.y, w: 0, h, visible: false };
     if (text === '') return hidden;
-    for (const dir of [-1, 1]) {
+    // Centred above, centred below, then above and below shifted sideways by half the label width and the clearance.
+    const tries: Array<[number, number]> = [[-1, 0], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+    for (const [dir, shift] of tries) {
+      const cx = r.at.x + shift * (w / 2 + options.clearance + 1);
       const cy = r.at.y + dir * (options.lift + h / 2);
-      const box = { l: r.at.x - w / 2, r: r.at.x + w / 2, t: cy - h / 2, b: cy + h / 2 };
+      const box = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
       if (!insideFrame(box, options.frame) || coversLine(box, path, options.clearance)) continue;
       // A clear place that an earlier label already holds means this later label is left out.
       if (taken.some((t) => boxesOverlap(t, box))) return hidden;
       taken.push(box);
-      return { id: r.id, kind: r.kind, text, x: r.at.x, y: cy, w, h, visible: true };
+      return { id: r.id, kind: r.kind, text, x: cx, y: cy, w, h, visible: true };
     }
     return hidden;
   });

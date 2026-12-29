@@ -30,6 +30,7 @@ export const INTERIOR_SPRITES = [
   'steering-wheel',
   'centre-screen-frame',
   'centre-screen-map',
+  'map-car',
   ...ARC_SPRITES,
   'touch-steer-left',
   'touch-steer-right',

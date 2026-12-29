@@ -47,6 +47,17 @@ describe('placeLabels', () => {
     expect(l!.y).toBeGreaterThan(120);
   });
 
+  it('shifts a label sideways when straight above and below would cover the line', () => {
+    const cross: Point[] = [
+      { x: 200, y: 20 },
+      { x: 200, y: 190 },
+      { x: 100, y: 190 },
+    ];
+    const [l] = placeLabels([{ id: 'v', text: 'Гай', at: { x: 200, y: 120 }, kind: 'village', size: 12 }], cross, base);
+    expect(l!.visible).toBe(true);
+    expect(l!.x).not.toBe(200);
+  });
+
   it('drops the later of two overlapping labels and keeps the earlier one', () => {
     const out = placeLabels([req('v1', 'Вербівка', 200), req('v2', 'Вишневе', 215)], line, base);
     expect(out.map((l) => [l.id, l.visible])).toEqual([

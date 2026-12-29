@@ -4,11 +4,15 @@
 // The view only reads the route map and the distance it is given; it never changes game state.
 
 import type { GameObjects, Scene } from 'phaser';
+import { t, type Lang } from '../../content/i18n';
+import { clamp } from '../../core/math';
 import { pointAtFraction, slice, type Point } from '../../core/polyline';
 import type { RouteMap } from '../../core/route-map';
-import { UI } from '../ui/palette';
+import { hex, UI } from '../ui/palette';
+import { needsRedraw } from './model/driven-overlay';
 import { fieldPatches } from './model/field-patches';
-import { fitPath, insetsFor, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
+import { endLabelSize, fitPath, insetsFor, LABEL_LIFT, markerRadius, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
+import { placeLabels, type LabelRequest } from './model/map-labels';
 import {
   BASE_LINE_COLOUR,
   MAP_STYLES,
@@ -28,7 +32,30 @@ const PATCH_DEPTH_WIDTHS = 3.5;
 /** A village dot has this many line widths as its radius. */
 const VILLAGE_DOT_WIDTHS = 0.9;
 
+/** The village names are this share of the frame height, kept between 12 and 22 reference pixels. */
+const NAME_SIZE_SHARE = 0.14;
+const NAME_MIN = 12;
+const NAME_MAX = 22;
+/** A label may be this share of the frame width at the widest (a longer name is cut with «…»). */
+const LABEL_ROOM_SHARE = 0.22;
+const FONT = 'sans-serif';
+
 let views = 0;
+
+/** What the view needs to draw the moving part: the distance driven and the language. */
+export interface MapUpdate {
+  /** Metres along the route from the start. */
+  distance: number;
+  lang: Lang;
+}
+
+let measureContext: CanvasRenderingContext2D | null = null;
+function measureText(text: string, size: number): number {
+  measureContext ??= document.createElement('canvas').getContext('2d');
+  if (measureContext === null) return text.length * size * 0.6;
+  measureContext.font = `bold ${size}px ${FONT}`;
+  return measureContext.measureText(text).width;
+}
 
 export class RouteMapView {
   readonly frame: Frame;
@@ -42,6 +69,11 @@ export class RouteMapView {
   protected readonly depth: number;
   private readonly textureKey: string;
   private readonly image: GameObjects.Image;
+  private readonly overlay: GameObjects.Graphics;
+  private readonly car: GameObjects.Image | null;
+  private labels: GameObjects.Text[] = [];
+  private lastEnd: Point | null = null;
+  private lastLang: Lang | null = null;
 
   constructor(scene: Scene, frame: Frame, mode: MapMode, map: RouteMap, depth: number) {
     this.scene = scene;
@@ -59,6 +91,84 @@ export class RouteMapView {
       .setOrigin(0, 0)
       .setScale(1 / BAKE_SCALE)
       .setDepth(depth);
+    this.overlay = scene.add.graphics().setDepth(depth + 1);
+    this.car = this.style.marker === 'car' ? scene.add.image(0, 0, 'map-car').setDepth(depth + 3).setVisible(false) : null;
+  }
+
+  /**
+   * Draws the moving part: the driven part and the marker (only when the driven end has moved by 1 px or more)
+   * and the labels (only when the language changes). The shape and the colours never depend on the language.
+   */
+  update(u: MapUpdate): void {
+    if (u.lang !== this.lastLang) {
+      this.lastLang = u.lang;
+      this.placeLabels(u.lang);
+    }
+    if (!this.style.drivenPart && this.style.marker === 'none') return;
+    const fraction = this.map.lengthMetres > 0 ? clamp(u.distance / this.map.lengthMetres, 0, 1) : 0;
+    const end = this.pointAt(fraction);
+    if (!needsRedraw(this.lastEnd, end)) return;
+    this.lastEnd = end;
+    const g = this.overlay;
+    g.clear();
+    if (this.style.drivenPart) {
+      const pts = slice(this.path, 0, fraction);
+      g.lineStyle(this.style.drivenWidth, UI.accent, 1);
+      g.beginPath();
+      pts.forEach((p, i) => (i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)));
+      g.strokePath();
+      g.fillStyle(UI.accent, 1);
+      for (const p of pts) g.fillCircle(p.x, p.y, this.style.drivenWidth / 2);
+    }
+    if (this.style.marker === 'dot') {
+      const r = markerRadius(this.style);
+      g.fillStyle(UI.danger, 1);
+      g.fillCircle(end.x, end.y, r);
+      g.lineStyle(3, UI.paper, 1);
+      g.strokeCircle(end.x, end.y, r);
+    }
+    this.car?.setPosition(end.x, end.y).setVisible(true);
+  }
+
+  private placeLabels(lang: Lang): void {
+    for (const label of this.labels) label.destroy();
+    this.labels = [];
+    const { style, frame } = this;
+    if (!style.endLabels && !style.villageNames) return;
+    const endSize = endLabelSize(frame);
+    const nameSize = clamp(frame.h * NAME_SIZE_SHARE, NAME_MIN, NAME_MAX);
+    const requests: LabelRequest[] = [];
+    if (style.endLabels) {
+      requests.push({ id: 'A', text: t(lang, 'hud.routeFrom'), at: this.pointAt(0), kind: 'end', size: endSize });
+      requests.push({ id: 'B', text: t(lang, 'hud.routeTo'), at: this.pointAt(1), kind: 'end', size: endSize });
+    }
+    if (style.villageNames) {
+      this.map.villages.forEach((v, i) => {
+        requests.push({ id: `v${i}`, text: lang === 'uk' ? v.uk : v.en, at: this.pointAt(v.fMid), kind: 'village', size: nameSize });
+      });
+    }
+    const placed = placeLabels(requests, this.path, {
+      frame,
+      measure: measureText,
+      roomWidth: frame.w * LABEL_ROOM_SHARE,
+      lift: Math.max(style.baseWidth * VILLAGE_DOT_WIDTHS + 2, endSize * (LABEL_LIFT - 1)),
+      clearance: style.baseWidth / 2,
+    });
+    placed.forEach((label, i) => {
+      if (!label.visible) return;
+      const req = requests[i]!;
+      this.labels.push(
+        this.scene.add
+          .text(label.x, label.y, label.text, {
+            fontFamily: FONT,
+            fontStyle: 'bold',
+            fontSize: `${req.size}px`,
+            color: hex(UI.paper),
+          })
+          .setOrigin(0.5, 0.5)
+          .setDepth(this.depth + 2),
+      );
+    });
   }
 
   /** The scene point at the fraction f (0…1) of the path's own length. */
@@ -68,6 +178,9 @@ export class RouteMapView {
 
   destroy(): void {
     this.image.destroy();
+    this.overlay.destroy();
+    this.car?.destroy();
+    for (const label of this.labels) label.destroy();
     if (this.scene.textures.exists(this.textureKey)) this.scene.textures.remove(this.textureKey);
   }
 

@@ -194,7 +194,7 @@
         "src/game/map/RouteMapView.ts"
       ],
       "file": "docs/features/navigator/tasks/route-map-view-overlay.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
