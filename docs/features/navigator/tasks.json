@@ -1,0 +1,301 @@
+{
+  "slug": "navigator",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add the polyline geometry: rotate, bounds, Ramer–Douglas–Peucker, cumulative lengths, point at a fraction",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "`polyline.test.ts` shows rotation, RDP with fixed ends, cumulative lengths and `pointAtFraction` correct and repeatable on a hand-made path",
+      "files_hint": [
+        "src/core/polyline.ts",
+        "src/core/polyline.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/polyline-geometry.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add the navigator rules: merged terrible stretches, the warning and the «Попереду» rows",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "`navigator.test.ts` passes: warning range 500 m rounded down to 50 m, empty inside a stretch and at a seam, rows nearest first with missing kinds left out",
+      "files_hint": [
+        "src/core/navigator.ts",
+        "src/core/navigator.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/navigator-rules.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Add buildRouteMap: chain the stretches into the simplified path with zone, village and field fractions",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-05",
+        "AC-13"
+      ],
+      "dod": "`route-map.test.ts` passes: the same route builds the identical map twice, climbs never change it, a second route has its own shape, zone changes move the colours and object changes do not",
+      "files_hint": [
+        "src/core/route-map.ts",
+        "src/core/route-map.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/route-map-builder.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add DriveState.distance, integrated from the speed in the fixed step",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "`drive.test.ts` shows the distance starts at 0, advances by speed/3.6 × dt per fixed step and never decreases",
+      "files_hint": [
+        "src/core/drive.ts",
+        "src/core/drive.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/drive-distance.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Add the map models: frame fit with insets, the three view modes and the overlay redraw rule",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01b",
+        "AC-02",
+        "AC-04"
+      ],
+      "dod": "model tests show the fitted path with its insets inside every frame at both layouts, the three modes switch only their features, and the overlay redraws only after a move of 1 px",
+      "files_hint": [
+        "src/game/map/model/map-fit.ts",
+        "src/game/map/model/map-style.ts",
+        "src/game/map/model/driven-overlay.ts",
+        "src/game/map/model/*.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/map-fit-style-overlay.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Add the label places and the field-patch shapes as Phaser-free models",
+      "layer": "domain",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-01b",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "model tests show patches on the correct side never over the line, names cut with an ellipsis, a later overlapping label dropped, and empty results for missing kinds",
+      "files_hint": [
+        "src/game/map/model/map-labels.ts",
+        "src/game/map/model/field-patches.ts",
+        "src/game/map/model/*.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/map-labels-and-patches.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Add the navigator strings in Ukrainian and English",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`i18n.test.ts` passes: the new keys exist in both languages with equal placeholders and the warning text is «⚠ {m} м · дуже погана дорога» / «⚠ {m} m · very bad road»",
+      "files_hint": [
+        "src/content/i18n/uk.json",
+        "src/content/i18n/en.json",
+        "src/content/i18n/i18n.test.ts"
+      ],
+      "file": "docs/features/navigator/tasks/navigator-strings.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Build the route map once in Boot and carry it with the loaded route",
+      "layer": "wiring",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`route-load.test.ts` shows invalid routes are rejected with no map, a valid route builds its map exactly once and 0 times during a simulated run",
+      "files_hint": [
+        "src/core/route-load.ts",
+        "src/core/route-load.test.ts",
+        "src/game/scenes/Boot.ts",
+        "src/game/onboard/model/start-screen.ts"
+      ],
+      "file": "docs/features/navigator/tasks/load-route-and-build-map.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Draw the fixed layers of RouteMapView: base line, zone colours, village dots and field patches, baked once",
+      "layer": "ui",
+      "deps": [
+        "T5",
+        "T6",
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-09"
+      ],
+      "dod": "`npm run shots` shows the complete base line with green, yellow and red zone colours thinner over it, village dots and patches by mode, with no console error",
+      "files_hint": [
+        "src/game/map/RouteMapView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/route-map-view-fixed-layers.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Draw the moving part of RouteMapView: the driven part, the marker and the labels",
+      "layer": "ui",
+      "deps": [
+        "T7",
+        "T9"
+      ],
+      "acs": [
+        "AC-01b",
+        "AC-02"
+      ],
+      "dod": "`npm run shots` shows the driven part and the `map-car` marker at the given distance in both languages with every label fitting and no console error",
+      "files_hint": [
+        "src/game/map/RouteMapView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/route-map-view-overlay.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Host the compact map and the warning line on the dashboard and feed them the distance from the race scene",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T4",
+        "T7",
+        "T10"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-11"
+      ],
+      "dod": "`npm run shots` shows the compact map on the dashboard with the warning «⚠ 300 м · дуже погана дорога» at 300–349 m before a terrible stretch and an empty line inside it",
+      "files_hint": [
+        "src/game/onboard/CompactScreenView.ts",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/navigator/tasks/compact-map-and-warning.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Draw the map in the start screen's route card",
+      "layer": "ui",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`npm run shots` shows the route card with the same map shape as the compact map, no player dot, no driven part, the route line and the road word",
+      "files_hint": [
+        "src/game/onboard/StartScreenView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/route-card-map.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Add LargeNavigatorView: the large map, the «Попереду» rows and the «Позначки» legend",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T7",
+        "T10"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`npm run shots` shows the large map at 62% of the width, up to three nearest-first rows and the legend, in both languages, with missing kinds left out",
+      "files_hint": [
+        "src/game/map/LargeNavigatorView.ts"
+      ],
+      "file": "docs/features/navigator/tasks/large-navigator-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Add the scripted run and the visual checks V28 and V29 for the navigator",
+      "layer": "tests",
+      "deps": [
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-10",
+        "AC-13"
+      ],
+      "dod": "the e2e script exits 0 and `npm run shots` finishes without a console error, with V28 and V29 passing on the compact map, route card and large map",
+      "files_hint": [
+        "scripts/e2e-start.mjs",
+        "scripts/shots.mjs",
+        "src/game/scenes/Race.ts"
+      ],
+      "file": "docs/features/navigator/tasks/navigator-e2e-and-visual-checks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Correct the documents the spec supersedes: the road word follows the damage-level zone",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "a search of the three documents finds no statement that the count of holes and humps per 100 m decides road quality, and the text agrees with the navigator spec §1",
+      "files_hint": [
+        "docs/features/welcome-screen/spec.md",
+        "docs/onboard-computer.md",
+        "docs/features/route-schema-draft/spec.md"
+      ],
+      "file": "docs/features/navigator/tasks/correct-superseded-docs.md",
+      "status": "todo"
+    }
+  ]
+}
