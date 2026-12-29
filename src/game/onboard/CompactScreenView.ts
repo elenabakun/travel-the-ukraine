@@ -1,4 +1,4 @@
-// The on-board computer in its dashboard place: run time, best time, an empty map panel, the music strip place and the gear
+// The on-board computer in its dashboard place: run time, best time, the compact route map, the music strip place and the gear
 // (docs/interior-ui.md §5.3, screens.md SCR-02). It only reads what it is given.
 
 import type { GameObjects, Scene } from 'phaser';
@@ -51,7 +51,7 @@ export class CompactScreenView {
     this.time = scene.add.text(x + pad, y + h * 0.1, '', font(size, UI.paper, true)).setOrigin(0, 0).setDepth(DEPTH.content);
     this.best = scene.add.text(x + w - pad, y + h * 0.1, '', font(size, UI.accent, true)).setOrigin(1, 0).setDepth(DEPTH.content);
 
-    // The map panel is empty: the painted green panel without a route (the route is drawn by a later step).
+    // The painted green map panel; the compact route map is drawn over it.
     const mapScale = Math.min(1, (w - 2 * pad) / 340);
     const mapY = y + h * 0.5;
     scene.add.image(x + w / 2, mapY, 'centre-screen-map').setScale(mapScale).setDepth(DEPTH.content);

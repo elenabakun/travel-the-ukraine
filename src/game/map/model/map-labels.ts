@@ -10,13 +10,11 @@ export interface LabelRequest {
   id: string;
   text: string;
   at: Point;
-  kind: 'village';
   size: number;
 }
 
 export interface PlacedLabel {
   id: string;
-  kind: LabelRequest['kind'];
   /** The text after the cut; empty when the label is left out. */
   text: string;
   /** Centre of the label box. */
@@ -115,7 +113,7 @@ export function placeLabels(requests: readonly LabelRequest[], path: readonly Po
     const text = cutToWidth(r.text, options.roomWidth, r.size, options.measure);
     const w = text === '' ? 0 : options.measure(text, r.size);
     const h = r.size * LINE_HEIGHT;
-    const hidden: PlacedLabel = { id: r.id, kind: r.kind, text: '', x: r.at.x, y: r.at.y, w: 0, h, visible: false };
+    const hidden: PlacedLabel = { id: r.id, text: '', x: r.at.x, y: r.at.y, w: 0, h, visible: false };
     if (text === '') return hidden;
     // Centred above, centred below, then above and below shifted sideways by half the label width and the clearance.
     // Then the same, farther from the point, for a start or finish where the line leaves at an awkward angle.
@@ -129,7 +127,7 @@ export function placeLabels(requests: readonly LabelRequest[], path: readonly Po
       // A clear place that an earlier label already holds means this later label is left out.
       if (taken.some((t) => boxesOverlap(t, box))) return hidden;
       taken.push(box);
-      return { id: r.id, kind: r.kind, text, x: cx, y: cy, w, h, visible: true };
+      return { id: r.id, text, x: cx, y: cy, w, h, visible: true };
     }
     return hidden;
   });

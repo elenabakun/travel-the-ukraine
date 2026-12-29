@@ -9,11 +9,10 @@ const line: Point[] = [
   { x: 380, y: 120 },
 ];
 const base = { frame, measure, roomWidth: 80, lift: 12, clearance: 3 };
-const req = (id: string, text: string, x: number, kind: LabelRequest['kind'] = 'village'): LabelRequest => ({
+const req = (id: string, text: string, x: number): LabelRequest => ({
   id,
   text,
   at: { x, y: 120 },
-  kind,
   size: 12,
 });
 
@@ -42,7 +41,7 @@ describe('placeLabels', () => {
       { x: 200, y: 120 },
       { x: 200, y: 20 },
     ];
-    const [l] = placeLabels([{ id: 'v', text: 'Гай', at: { x: 200, y: 120 }, kind: 'village', size: 12 }], up, base);
+    const [l] = placeLabels([{ id: 'v', text: 'Гай', at: { x: 200, y: 120 }, size: 12 }], up, base);
     expect(l!.visible).toBe(true);
     expect(l!.y).toBeGreaterThan(120);
   });
@@ -53,7 +52,7 @@ describe('placeLabels', () => {
       { x: 200, y: 190 },
       { x: 100, y: 190 },
     ];
-    const [l] = placeLabels([{ id: 'v', text: 'Гай', at: { x: 200, y: 120 }, kind: 'village', size: 12 }], cross, base);
+    const [l] = placeLabels([{ id: 'v', text: 'Гай', at: { x: 200, y: 120 }, size: 12 }], cross, base);
     expect(l!.visible).toBe(true);
     expect(l!.x).not.toBe(200);
   });

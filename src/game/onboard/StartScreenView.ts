@@ -42,9 +42,6 @@ interface TextOpts {
   wrapWidth?: number;
 }
 
-/** The map's place inside the route card, in screen pixels. */
-const cardMapRect = cardMapFrame;
-
 export class StartScreenView {
   private readonly dim: GameObjects.Rectangle;
   private readonly root: GameObjects.Container;
@@ -229,7 +226,7 @@ export class StartScreenView {
 
   /** The frame of the card's map in the window container's own coordinates. */
   private cardMapFrame(): Rect {
-    const r = cardMapRect(contentBox(this.profile), this.profile === 'phone');
+    const r = cardMapFrame(contentBox(this.profile), this.profile === 'phone');
     return { x: r.x - this.win.x, y: r.y - this.win.y, w: r.w, h: r.h };
   }
 
@@ -242,7 +239,7 @@ export class StartScreenView {
     const card = L({ x: cx, y: cy, w: cw, h: ch });
     g.fillStyle(shade(UI.screen, 1.25), 1).fillRoundedRect(card.x, card.y, card.w, card.h, 18);
     g.lineStyle(2, shade(UI.marking, 0.5), 1).strokeRoundedRect(card.x, card.y, card.w, card.h, 18);
-    const map = L(cardMapRect(c, ph));
+    const map = L(cardMapFrame(c, ph));
     g.fillStyle(UI.map, 1).fillRoundedRect(map.x, map.y, map.w, map.h, 10);
     this.mapView?.update({ distance: 0, lang: v.lang });
     this.label('route', v.routeLine ?? '', cx + cw * 0.05, cy + ch * 0.79, { size: ch * 0.09, color: UI.paper, bold: true, align: 'left', maxWidth: cw * 0.9 });

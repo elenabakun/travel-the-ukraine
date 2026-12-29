@@ -102,7 +102,7 @@ Shown at game load, after «Меню» on the result screen and after «Поча
 
 - **«ПОЇХАЛИ!»** (also `Enter`): plays `ui-confirm`, collapses the window, then starts the run: the car stays silent and the engine starts at the first gas press ([`engine-and-braking.md`](engine-and-braking.md) E1, E2). This press is the user gesture that lets the browser start audio; the audio context is resumed in its handler.
 - **Settings button** opens the settings content (§7) in the window, with «Назад» in place of the left column; «Назад» or `Esc` returns to the start screen.
-- The route data gives the route names in both languages, the length and the hazards.
+- The route data gives the route names in both languages, the length and the damage-level zones.
 - When more than one route exists, the route card becomes a choice of cards; that is outside this spec.
 
 ## 6. Navigator

@@ -58,7 +58,6 @@ export function placeVillageNames(
     id: `v${i}`,
     text: lang === 'uk' ? v.uk : v.en,
     at: pointAt(map, path, v.fMid),
-    kind: 'village',
     size,
   }));
   const placed = placeLabels(requests, path, {
