@@ -4,9 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { bestTimeFor } from './best-time';
 import { roadQualityWord } from './road-quality';
 import { parseRoute } from './route/parse-route';
-import { summarise, summariseRoute } from './route-summary';
+import { loadRoute } from './route-load';
+import { summarise } from './route-summary';
 
 const FILE = 'sosonka-hai.json';
+/** The summary of a route file, as the game gets it from loadRoute. */
+function summariseRoute(fileName: string, raw: unknown) {
+  const loaded = loadRoute(fileName, raw);
+  return loaded.ok ? { ok: true as const, route: loaded.summary } : loaded;
+}
 const first = JSON.parse(readFileSync(join(import.meta.dirname, '../content/routes', FILE), 'utf8')) as Record<string, unknown>;
 
 describe('route summary without an invented genitive (AC-02b)', () => {

@@ -109,11 +109,10 @@ export function totalLength(points: readonly Point[]): number {
   return c.length === 0 ? 0 : c[c.length - 1]!;
 }
 
-/** The point at the fraction f (clamped to 0…1) of the path's own length. */
-export function pointAtFraction(points: readonly Point[], f: number): Point {
+/** The point at the fraction f (clamped to 0…1) of the path's own length; `cum` are the path's cumulative lengths when the caller has them. */
+export function pointAtFraction(points: readonly Point[], f: number, cum: readonly number[] = cumulativeLengths(points)): Point {
   const first = points[0];
   if (first === undefined) return { x: 0, y: 0 };
-  const cum = cumulativeLengths(points);
   const total = cum[cum.length - 1]!;
   if (total === 0) return { ...first };
   const target = clamp(f, 0, 1) * total;
@@ -132,18 +131,17 @@ export function pointAtFraction(points: readonly Point[], f: number): Point {
 }
 
 /** The sub-path between two fractions, its ends interpolated. */
-export function slice(points: readonly Point[], f0: number, f1: number): Polyline {
+export function slice(points: readonly Point[], f0: number, f1: number, cum: readonly number[] = cumulativeLengths(points)): Polyline {
   const a = clamp(Math.min(f0, f1), 0, 1);
   const b = clamp(Math.max(f0, f1), 0, 1);
-  const cum = cumulativeLengths(points);
   const total = cum.length === 0 ? 0 : cum[cum.length - 1]!;
-  const out: Polyline = [pointAtFraction(points, a)];
+  const out: Polyline = [pointAtFraction(points, a, cum)];
   if (total > 0) {
     for (let i = 1; i < points.length - 1; i++) {
       const f = cum[i]! / total;
       if (f > a && f < b) out.push({ ...points[i]! });
     }
   }
-  out.push(pointAtFraction(points, b));
+  out.push(pointAtFraction(points, b, cum));
   return out;
 }

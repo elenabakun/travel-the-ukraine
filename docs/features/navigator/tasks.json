@@ -335,7 +335,7 @@
         "src/core/route-summary.test.ts"
       ],
       "file": "docs/features/navigator/tasks/recompute-and-cleanup.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

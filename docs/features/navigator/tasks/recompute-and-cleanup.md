@@ -9,8 +9,8 @@ files_hint: ["src/core/route-load.test.ts", "src/core/route-map.ts", "src/core/r
 owner: "Tech Lead"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Make the Recomputation test real, use RouteMap.lengths, remove summariseRoute (F5, F12)

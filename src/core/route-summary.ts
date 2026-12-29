@@ -2,7 +2,6 @@
 // The route file is checked by `parseRoute`; there is no second validator.
 
 import type { DamageZone } from './road-quality';
-import { parseRoute } from './route/parse-route';
 import type { Route } from './route/route';
 
 export interface PlaceNames {
@@ -19,7 +18,6 @@ export interface RouteSummary {
   names: { from: PlaceNames; to: PlaceNames };
   zones: readonly DamageZone[];
 }
-export type ParseResult = { ok: true; route: RouteSummary } | { ok: false; error: string };
 
 const placeNames = (s: Route['settlements'][number]): PlaceNames => {
   // parseRoute requires the genitive of the start and the finish; a missing one is never replaced by the plain name.
@@ -36,10 +34,4 @@ export function summarise(route: Route): RouteSummary {
     names: { from: placeNames(route.settlements[0]!), to: placeNames(route.settlements[route.settlements.length - 1]!) },
     zones: route.damageZones,
   };
-}
-
-/** Checks a route file and derives the summary; on failure the error names the file and the field, for the console (never for the screen). */
-export function summariseRoute(fileName: string, raw: unknown): ParseResult {
-  const parsed = parseRoute(fileName, raw);
-  return parsed.ok ? { ok: true, route: summarise(parsed.route) } : parsed;
 }

@@ -146,3 +146,18 @@ describe('repeatability', () => {
     expect(run()).toEqual(run());
   });
 });
+
+describe('precomputed lengths', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+
+  it('pointAtFraction and slice give the same result with the lengths passed in', () => {
+    const cum = cumulativeLengths(pts);
+    expect(pointAtFraction(pts, 0.75, cum)).toEqual(pointAtFraction(pts, 0.75));
+    expect(slice(pts, 0.25, 0.75, cum)).toEqual(slice(pts, 0.25, 0.75));
+  });
+
+  it('uses the lengths it is given instead of computing its own', () => {
+    // Fabricated lengths put the corner at 1/4 of the path instead of 1/2.
+    expect(pointAtFraction(pts, 0.25, [0, 5, 20])).toEqual({ x: 10, y: 0 });
+  });
+});

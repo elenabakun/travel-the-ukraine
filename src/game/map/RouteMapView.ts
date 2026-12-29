@@ -115,7 +115,7 @@ export class RouteMapView {
     const g = this.overlay;
     g.clear();
     if (this.style.drivenPart) {
-      const pts = slice(this.path, 0, fraction);
+      const pts = slice(this.path, 0, fraction, this.map.lengths);
       g.lineStyle(this.style.drivenWidth, UI.accent, 1);
       g.beginPath();
       pts.forEach((p, i) => (i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)));
@@ -187,7 +187,8 @@ export class RouteMapView {
 
   /** The scene point at the fraction f (0…1) of the path's own length. */
   pointAt(f: number): Point {
-    return pointAtFraction(this.path, f);
+    // the map's lengths fit this path: the frame fit only moves and scales it, so the ratios are the same
+    return pointAtFraction(this.path, f, this.map.lengths);
   }
 
   destroy(): void {
@@ -229,10 +230,10 @@ export class RouteMapView {
     }
 
     line(this.path, style.baseWidth, BASE_LINE_COLOUR);
-    for (const zone of this.map.zones) line(slice(this.path, zone.f0, zone.f1), style.zoneWidth, ZONE_COLOURS[zone.level]);
+    for (const zone of this.map.zones) line(slice(this.path, zone.f0, zone.f1, this.map.lengths), style.zoneWidth, ZONE_COLOURS[zone.level]);
 
     for (const v of this.map.villages) {
-      const p = local(pointAtFraction(this.path, v.fMid));
+      const p = local(pointAtFraction(this.path, v.fMid, this.map.lengths));
       const r = style.baseWidth * VILLAGE_DOT_WIDTHS * k;
       g.fillStyle(VILLAGE_DOT_COLOUR, 1);
       g.fillCircle(p.x, p.y, r);

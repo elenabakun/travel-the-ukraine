@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadRoute } from './route-load';
-import { warningAhead } from './navigator';
+import { aheadRows, terribleStretches, warningAhead } from './navigator';
+import { pointAtFraction, slice } from './polyline';
 import { roadQualityWord } from './road-quality';
 import { buildRouteMap } from './route-map';
 import { FIXTURE_FILE, validRaw } from './route/route-fixture';
@@ -34,7 +35,18 @@ describe('loadRoute', () => {
     expect(r.ok).toBe(true);
     expect(build).toHaveBeenCalledTimes(1);
     let s = initialDriveState();
-    for (let i = 0; i < 2000; i++) s = update(s, { steering: 0, gas: 1, brake: 0 }, SIM_STEP);
+    const loaded = r.ok ? r : null;
+    if (loaded === null) return;
+    const { map, route } = loaded;
+    for (let i = 0; i < 2000; i++) {
+      s = update(s, { steering: 0, gas: 1, brake: 0 }, SIM_STEP);
+      // the navigator work of one frame, on the loaded map
+      warningAhead(map.terrible, s.distance);
+      aheadRows(route, terribleStretches(route.damageZones), s.distance);
+      pointAtFraction(map.path, s.distance / map.lengthMetres, map.lengths);
+      slice(map.path, 0, s.distance / map.lengthMetres, map.lengths);
+    }
+    expect(s.distance).toBeGreaterThan(0);
     expect(build).toHaveBeenCalledTimes(1);
   });
 
