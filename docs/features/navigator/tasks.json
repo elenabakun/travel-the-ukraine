@@ -94,7 +94,7 @@
         "src/game/map/model/*.test.ts"
       ],
       "file": "docs/features/navigator/tasks/map-fit-style-overlay.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

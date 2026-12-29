@@ -12,7 +12,7 @@
 | T2 | Add the navigator rules: merged terrible stretches, the warning and the «Попереду» rows | domain | Tech Lead | M | — | done | COMMIT |
 | T3 | Add buildRouteMap: chain the stretches into the simplified path with zone, village and field fractions | domain | Tech Lead | M | T1, T2 | done | COMMIT |
 | T4 | Add DriveState.distance, integrated from the speed in the fixed step | domain | Tech Lead | S | — | done | COMMIT |
-| T5 | Add the map models: frame fit with insets, the three view modes and the overlay redraw rule | domain | Tech Lead | M | T1 | todo | — |
+| T5 | Add the map models: frame fit with insets, the three view modes and the overlay redraw rule | domain | Tech Lead | M | T1 | done | COMMIT |
 | T6 | Add the label places and the field-patch shapes as Phaser-free models | domain | Tech Lead | M | T3, T5 | todo | — |
 | T7 | Add the navigator strings in Ukrainian and English | ui | Tech Lead | S | — | todo | — |
 | T8 | Build the route map once in Boot and carry it with the loaded route | wiring | Tech Lead | M | T3 | todo | — |
