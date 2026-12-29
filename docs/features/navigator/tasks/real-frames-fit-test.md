@@ -9,8 +9,8 @@ files_hint: ["src/game/map/model/map-fit.ts", "src/game/map/model/map-fit.test.t
 owner: "Tech Lead"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — Share the real frames with the Fit test and give field patches room on the card (F2, F10)

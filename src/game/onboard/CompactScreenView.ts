@@ -5,6 +5,7 @@ import type { GameObjects, Scene } from 'phaser';
 import { formatBestTime } from '../../core/best-time';
 import type { RouteMap } from '../../core/route-map';
 import { RouteMapView } from '../map/RouteMapView';
+import { compactMapFrame } from '../map/model/map-frames';
 import { t, type Lang } from '../../content/i18n';
 import { DEPTH } from '../interior/InteriorView';
 import type { Rect } from '../interior/model/interior-layout';
@@ -26,7 +27,6 @@ export interface CompactFrame {
 
 /** Where the map and its warning line lie inside the painted map panel, as shares of the compact screen. */
 const WARNING_ROW = { x: 0.1, y: 0.27, w: 0.8, h: 0.1 };
-const MAP_FRAME = { x: 0.1, y: 0.38, w: 0.8, h: 0.36 };
 
 export class CompactScreenView {
   private readonly time: GameObjects.Text;
@@ -58,7 +58,7 @@ export class CompactScreenView {
 
     // The route map over the painted panel, with the warning line above it; no map when the route could not be loaded.
     const at = (r: { x: number; y: number; w: number; h: number }) => ({ x: x + w * r.x, y: y + h * r.y, w: w * r.w, h: h * r.h });
-    this.mapView = map === null ? null : new RouteMapView(scene, at(MAP_FRAME), 'compact', map, DEPTH.content);
+    this.mapView = map === null ? null : new RouteMapView(scene, compactMapFrame({ x, y, w, h }), 'compact', map, DEPTH.content);
     const row = at(WARNING_ROW);
     this.warning = scene.add
       .text(row.x + row.w / 2, row.y + row.h / 2, '', font(Math.round(h * 0.085), UI.accent, true))

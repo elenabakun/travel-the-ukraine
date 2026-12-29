@@ -5,6 +5,7 @@ import type { GameObjects, Input, Scene } from 'phaser';
 import { t } from '../../content/i18n';
 import type { RouteMap } from '../../core/route-map';
 import { RouteMapView } from '../map/RouteMapView';
+import { cardMapFrame } from '../map/model/map-frames';
 import type { LayoutProfile } from '../input/model/layout-profile';
 import { drawIcon, type IconKind } from '../ui/icons';
 import { hex, ROAD_WORD_DOT, ROAD_WORD_TEXT, UI } from '../ui/palette';
@@ -42,13 +43,7 @@ interface TextOpts {
 }
 
 /** The map's place inside the route card, in screen pixels. */
-function cardMapRect(c: Rect, ph: boolean): Rect {
-  const cx = c.x + c.w * 0.04;
-  const cy = c.y + c.h * 0.29;
-  const cw = c.w * (ph ? 0.5 : 0.48);
-  const ch = c.h * (ph ? 0.4 : 0.44);
-  return { x: cx + cw * 0.05, y: cy + ch * 0.07, w: cw * 0.9, h: ch * 0.6 };
-}
+const cardMapRect = cardMapFrame;
 
 export class StartScreenView {
   private readonly dim: GameObjects.Rectangle;

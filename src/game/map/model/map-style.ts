@@ -31,6 +31,11 @@ export const BASE_LINE_COLOUR = UI.marking;
 export const VILLAGE_DOT_COLOUR = 0xbf0000;
 /** Field patches alternate between these two (the palette's foliage and wheat). */
 export const PATCH_COLOURS: readonly number[] = [0x63b567, 0xffd82b];
+/** A field patch lies this many line widths away from the line and is this many line widths deep. */
+export const PATCH_GAP_WIDTHS = 1;
+export const PATCH_DEPTH_WIDTHS = 3.5;
+/** A village dot has this many line widths as its radius. */
+export const VILLAGE_DOT_WIDTHS = 0.9;
 /** Opacity of a field patch, so the patches sit behind the line without competing with the road colours. */
 export const PATCH_ALPHA = 0.45;
 

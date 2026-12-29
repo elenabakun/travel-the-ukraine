@@ -12,10 +12,10 @@ import { hex, UI } from '../ui/palette';
 import { RouteMapView } from './RouteMapView';
 import { aheadRowTexts, LEGEND_ROWS, type AheadRowText } from './model/ahead-texts';
 import type { Frame } from './model/map-fit';
+import { largeMapFrame } from './model/map-frames';
 import { VILLAGE_DOT_COLOUR, ZONE_COLOURS } from './model/map-style';
 
 /** Shares of the frame, after prototypes/onboard/bk.js (the expanded Navigator tab). */
-const MAP_SHARE = { x: 0.03, y: 0.04, w: 0.62, h: 0.9 };
 const COLUMN = { x: 0.69, w: 0.28 };
 const AHEAD_ROWS_AT = { first: 0.18, step: 0.14 };
 const LEGEND_AT = { heading: 0.66, first: 0.73, step: 0.06 };
@@ -55,7 +55,7 @@ export class LargeNavigatorView {
     const { x, y, w, h } = frame;
     this.mapView = new RouteMapView(
       scene,
-      { x: x + w * MAP_SHARE.x, y: y + h * MAP_SHARE.y, w: w * MAP_SHARE.w, h: h * MAP_SHARE.h },
+      largeMapFrame(frame),
       'large',
       map,
       depth,

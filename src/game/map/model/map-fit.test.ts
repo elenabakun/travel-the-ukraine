@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { WINDOW } from '../../onboard/model/start-layout';
+import { contentBox, WINDOW } from '../../onboard/model/start-layout';
 import { interiorLayout } from '../../interior/model/interior-layout';
 import type { LayoutProfile } from '../../input/model/layout-profile';
 import { bounds, pointAtFraction, type Point } from '../../../core/polyline';
-import { fitPath, insetsFor, toFrame, type Frame } from './map-fit';
+import { fitPath, insetsFor, patchReach, toFrame, type Frame } from './map-fit';
+import { cardMapFrame, compactMapFrame, largeMapFrame } from './map-frames';
 import { MAP_STYLES, type MapMode } from './map-style';
 
 const snake: Point[] = [
@@ -18,20 +19,27 @@ const straight: Point[] = [
   { x: 900, y: 0 },
 ];
 
-const frames = (profile: LayoutProfile): Record<MapMode, Frame> => {
-  const c = interiorLayout(profile).centreScreen;
-  const w = WINDOW[profile];
-  return {
-    compact: { x: c.x + c.w * 0.05, y: c.y + c.h * 0.43, w: c.w * 0.9, h: c.h * 0.37 },
-    large: { x: w.x + w.w * 0.03, y: w.y + w.h * 0.04, w: w.w * 0.62, h: w.h * 0.9 },
-    card: { x: w.x + w.w * 0.04 + w.w * 0.48 * 0.05, y: w.y + w.h * 0.29 + w.h * 0.44 * 0.07, w: w.w * 0.48 * 0.9, h: w.h * 0.44 * 0.6 },
-  };
-};
+const frames = (profile: LayoutProfile): Record<MapMode, Frame> => ({
+  compact: compactMapFrame(interiorLayout(profile).centreScreen),
+  large: largeMapFrame(WINDOW[profile]),
+  card: cardMapFrame(contentBox(profile), profile === 'phone'),
+});
+
+describe('insetsFor', () => {
+  it('leaves room for the field patches where the map draws them and for nothing more where it does not', () => {
+    const frame = frames('desktop').card;
+    const reach = patchReach(MAP_STYLES.card);
+    expect(reach).toBeCloseTo(MAP_STYLES.card.baseWidth * 4.5, 9);
+    expect(insetsFor(MAP_STYLES.card, frame).bottom).toBeGreaterThanOrEqual(reach);
+    expect(patchReach(MAP_STYLES.compact)).toBe(0);
+    expect(insetsFor(MAP_STYLES.compact, frames('desktop').compact).bottom).toBeLessThan(reach);
+  });
+});
 
 describe('fitPath', () => {
   for (const profile of ['desktop', 'phone'] as const) {
     for (const mode of ['compact', 'large', 'card'] as const) {
-      it(`keeps the path, its stroke, the marker and the labels inside the ${mode} frame on ${profile}`, () => {
+      it(`keeps the path, its stroke and the marker inside the shipped ${mode} frame on ${profile}`, () => {
         const frame = frames(profile)[mode];
         const insets = insetsFor(MAP_STYLES[mode], frame);
         for (const path of [snake, straight]) {

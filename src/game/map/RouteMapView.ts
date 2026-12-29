@@ -11,13 +11,16 @@ import type { RouteMap } from '../../core/route-map';
 import { hex, UI } from '../ui/palette';
 import { needsRedraw } from './model/driven-overlay';
 import { fieldPatches } from './model/field-patches';
-import { fitPath, insetsFor, markerRadius, nameLabelSize, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
-import { placeLabels, type LabelRequest } from './model/map-labels';
+import { fitPath, insetsFor, markerRadius, toFrame, type Fit, type Frame, type Insets } from './model/map-fit';
+import { placeVillageNames } from './model/map-frames';
 import {
   BASE_LINE_COLOUR,
   MAP_STYLES,
   PATCH_ALPHA,
   PATCH_COLOURS,
+  PATCH_DEPTH_WIDTHS,
+  PATCH_GAP_WIDTHS,
+  VILLAGE_DOT_WIDTHS,
   VILLAGE_DOT_COLOUR,
   ZONE_COLOURS,
   type MapMode,
@@ -26,14 +29,6 @@ import {
 
 /** The fixed layers are baked at this many texture pixels per reference pixel, so they stay sharp when the canvas is scaled up. */
 const BAKE_SCALE = 2;
-/** A patch lies this many line widths away from the line and is this many line widths deep. */
-const PATCH_GAP_WIDTHS = 1;
-const PATCH_DEPTH_WIDTHS = 3.5;
-/** A village dot has this many line widths as its radius. */
-const VILLAGE_DOT_WIDTHS = 0.9;
-
-/** A label may be this share of the frame width at the widest (a longer name is cut with «…»). */
-const LABEL_ROOM_SHARE = 0.22;
 const FONT = 'sans-serif';
 
 const pathBounds = (path: readonly Point[]): { minX: number; maxX: number; minY: number; maxY: number } => {
@@ -138,20 +133,7 @@ export class RouteMapView {
     this.labels = [];
     const { style, frame } = this;
     if (!style.villageNames) return;
-    const nameSize = nameLabelSize(frame);
-    const requests: LabelRequest[] = [];
-    if (style.villageNames) {
-      this.map.villages.forEach((v, i) => {
-        requests.push({ id: `v${i}`, text: lang === 'uk' ? v.uk : v.en, at: this.pointAt(v.fMid), kind: 'village', size: nameSize });
-      });
-    }
-    const placed = placeLabels(requests, this.path, {
-      frame,
-      measure: measureText,
-      roomWidth: frame.w * LABEL_ROOM_SHARE,
-      lift: style.baseWidth * VILLAGE_DOT_WIDTHS + 2,
-      clearance: style.baseWidth / 2,
-    });
+    const { requests, placed } = placeVillageNames(this.map, this.path, frame, style, lang, measureText);
     placed.forEach((label, i) => {
       if (!label.visible) return;
       const req = requests[i]!;

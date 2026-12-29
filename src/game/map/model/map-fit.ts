@@ -2,7 +2,7 @@
 // The insets keep the stroke, the player's marker and the names of the start and the finish inside the frame (spec §6 Fit).
 
 import { bounds, type Point } from '../../../core/polyline';
-import type { MapStyle } from './map-style';
+import { PATCH_DEPTH_WIDTHS, PATCH_GAP_WIDTHS, type MapStyle } from './map-style';
 
 export interface Frame {
   x: number;
@@ -45,17 +45,23 @@ export function markerRadius(style: MapStyle): number {
   return 0;
 }
 
-/** Room the path needs around it: half the stroke, the marker, and the village names above the ends (the start and the finish are villages). */
+/** How far a field patch reaches from the centre line: its gap, its depth and half the stroke; a patch may lie on any side of the screen path. */
+export function patchReach(style: MapStyle): number {
+  return style.fieldPatches ? style.baseWidth * (PATCH_GAP_WIDTHS + PATCH_DEPTH_WIDTHS) : 0;
+}
+
+/** Room the path needs around it: half the stroke, the marker, the field patches, and the village names above the ends (the start and the finish are villages). */
 export function insetsFor(style: MapStyle, frame: Frame): Insets {
   const half = style.baseWidth / 2;
   const marker = markerRadius(style);
   const label = style.villageNames ? nameLabelSize(frame) : 0;
-  const side = Math.max(half, marker, label / 2);
+  const reach = patchReach(style);
+  const side = Math.max(half, marker, label / 2, reach);
   return {
     left: side,
     right: side,
-    top: Math.max(half, marker, label * (1.2 + NAME_LIFT)),
-    bottom: Math.max(half, marker),
+    top: Math.max(half, marker, label * (1.2 + NAME_LIFT), reach),
+    bottom: Math.max(half, marker, reach),
   };
 }
 
