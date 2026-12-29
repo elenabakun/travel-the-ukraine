@@ -15,7 +15,7 @@ A player opens a link on a desktop or a phone, drives one Ukrainian route from A
 
 | Step | Source | Size | Status |
 |---|---|:---:|---|
-| `navigator` | [`docs/features/navigator/spec.md`](features/navigator/spec.md); `docs/onboard-computer.md` §6 | XS | spec'd |
+| `navigator` | [`docs/features/navigator/spec.md`](features/navigator/spec.md); `docs/onboard-computer.md` §6 | XS | building |
 | `scene-backdrop` | [`docs/features/scene-backdrop/spec.md`](features/scene-backdrop/spec.md); `docs/scene-rules.md` Parts 1–2 | M | spec'd |
 | `object` | [`docs/features/object/spec.md`](features/object/spec.md); `docs/game-design.md` §1 | M | spec'd |
 | `scene-objects` → see [Not yet specified](#not-yet-specified) | [`docs/features/route-schema-draft/spec.md`](features/route-schema-draft/spec.md); [`docs/features/scene-backdrop/sad.md`](features/scene-backdrop/sad.md) | fog | idea |
